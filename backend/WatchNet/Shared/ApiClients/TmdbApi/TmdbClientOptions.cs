@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace WatchNet.Shared.TmdbApi;
+namespace WatchNet.Shared.ApiClients.TmdbApi;
 
 public class TmdbClientOptions
 {

@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Options;
 
-namespace WatchNet.Shared.TmdbApi;
+namespace WatchNet.Shared.ApiClients.TmdbApi;
 
 public static class TmdbClientExtensions
 {
@@ -11,7 +11,7 @@ public static class TmdbClientExtensions
         .ValidateDataAnnotations()
         .ValidateOnStart();
 
-        builder.Services.AddHttpClient<TmdbApiClient>((serviceProvider, client) =>
+        builder.Services.AddHttpClient<TmdbApiClient>("TmdbClient", (serviceProvider, client) =>
         {
             var options = serviceProvider.GetRequiredService<IOptions<TmdbClientOptions>>().Value;
 

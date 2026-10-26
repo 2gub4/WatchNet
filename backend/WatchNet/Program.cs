@@ -4,10 +4,11 @@ using System.Text.Json.Serialization;
 using WatchNet;
 using WatchNet.Data;
 using WatchNet.Helpers;
+using WatchNet.Shared.ApiClients.TmdbApi;
 using WatchNet.Shared.Authentication;
 using WatchNet.Shared.Cors;
-using WatchNet.Shared.TmdbApi;
 using WatchNet.Utilities;
+using WatchNet.Shared.ApiClients.OmdbApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -20,6 +21,7 @@ builder.Services.AddOpenApi(options =>
 });
 
 builder.AddTmdbApiHttpClient();
+builder.AddOmdbApiHttpClient();
 
 builder.AddWatchNetDb();
 
@@ -74,7 +76,7 @@ app.MapGet("/api/me", (ClaimsPrincipal user) =>
 
 app.MapGet("/api/movies/test/details/{id:int}", async (int id, TmdbApiClient tmdbClient) =>
 {
-    var res = await tmdbClient.GetMovieDetails(id);
+    var res = await tmdbClient.GetMediaDetailsAsync(id);
     if (res is not null)
     {
         return Results.Ok(res);
