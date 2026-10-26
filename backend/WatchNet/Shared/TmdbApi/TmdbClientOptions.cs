@@ -4,7 +4,7 @@ namespace WatchNet.Shared.TmdbApi;
 
 public class TmdbClientOptions
 {
-    public const string SectionName = "TmdbClient";
+    public const string SectionName = "Secrets:TmdbClient";
 
     [Required]
     public string BaseUrl { get; set; } = string.Empty;
