@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Options;
 using System.Security.Claims;
+using System.Text.Json;
 using System.Text.Json.Serialization;
 using WatchNet;
 using WatchNet.Data;
@@ -9,6 +10,7 @@ using WatchNet.Shared.Authentication;
 using WatchNet.Shared.Cors;
 using WatchNet.Utilities;
 using WatchNet.Shared.ApiClients.OmdbApi;
+using WatchNet.Shared.ApiClients;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -36,7 +38,6 @@ builder.AddStreamingUrlParser();
 //     .ValidateDataAnnotations()
 //     .ValidateOnStart();
 // builder.Services.ConfigureOptions<JwtBearerOptionsSetup>();
-
 
 var app = builder.Build();
 
@@ -74,12 +75,24 @@ app.MapGet("/api/me", (ClaimsPrincipal user) =>
     });
 });
 
-app.MapGet("/api/movies/test/details/{id:int}", async (int id, TmdbApiClient tmdbClient) =>
+app.MapGet("/api/movies/test/details/{id:int}", async (int id, 
+        IMoviesApiClient<int> tmdbApi,
+        IMoviesApiClient<string> omdbApi) =>
 {
-    var res = await tmdbClient.GetMediaDetailsAsync(id);
+    var res = await tmdbApi.GetMediaDetailsAsync(id);
     if (res is not null)
     {
-        return Results.Ok(res);
+        using JsonDocument jsonBody = JsonDocument.Parse(res);
+        string? imdbId = null;
+        if (jsonBody.RootElement.TryGetProperty("imdb_id", out JsonElement imdbIdelement)) {
+             imdbId = imdbIdelement.GetString();
+        }
+        var res2 = imdbId is not null ? await omdbApi.GetMediaDetailsAsync(imdbId) : "Could not retrieve OMDb data";
+        return Results.Ok(new
+        {
+            TmdbResult = res,
+            OmdbResult = res2 
+        });
     }
     return Results.InternalServerError();
 });

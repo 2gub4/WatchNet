@@ -1,5 +1,4 @@
 ﻿using Microsoft.Extensions.Options;
-using WatchNet.Shared.ApiClients.TmdbApi;
 
 namespace WatchNet.Shared.ApiClients.OmdbApi;
 
@@ -12,11 +11,10 @@ public static class OmdbClientExtensions
         .ValidateDataAnnotations()
         .ValidateOnStart();
 
-        builder.Services.AddHttpClient<OmdbApiClient>("OmdbClient", (serviceProvider, client) =>
+        builder.Services.AddHttpClient<IMoviesApiClient<string>, OmdbApiClient>("OmdbClient", (serviceProvider, client) =>
         {
             var options = serviceProvider.GetRequiredService<IOptions<OmdbClientOptions>>().Value;
-
-            client.BaseAddress = new Uri(options.OmdbApiBaseUrl);
+            client.BaseAddress = new Uri(options.BaseUrl);
             client.DefaultRequestHeaders.Add("Accept", "application/json");
         })
         .AddStandardResilienceHandler();

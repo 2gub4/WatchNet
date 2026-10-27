@@ -1,6 +1,4 @@
-﻿using WatchNet.Utilities;
-
-namespace WatchNet.Shared.ApiClients.TmdbApi;
+﻿namespace WatchNet.Shared.ApiClients.TmdbApi;
 
 public class TmdbApiClient(HttpClient httpClient) : IMoviesApiClient<int>
 {
@@ -10,7 +8,7 @@ public class TmdbApiClient(HttpClient httpClient) : IMoviesApiClient<int>
         var response = await _httpClient.GetAsync($"movie/{id}");
         if (response.IsSuccessStatusCode)
         {
-            var content = Convert.ToString(await response.Content.ReadFromJsonAsync<object>()) ?? "tmdb error";
+            var content = await response.Content.ReadAsStringAsync();
             return content;
         }
         return "error";

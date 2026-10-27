@@ -11,10 +11,9 @@ public static class TmdbClientExtensions
         .ValidateDataAnnotations()
         .ValidateOnStart();
 
-        builder.Services.AddHttpClient<TmdbApiClient>("TmdbClient", (serviceProvider, client) =>
+        builder.Services.AddHttpClient<IMoviesApiClient<int>, TmdbApiClient>("TmdbClient", (serviceProvider, client) =>
         {
             var options = serviceProvider.GetRequiredService<IOptions<TmdbClientOptions>>().Value;
-
             client.BaseAddress = new Uri(options.BaseUrl);
             client.DefaultRequestHeaders.Add("Authorization", $"Bearer {options.AccessTokenKey}");
             client.DefaultRequestHeaders.Add("Accept", "application/json");
