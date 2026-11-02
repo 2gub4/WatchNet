@@ -155,7 +155,211 @@ namespace WatchNet.Data.Migrations
                     b.ToTable("AspNetUserTokens", "identity");
                 });
 
-            modelBuilder.Entity("WatchNet.Models.WatchNetUser", b =>
+            modelBuilder.Entity("WatchNet.Data.Entities.ListItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AddedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<int>("MediaItemId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UserListId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MediaItemId");
+
+                    b.HasIndex("UserListId", "MediaItemId")
+                        .IsUnique();
+
+                    b.ToTable("ListItems", "public");
+                });
+
+            modelBuilder.Entity("WatchNet.Data.Entities.MediaItem", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ImdbId")
+                        .HasColumnType("text");
+
+                    b.Property<int>("MediaType")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("OriginalTitle")
+                        .HasColumnType("text");
+
+                    b.Property<string>("PosterPath")
+                        .HasColumnType("text");
+
+                    b.Property<DateOnly>("ReleaseDate")
+                        .HasColumnType("date");
+
+                    b.Property<string>("Title")
+                        .HasColumnType("text");
+
+                    b.Property<int>("TmdbId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TmdbId", "MediaType")
+                        .IsUnique();
+
+                    b.ToTable("MediaItems", "public", t =>
+                        {
+                            t.HasCheckConstraint("CK_MediaItems_MediaType_Valid", "\"MediaType\" IN (0, 1)");
+
+                            t.HasCheckConstraint("CK_MediaItems_TmdbId_Positive", "\"TmdbId\" > 0");
+                        });
+                });
+
+            modelBuilder.Entity("WatchNet.Data.Entities.Rating", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Comment")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<int>("MediaItemId")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal>("OverallScore")
+                        .HasPrecision(3, 1)
+                        .HasColumnType("numeric(3,1)");
+
+                    b.Property<DateTime?>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MediaItemId", "CreatedAt");
+
+                    b.HasIndex("UserId", "MediaItemId")
+                        .IsUnique();
+
+                    b.ToTable("Ratings", "public", t =>
+                        {
+                            t.HasCheckConstraint("CK_Ratings_OverallScore_Range", "\"OverallScore\" >= 1.0 AND \"OverallScore\" <= 10.0");
+                        });
+                });
+
+            modelBuilder.Entity("WatchNet.Data.Entities.RatingSubscore", b =>
+                {
+                    b.Property<int>("RatingId")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Criterion")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Value")
+                        .HasColumnType("integer");
+
+                    b.HasKey("RatingId", "Criterion");
+
+                    b.ToTable("RatingSubscores", "public", t =>
+                        {
+                            t.HasCheckConstraint("CK_RatingSubscores_Value_Range", "\"Value\" BETWEEN 1 AND 10");
+                        });
+                });
+
+            modelBuilder.Entity("WatchNet.Data.Entities.UserList", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.HasIndex("UserId", "Name")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "Type")
+                        .IsUnique()
+                        .HasFilter("\"Type\" <> 0");
+
+                    b.ToTable("UserLists", "public", t =>
+                        {
+                            t.HasCheckConstraint("CK_UserLists_CustomName_NotReserved", "\"Type\" <> 0 OR lower(btrim(\"Name\")) NOT IN ('favorites', 'watched', 'watchlist', 'ratedmovies', 'ulubione', 'obejrzane', 'do obejrzenia', 'ocenione')");
+
+                            t.HasCheckConstraint("CK_UserLists_Name_NotBlank", "length(btrim(\"Name\")) > 0");
+
+                            t.HasCheckConstraint("CK_UserLists_Type_Valid", "\"Type\" BETWEEN 0 AND 4");
+                        });
+                });
+
+            modelBuilder.Entity("WatchNet.Data.Entities.UserLogin", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("LoginTime")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "LoginTime");
+
+                    b.ToTable("UserLoginsHistory", "public");
+                });
+
+            modelBuilder.Entity("WatchNet.Data.Entities.WatchNetUser", b =>
                 {
                     b.Property<string>("Id")
                         .HasColumnType("text");
@@ -177,9 +381,11 @@ namespace WatchNet.Data.Migrations
                     b.Property<bool>("EmailConfirmed")
                         .HasColumnType("boolean");
 
-                    b.Property<string>("Gender")
-                        .IsRequired()
+                    b.Property<string>("FullName")
                         .HasColumnType("text");
+
+                    b.Property<int>("Gender")
+                        .HasColumnType("integer");
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
@@ -205,11 +411,13 @@ namespace WatchNet.Data.Migrations
                         .HasColumnType("boolean");
 
                     b.Property<string>("ProfilePicturePath")
-                        .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.Property<DateTime>("RegistrationDate")
-                        .HasColumnType("timestamp with time zone");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
                     b.Property<string>("SecurityStamp")
                         .HasColumnType("text");
@@ -247,7 +455,7 @@ namespace WatchNet.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<string>", b =>
                 {
-                    b.HasOne("WatchNet.Models.WatchNetUser", null)
+                    b.HasOne("WatchNet.Data.Entities.WatchNetUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -256,7 +464,7 @@ namespace WatchNet.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<string>", b =>
                 {
-                    b.HasOne("WatchNet.Models.WatchNetUser", null)
+                    b.HasOne("WatchNet.Data.Entities.WatchNetUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -271,7 +479,7 @@ namespace WatchNet.Data.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("WatchNet.Models.WatchNetUser", null)
+                    b.HasOne("WatchNet.Data.Entities.WatchNetUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
@@ -280,11 +488,108 @@ namespace WatchNet.Data.Migrations
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<string>", b =>
                 {
-                    b.HasOne("WatchNet.Models.WatchNetUser", null)
+                    b.HasOne("WatchNet.Data.Entities.WatchNetUser", null)
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("WatchNet.Data.Entities.ListItem", b =>
+                {
+                    b.HasOne("WatchNet.Data.Entities.MediaItem", "MediaItem")
+                        .WithMany("ListItems")
+                        .HasForeignKey("MediaItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WatchNet.Data.Entities.UserList", "UserList")
+                        .WithMany("Items")
+                        .HasForeignKey("UserListId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MediaItem");
+
+                    b.Navigation("UserList");
+                });
+
+            modelBuilder.Entity("WatchNet.Data.Entities.Rating", b =>
+                {
+                    b.HasOne("WatchNet.Data.Entities.MediaItem", "MediaItem")
+                        .WithMany("Ratings")
+                        .HasForeignKey("MediaItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("WatchNet.Data.Entities.WatchNetUser", "User")
+                        .WithMany("Ratings")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MediaItem");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("WatchNet.Data.Entities.RatingSubscore", b =>
+                {
+                    b.HasOne("WatchNet.Data.Entities.Rating", "Rating")
+                        .WithMany("Subscores")
+                        .HasForeignKey("RatingId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Rating");
+                });
+
+            modelBuilder.Entity("WatchNet.Data.Entities.UserList", b =>
+                {
+                    b.HasOne("WatchNet.Data.Entities.WatchNetUser", "User")
+                        .WithMany("Lists")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("WatchNet.Data.Entities.UserLogin", b =>
+                {
+                    b.HasOne("WatchNet.Data.Entities.WatchNetUser", "User")
+                        .WithMany("LoginHistory")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("WatchNet.Data.Entities.MediaItem", b =>
+                {
+                    b.Navigation("ListItems");
+
+                    b.Navigation("Ratings");
+                });
+
+            modelBuilder.Entity("WatchNet.Data.Entities.Rating", b =>
+                {
+                    b.Navigation("Subscores");
+                });
+
+            modelBuilder.Entity("WatchNet.Data.Entities.UserList", b =>
+                {
+                    b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("WatchNet.Data.Entities.WatchNetUser", b =>
+                {
+                    b.Navigation("Lists");
+
+                    b.Navigation("LoginHistory");
+
+                    b.Navigation("Ratings");
                 });
 #pragma warning restore 612, 618
         }
