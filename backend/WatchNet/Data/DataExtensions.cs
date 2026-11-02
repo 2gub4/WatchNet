@@ -1,13 +1,12 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-
-using WatchNet.Models;
+using WatchNet.Data.Entities;
 
 namespace WatchNet.Data;
 
 public static class DataExtensions
 {
-    public static void AddWatchNetDb(this WebApplicationBuilder builder)
+    public static IHostApplicationBuilder AddWatchNetDb(this IHostApplicationBuilder builder)
     {
         var connectionString = builder.Configuration["Secrets:DbConnectionString"];
 
@@ -19,5 +18,7 @@ public static class DataExtensions
         builder.Services.AddIdentity<WatchNetUser, IdentityRole>()
             .AddEntityFrameworkStores<WatchNetDbContext>()
             .AddDefaultTokenProviders();
+
+        return builder;
     }
 }

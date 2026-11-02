@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using WatchNet.Data;
-using WatchNet.Models;
+using WatchNet.Data.Entities;
 
 namespace WatchNet;
 
