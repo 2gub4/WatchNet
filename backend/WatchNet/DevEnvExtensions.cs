@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using WatchNet.Data;
 using WatchNet.Data.Entities;
+using WatchNet.Data.Enums;
 
 namespace WatchNet;
 
@@ -33,9 +34,14 @@ public static class DevEnvExtensions
                 {
                     Id = "dev-id",
                     UserName = "developer",
+                    FullName = "John Doe",
                     Email = "dev@local.pl",
                     EmailConfirmed = true,
-                    RegistrationDate = DateTime.UtcNow
+                    BirthYear = 1990,
+                    ProfilePicturePath = "default-profile-picture.png",
+                    RegistrationDate = DateTime.UtcNow,
+                    Gender = Gender.Male,
+                    SubscribesNewsletter = false
                 };
 
                 var devPassword = app.Configuration["Secrets:DevEnvUser"]!;

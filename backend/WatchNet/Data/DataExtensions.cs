@@ -12,7 +12,13 @@ public static class DataExtensions
 
         builder.Services.AddDbContext<WatchNetDbContext>(options =>
         {
-            options.UseNpgsql(connectionString);
+            options.UseNpgsql(connectionString,
+                npgsqlOptions => npgsqlOptions.EnableRetryOnFailure(
+                    maxRetryCount: 3,
+                    maxRetryDelay: TimeSpan.FromSeconds(5),
+                    errorCodesToAdd: null
+                )
+            );
         });
 
         builder.Services.AddIdentity<WatchNetUser, IdentityRole>()
