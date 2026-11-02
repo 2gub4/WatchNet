@@ -1,16 +1,17 @@
-﻿namespace WatchNet.Shared.ApiClients.TmdbApi;
+using WatchNet.Models.Dtos;
 
-public class TmdbApiClient(HttpClient httpClient) : IMoviesApiClient<int>
+namespace WatchNet.Shared.ApiClients.TmdbApi;
+
+public class TmdbClient(HttpClient httpClient) : ITmdbClient
 {
     private readonly HttpClient _httpClient = httpClient;
-    public async Task<string> GetMediaDetailsAsync(int id) 
+
+    public async Task<TDto?> GetMediaDetailsAsync<TDto>(int tmdbId) where TDto : class, ITmdbMediaDto
     {
-        var response = await _httpClient.GetAsync($"movie/{id}");
-        if (response.IsSuccessStatusCode)
-        {
-            var content = await response.Content.ReadAsStringAsync();
-            return content;
-        }
-        return "error";
+        var response = await _httpClient.GetAsync($"{TDto.MediaType}/{tmdbId}?append_to_response=external_ids,credits,providers");
+
+        if (!response.IsSuccessStatusCode) return null;
+
+        return await response.Content.ReadFromJsonAsync<TDto>();
     }
 }

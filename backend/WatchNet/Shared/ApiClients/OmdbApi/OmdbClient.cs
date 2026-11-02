@@ -1,21 +1,20 @@
-﻿using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Options;
+using WatchNet.Models.Dtos.Omdb;
 
 namespace WatchNet.Shared.ApiClients.OmdbApi;
 
-public class OmdbApiClient(HttpClient httpClient, IOptions<OmdbClientOptions> options) : IMoviesApiClient<string>
+public class OmdbClient(HttpClient httpClient, IOptions<OmdbClientOptions> options) : IOmdbClient
 {
     private readonly HttpClient _httpClient = httpClient;
-
     private readonly string _apiKey = options.Value.ApiKey;
 
-    public async Task<string> GetMediaDetailsAsync(string id)
+    public async Task<OmdbRatingsDto?> GetRatingsAsync(string imdbId)
     {
-        var response = await _httpClient.GetAsync($"?i={id}&apikey={_apiKey}");
-        if (response.IsSuccessStatusCode)
-        {
-            var content = await response.Content.ReadAsStringAsync();
-            return content;
-        }
-        return "error";
+        var response = await _httpClient.GetAsync($"?i={imdbId}&apikey={_apiKey}");
+
+        if (!response.IsSuccessStatusCode)
+            return null;
+
+        return await response.Content.ReadFromJsonAsync<OmdbRatingsDto>();
     }
 }

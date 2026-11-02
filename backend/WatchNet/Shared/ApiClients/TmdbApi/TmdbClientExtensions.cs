@@ -1,17 +1,17 @@
-﻿using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Options;
 
 namespace WatchNet.Shared.ApiClients.TmdbApi;
 
 public static class TmdbClientExtensions
 {
-    public static IHostApplicationBuilder AddTmdbApiHttpClient(this IHostApplicationBuilder builder)
+    public static IHostApplicationBuilder AddTmdbClient(this IHostApplicationBuilder builder)
     {
         builder.Services.AddOptions<TmdbClientOptions>()
-        .Bind(builder.Configuration.GetSection(TmdbClientOptions.SectionName))
-        .ValidateDataAnnotations()
-        .ValidateOnStart();
+            .Bind(builder.Configuration.GetSection(TmdbClientOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
 
-        builder.Services.AddHttpClient<IMoviesApiClient<int>, TmdbApiClient>("TmdbClient", (serviceProvider, client) =>
+        builder.Services.AddHttpClient<ITmdbClient, TmdbClient>((serviceProvider, client) =>
         {
             var options = serviceProvider.GetRequiredService<IOptions<TmdbClientOptions>>().Value;
             client.BaseAddress = new Uri(options.BaseUrl);
@@ -22,5 +22,4 @@ public static class TmdbClientExtensions
 
         return builder;
     }
-
 }
