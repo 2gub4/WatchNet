@@ -4,7 +4,7 @@ using WatchNet.Data.Entities;
 
 namespace WatchNet.Data;
 
-public class WatchNetDbContext(DbContextOptions<WatchNetDbContext> options) : IdentityDbContext<WatchNetUser>(options)
+public class WatchNetDbContext(DbContextOptions<WatchNetDbContext> options) : IdentityDbContext<WatchNetUser>(options), IWatchNetDbContext
 {
     public DbSet<UserList> UserLists => Set<UserList>();
     public DbSet<ListItem> ListItems => Set<ListItem>();

@@ -6,11 +6,11 @@ namespace WatchNet.Data;
 
 public static class DataExtensions
 {
-    public static IHostApplicationBuilder AddWatchNetDb(this IHostApplicationBuilder builder)
+    public static void AddWatchNetDb(this WebApplicationBuilder builder)
     {
         var connectionString = builder.Configuration["Secrets:DbConnectionString"];
 
-        builder.Services.AddDbContext<WatchNetDbContext>(options =>
+        builder.Services.AddDbContext</*IWatchNetDbContext,*/WatchNetDbContext>(options =>
         {
             options.UseNpgsql(connectionString,
                 npgsqlOptions => npgsqlOptions.EnableRetryOnFailure(
@@ -21,10 +21,10 @@ public static class DataExtensions
             );
         });
 
+        builder.Services.AddScoped<IWatchNetDbContext>(sp => sp.GetRequiredService<WatchNetDbContext>());
+
         builder.Services.AddIdentity<WatchNetUser, IdentityRole>()
             .AddEntityFrameworkStores<WatchNetDbContext>()
             .AddDefaultTokenProviders();
-
-        return builder;
     }
 }
