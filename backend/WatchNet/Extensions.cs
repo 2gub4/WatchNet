@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using WatchNet.Data;
 using WatchNet.Data.Entities;
@@ -12,7 +12,6 @@ namespace WatchNet
         {
             if (app.Environment.IsDevelopment())
             {
-                app.UseSwagger();
                 app.MapOpenApi();
                 app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "WatchNetApi v1"));
             }
@@ -25,8 +24,6 @@ namespace WatchNet
                 using var scope = app.Services.CreateScope();
                 var dbContext = scope.ServiceProvider.GetRequiredService<WatchNetDbContext>();
                 var userManager = scope.ServiceProvider.GetRequiredService<UserManager<WatchNetUser>>();
-
-                await dbContext.Database.MigrateAsync();
 
                 var devUser = await userManager.FindByEmailAsync("dev@local.pl");
                 if (devUser is null)

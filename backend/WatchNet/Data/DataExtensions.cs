@@ -10,7 +10,7 @@ public static class DataExtensions
     {
         var connectionString = builder.Configuration["Secrets:DbConnectionString"];
 
-        builder.Services.AddDbContext</*IWatchNetDbContext,*/WatchNetDbContext>(options =>
+        builder.Services.AddDbContext<WatchNetDbContext>(options =>
         {
             options.UseNpgsql(connectionString,
                 npgsqlOptions => npgsqlOptions.EnableRetryOnFailure(
