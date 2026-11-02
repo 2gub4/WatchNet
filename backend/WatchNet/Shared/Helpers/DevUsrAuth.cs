@@ -2,7 +2,7 @@
 
 using System.Security.Claims;
 
-namespace WatchNet.Helpers;
+namespace WatchNet.Shared.Helpers;
 
 public class DevUsrAuth
 { 

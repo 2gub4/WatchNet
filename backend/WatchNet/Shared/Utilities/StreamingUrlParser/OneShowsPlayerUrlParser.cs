@@ -1,6 +1,6 @@
 ﻿using Microsoft.Extensions.Options;
 
-namespace WatchNet.Utilities.StreamingUrlParser;
+namespace WatchNet.Shared.Utilities.StreamingUrlParser;
 
 public class OneShowsPlayerUrlParser(IOptions<StreamingUrlParserOptions> options) : IStreamingUrlParser
 {

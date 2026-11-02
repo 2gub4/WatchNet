@@ -1,6 +1,5 @@
-﻿namespace WatchNet.Features
+﻿namespace WatchNet.Features;
+
+public class TvShowsEndpoints
 {
-    public class TvShowsEndpoints
-    {
-    }
 }

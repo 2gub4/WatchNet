@@ -1,4 +1,4 @@
-﻿namespace WatchNet.Utilities.StreamingUrlParser;
+﻿namespace WatchNet.Shared.Utilities.StreamingUrlParser;
 
 public interface IStreamingUrlParser
 {
