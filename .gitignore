@@ -604,6 +604,7 @@ Thumbs.db
 
 #Custom
 
+frontend/
 appsettings.Development.json
 appsettings.json
 
