@@ -8,7 +8,7 @@ public class TmdbClient(HttpClient httpClient) : ITmdbClient
 
     public async Task<TDto?> GetMediaDetailsAsync<TDto>(int tmdbId) where TDto : class, ITmdbMediaDto
     {
-        var response = await _httpClient.GetAsync($"{TDto.MediaType}/{tmdbId}?append_to_response=external_ids,credits,providers");
+        var response = await _httpClient.GetAsync($"{TDto.MediaType}/{tmdbId}?append_to_response={TDto.AppendToResponseOptions}");
 
         if (!response.IsSuccessStatusCode) return null;
 
