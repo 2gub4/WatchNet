@@ -48,6 +48,25 @@ namespace WatchNet
             }
         }
 
+        public static async Task AddRoles(this WebApplication app)
+        {
+            if (app.Environment.IsDevelopment())
+            {
+                using var scope = app.Services.CreateScope();
+                var dbContext = scope.ServiceProvider.GetRequiredService<WatchNetDbContext>();
+                var userManager = scope.ServiceProvider.GetRequiredService<UserManager<WatchNetUser>>();
+                
+                await dbContext.Database.MigrateAsync();
+
+                var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+
+                if (!await roleManager.RoleExistsAsync(Roles.User))
+                {
+                    await roleManager.CreateAsync(new IdentityRole(Roles.User));
+                }
+            }
+        }
+
         public static IHostApplicationBuilder AddStreamingUrlParser(this IHostApplicationBuilder builder)
         {
             builder.Services.Configure<StreamingUrlParserOptions>(builder.Configuration.GetSection("Secrets"));

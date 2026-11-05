@@ -1,8 +1,7 @@
-using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
 using WatchNet;
 using WatchNet.Data;
-using WatchNet.Data.Entities;
+using WatchNet.Features.Auth;
 using WatchNet.Models.Dtos.Tmdb;
 using WatchNet.Shared.ApiClients.OmdbApi;
 using WatchNet.Shared.ApiClients.TmdbApi;
@@ -23,6 +22,8 @@ builder.AddTmdbClient();
 builder.AddOmdbClient();
 
 builder.AddWatchNetDb();
+
+
 
 builder.SetupCors();
 
@@ -48,6 +49,7 @@ if (app.Environment.IsDevelopment())
 {
     //await app.SeedDbWithDevUser();
     app.UseMiddleware<DevUsrAuth>();
+    //await app.AddRoles();
 }
 else
 {
@@ -73,11 +75,21 @@ app.MapGet("/api/test-endpoints/movies/details/{id:int}",
     async (int id, ITmdbClient tmdb, IOmdbClient omdb) =>
     {
         var movie = await tmdb.GetMediaDetailsAsync<TmdbMovieDto>(id);
-        if (movie is null)
-            return Results.NotFound();
+
+        if (movie is null) return Results.NotFound();
 
         var ratings = await omdb.GetRatingsAsync(movie.ImdbId);
-        return Results.Ok(new { Movie = movie, Ratings = ratings });
+        return Results.Ok(new
+        {
+            Movie = movie,
+            Ratings = ratings,
+            CustomFields = new
+            {
+                movie.PolishReleaseDate,
+                movie.ProductionCompany,
+                movie.WatchProviders
+            }
+        });
     }
 );
 
@@ -89,8 +101,21 @@ app.MapGet("/api/test-endpoints/tv-series/details/{id:int}",
             return Results.NotFound();
 
         var ratings = await omdb.GetRatingsAsync(tvShow.ImdbId);
-        return Results.Ok(new { TvShow = tvShow, Ratings = ratings });
+        return Results.Ok(new
+        {
+            TvShow = tvShow,
+            Ratings = ratings,
+            CustomFields = new
+            {
+                tvShow.ImdbId,
+                tvShow.ProductionCompany,
+                tvShow.WatchProviders,
+                tvShow.Network
+            }
+        });
     }
 );
+
+RegisterUser.MapRegisterEndpoint(app);
 
 app.Run();
