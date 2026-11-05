@@ -192,6 +192,10 @@ namespace WatchNet.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("BackdropPath")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<string>("ImdbId")
                         .HasColumnType("text");
 
@@ -199,15 +203,18 @@ namespace WatchNet.Data.Migrations
                         .HasColumnType("integer");
 
                     b.Property<string>("OriginalTitle")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<string>("PosterPath")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<DateOnly>("ReleaseDate")
                         .HasColumnType("date");
 
                     b.Property<string>("Title")
+                        .IsRequired()
                         .HasColumnType("text");
 
                     b.Property<int>("TmdbId")
@@ -297,10 +304,19 @@ namespace WatchNet.Data.Migrations
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
 
-                    b.Property<DateTime>("CreatedAt")
+                    b.Property<string>("Color")
+                        .IsRequired()
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<DateTime>("CreationTime")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -316,7 +332,7 @@ namespace WatchNet.Data.Migrations
 
                     b.HasKey("Id");
 
-                    b.HasIndex("UserId", "CreatedAt");
+                    b.HasIndex("UserId", "CreationTime");
 
                     b.HasIndex("UserId", "Name")
                         .IsUnique();
