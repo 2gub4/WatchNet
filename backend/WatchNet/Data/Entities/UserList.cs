@@ -1,4 +1,5 @@
 using WatchNet.Data.Enums;
+using WatchNet.Shared.Utilities;
 
 namespace WatchNet.Data.Entities;
 
@@ -13,7 +14,11 @@ public class UserList
 
     public ListType Type { get; set; } = ListType.Custom;
 
-    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+    public string Color { get; set; } = ListColors.Default;
+
+    public string? Description { get; set; } = null;
+
+    public DateTime CreationTime { get; set; } = DateTime.UtcNow;
 
     public ICollection<ListItem> Items { get; set; } = [];
 }

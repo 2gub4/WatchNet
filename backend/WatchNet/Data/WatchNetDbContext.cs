@@ -86,7 +86,14 @@ public class WatchNetDbContext(DbContextOptions<WatchNetDbContext> options) : Id
                 .HasConversion<int>()
                 .IsRequired();
 
-            entity.Property(l => l.CreatedAt)
+            entity.Property(l => l.Color)
+                .HasMaxLength(10)
+                .IsRequired();
+
+            entity.Property(l => l.Description)
+                .HasMaxLength(256);
+
+            entity.Property(l => l.CreationTime)
                 .HasColumnType("timestamp with time zone")
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .IsRequired();
@@ -98,7 +105,7 @@ public class WatchNetDbContext(DbContextOptions<WatchNetDbContext> options) : Id
                 .IsUnique()
                 .HasFilter("\"Type\" <> 0");
 
-            entity.HasIndex(l => new { l.UserId, l.CreatedAt });
+            entity.HasIndex(l => new { l.UserId, l.CreationTime });
 
             entity.HasOne(l => l.User)
                 .WithMany(u => u.Lists)
@@ -126,7 +133,19 @@ public class WatchNetDbContext(DbContextOptions<WatchNetDbContext> options) : Id
 
             entity.Property(m => m.TmdbId).IsRequired();
 
+            entity.Property(m => m.ImdbId);
+
+            entity.Property(m => m.Title).IsRequired();
+
+            entity.Property(m => m.OriginalTitle).IsRequired();
+
+            entity.Property(m => m.PosterPath).IsRequired();
+
+            entity.Property(m => m.BackdropPath).IsRequired();
+
             entity.Property(m => m.MediaType).HasConversion<int>().IsRequired();
+
+            entity.Property(m => m.ReleaseDate).IsRequired();
 
             entity.HasIndex(m => new { m.TmdbId, m.MediaType })
                 .IsUnique();
