@@ -21,66 +21,52 @@ public static class RegisterUser
 
     public static void MapRegisterEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPost("/auth/register", async (RegistrationRequest request, UserManager<WatchNetUser> userManager, WatchNetDbContext dbContext) =>
-        {
-            // dodać walidację pól z Request
-
+        app.MapPost("/auth/register", 
+            async (RegistrationRequest request,  UserManager<WatchNetUser> userManager, 
+            WatchNetDbContext dbContext, CancellationToken cancellationToken
+            ) => 
+        { 
             var strategy = dbContext.Database.CreateExecutionStrategy();
 
             return await strategy.ExecuteAsync(async () =>
             {
-                using var transaction = await dbContext.Database.BeginTransactionAsync();
+                await using var transaction = await dbContext.Database.BeginTransactionAsync();
 
-                try
+                var requester = new WatchNetUser
                 {
-                    var requester = new WatchNetUser
-                    {
-                        UserName = request.Username,
-                        FullName = request.FullName,
-                        Email = request.Email,
-                        Gender = request.Gender,
-                        BirthYear = request.BirthYear,
-                        SubscribesNewsletter = request.SubscribesNewsletter
-                    };
+                    UserName = request.Username,
+                    FullName = request.FullName,
+                    Email = request.Email,
+                    Gender = request.Gender,
+                    BirthYear = request.BirthYear,
+                    SubscribesNewsletter = request.SubscribesNewsletter
+                };
 
-                    IdentityResult identityResult = await userManager.CreateAsync(requester, request.Password);
+                var identityResult = await userManager.CreateAsync(requester, request.Password);
 
-                    if (!identityResult.Succeeded)
-                    {
-                        await transaction.RollbackAsync();
-                        return Results.BadRequest(identityResult.Errors);
-                    }
-
-                    IdentityResult roleAdditionResult = await userManager.AddToRoleAsync(requester, "User");
-
-                    if (!roleAdditionResult.Succeeded)
-                    {
-                        await transaction.RollbackAsync();
-                        return Results.BadRequest(roleAdditionResult.Errors);
-                    }
-
-                    var user = await userManager.FindByEmailAsync(request.Email);
-
-                    if (user is null)
-                    {
-                        await transaction.RollbackAsync();
-                        return Results.BadRequest("Unable to register user");
-                    }
-
-                    var defaultLists = DefaultUserListsFactory.CreateForUser(user.Id);
-
-                    await dbContext.UserLists.AddRangeAsync(defaultLists);
-                    await dbContext.SaveChangesAsync();
-
-                    await transaction.CommitAsync();
-
-                    return Results.Ok("User successfully registered");
+                if (!identityResult.Succeeded)
+                {
+                    return Results.BadRequest(identityResult.Errors);
                 }
-                catch
+
+                var roleAdditionResult = await userManager.AddToRoleAsync(requester, "User");
+
+                if (!roleAdditionResult.Succeeded)
                 {
                     await transaction.RollbackAsync();
-                    throw;
+                    return Results.BadRequest(roleAdditionResult.Errors);
                 }
+
+                var defaultLists = DefaultUserListsFactory.CreateForUser(requester.Id);
+
+                await dbContext.UserLists.AddRangeAsync(defaultLists, cancellationToken);
+
+                await dbContext.SaveChangesAsync(cancellationToken);
+
+                await transaction.CommitAsync(cancellationToken);
+
+                return Results.Ok("User successfully registered");
+               
             });
         });
     }
