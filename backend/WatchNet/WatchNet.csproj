@@ -27,8 +27,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Features\Media\" />
-    <Folder Include="Features\People\" />
     <Folder Include="Models\People\" />
   </ItemGroup>
 

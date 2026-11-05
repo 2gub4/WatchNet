@@ -22,9 +22,5 @@ public static class DataExtensions
         });
 
         builder.Services.AddScoped<IWatchNetDbContext>(sp => sp.GetRequiredService<WatchNetDbContext>());
-
-        builder.Services.AddIdentity<WatchNetUser, IdentityRole>()
-            .AddEntityFrameworkStores<WatchNetDbContext>()
-            .AddDefaultTokenProviders();
     }
 }

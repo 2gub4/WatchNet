@@ -4,6 +4,6 @@ namespace WatchNet.Shared.ApiClients.TmdbApi;
 
 public interface ITmdbClient
 {
-    Task<TDto?> GetMediaDetailsAsync<TDto>(int tmdbId) where TDto : class, ITmdbMediaDto;
+    Task<TDto?> GetMediaDetailsAsync<TDto>(int tmdbId, string lang="en-US") where TDto : class, ITmdbMediaDto;
 }
 
