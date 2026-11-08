@@ -7,7 +7,6 @@ public class OneShowsPlayerUrlParser(IOptions<StreamingUrlParserOptions> options
 
     public string ParseStreamingUrl(string mediaType, string title, string tmdbId)
     {
-        var kebabbedTitle = title.ToLower().Replace(' ', '-');
-        return $"{options.Value.StreamingPlatform}{mediaType.ToLower()}/{tmdbId}-{kebabbedTitle}?streaming=true";
+        return $"{options.Value.StreamingPlatform}{mediaType.ToLower()}/{tmdbId}-{title.ToKebabCase()}?streaming=true";
     }
 }
