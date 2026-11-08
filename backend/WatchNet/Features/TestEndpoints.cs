@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
 using System.Security.Claims;
@@ -74,6 +74,17 @@ public static class TestEndpoints
                         tvShow.Network
                     }
                 });
+            }
+        );
+
+        group.MapGet("/people/details/{id:int}",
+            async (int id, HttpContext context, ITmdbClient tmdb) =>
+            {
+                var person = await tmdb.GetMediaDetailsAsync<TmdbPersonDetailsDto>(id, context.Request.GetLanguageFromRequest());
+
+                if (person is null) return Results.NotFound();
+
+                return Results.Ok(person);
             }
         );
 

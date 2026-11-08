@@ -2,7 +2,7 @@ using System.Text.Json.Serialization;
 
 namespace WatchNet.Models.Dtos.Tmdb;
 
-public record TmdbTvSeriesDto : ITmdbMediaDto
+public record TmdbTvSeriesDto : ITmdbWatchableDto
 {
     [JsonPropertyName("id")]
     public int TmdbId { get; init; }

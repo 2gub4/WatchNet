@@ -3,7 +3,7 @@ using WatchNet.Data.Enums;
 
 namespace WatchNet.Models.Dtos.Tmdb;
 
-public record TmdbMovieDto : ITmdbMediaDto
+public record TmdbMovieDto : ITmdbWatchableDto
 {
     [JsonPropertyName("id")]
     public int TmdbId { get; init; }
