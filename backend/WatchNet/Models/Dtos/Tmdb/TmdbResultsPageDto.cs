@@ -2,7 +2,7 @@
 
 namespace WatchNet.Models.Dtos.Tmdb;
 
-public record TmdbSearchResultsPageDto
+public record TmdbResultsPageDto
 {
     [JsonPropertyName("page")]
     public int PageNumber { get; init; }

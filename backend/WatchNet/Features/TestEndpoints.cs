@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.OpenApi;
 using System.Security.Claims;
 
 using WatchNet.Data;
@@ -90,11 +91,12 @@ public static class TestEndpoints
         );
 
         group.MapGet("/search/multi/",
-            async (string query, int? page, HttpContext context, ITmdbClient tmdbClient) =>
+            async (string searchQuery, int? page, HttpContext context, ITmdbClient tmdbClient) =>
             {
-                string? searchQuery = context.Request.Query["query"].ToString();
+                if (string.IsNullOrWhiteSpace(searchQuery)) return Results.BadRequest("No query input provided");
 
-                if (!int.TryParse(context.Request.Query["page"], out int pageNumber)) pageNumber = 1;
+                int pageNumber = page ?? 1;
+
                 if (pageNumber < 1) pageNumber = 1;
 
                 if (pageNumber > 500) return Results.BadRequest("Maximum page number is 500.");
@@ -105,8 +107,28 @@ public static class TestEndpoints
 
                 if (searchResults.Results.Count == 0) return Results.Ok();
 
-
                 return Results.Ok(searchResults);
+            }
+        );
+
+        group.MapGet("/discover/{mediaType}",
+            async (string mediaType, int? page, HttpContext context, ITmdbClient tmdbClient) =>
+            {
+                int pageNumber = page ?? 1;
+
+                if (pageNumber < 1) pageNumber = 1;
+
+                if (pageNumber > 500) return Results.BadRequest("Maximum page number is 500.");
+
+                var discoverResults = await tmdbClient.GetDiscoverResultsPage(
+                    mediaType, pageNumber, context.Request.GetLanguageFromRequest(), []
+                );
+
+                if (discoverResults is null) return Results.NotFound();
+
+                if (discoverResults.Results.Count == 0) return Results.Ok();
+
+                return Results.Ok(discoverResults);
             }
         );
 

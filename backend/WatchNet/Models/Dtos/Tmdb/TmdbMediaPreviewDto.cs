@@ -19,8 +19,11 @@ public record TmdbMediaPreviewDto
     [JsonPropertyName("profile_path")]
     public string? ProfilePath { get; init; } = null;
 
+    [JsonPropertyName("backdrop_path")]
+    public string? BackdropPath { get; init; } = null;
+
     [JsonPropertyName("media_type")]
-    public string MediaType { get; init; } = string.Empty;
+    public string? MediaType { get; init; } = null;
 
     [JsonPropertyName("popularity")]
     public decimal Popularity { get; init; }
