@@ -64,7 +64,7 @@ public record TmdbTvSeriesDto : ITmdbWatchableDto
 
     //W przypadku serialu aggregate_credits odnosi się do wszystkich sezonów
     [JsonPropertyName("aggregate_credits")]
-    public TmdbAggregateCreditsDto? AggregateCredits { get; init; } = new();
+    public TmdbCreditsDto? AggregateCredits { get; init; } = new();
 
     [JsonPropertyName("genres")]
     public List<TmdbGenreDto> Genres { get; init; } = [];

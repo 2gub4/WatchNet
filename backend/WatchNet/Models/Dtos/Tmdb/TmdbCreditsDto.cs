@@ -6,7 +6,7 @@ namespace WatchNet.Models.Dtos.Tmdb;
 public record TmdbCreditsDto
 {
     [JsonPropertyName("id")]
-    public int? ProductionId { get; init; } = null;
+    public int? MediaId { get; init; } = null;
 
     public List<TmdbCastMemberDto> Cast { get; init; } = [];
     public List<TmdbCrewMemberDto> Crew { get; init; } = [];

@@ -38,8 +38,10 @@ public record TmdbPersonDetailsDto : ITmdbMediaDto
     public string? PlaceOfBirth { get; init; }
 
     [JsonPropertyName("popularity")]
-    public double Popularity { get; init; }
+    public decimal Popularity { get; init; }
 
+    [JsonPropertyName("combined_credits")]
+    public TmdbPersonCombinedCreditsDto? CombinedCredits { get; init; } 
 
     public static string MediaType => "person";
     public static string AppendToResponseOptions => "combined_credits";
