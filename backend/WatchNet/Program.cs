@@ -7,6 +7,10 @@ using WatchNet.Shared.ApiClients.TmdbApi;
 using WatchNet.Shared.Cors;
 using WatchNet.Shared.Helpers;
 using WatchNet.Shared.Auth;
+using WatchNet.Features.Media.Movies;
+using WatchNet.Features.Media.TvSeries;
+using WatchNet.Features.People;
+using WatchNet.Features.Explore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -58,6 +62,12 @@ else
     app.UseAuthentication();
     app.UseAuthorization();
 }
+
 RegisterUser.MapRegisterEndpoint(app);
+
+app.MapMoviesEndpoints();
+app.MapTvSeriesEndpoints();
+app.MapPeopleEndpoints();
+app.MapExploreEndpoints();
 
 app.Run();

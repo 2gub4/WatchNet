@@ -1,4 +1,10 @@
 using Microsoft.AspNetCore.WebUtilities;
+using System.Collections.Generic;
+using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Json;
+using System.Threading.Tasks;
+using System;
 using WatchNet.Models.Dtos;
 using WatchNet.Models.Dtos.Tmdb;
 
@@ -14,69 +20,57 @@ public class TmdbClient(HttpClient httpClient) : ITmdbClient
         ["vote_count.gte"] = "200",
         ["sort_by"] = "popularity.desc",
     };
+    private async Task<TmdbResultsPageDto?> FetchPagedResultAsync(string baseUrl, int pageNumber, string lang)
+    {
+        var queryParams = new Dictionary<string, string?>
+        {
+            ["page"] = pageNumber.ToString(),
+            ["language"] = lang
+        };
+
+        var finalUrl = QueryHelpers.AddQueryString(baseUrl, queryParams);
+
+        var response = await _httpClient.GetAsync(finalUrl);
+
+        if (!response.IsSuccessStatusCode) return null;
+
+        return await response.Content.ReadFromJsonAsync<TmdbResultsPageDto>();
+    }
 
     public async Task<TDto?> GetMediaDetailsAsync<TDto>(int tmdbId, string lang) where TDto : class, ITmdbMediaDto
     {
-
         var response = await _httpClient.GetAsync($"{TDto.MediaType}/{tmdbId}?append_to_response={TDto.AppendToResponseOptions}&language={lang}");
 
         if (!response.IsSuccessStatusCode) return null;
-       
+
         return await response.Content.ReadFromJsonAsync<TDto>();
     }
 
-    public async Task<TmdbResultsPageDto?> GetSearchResultsPage(string searchQuery, int pageNumber, string lang)
+
+    public Task<TmdbResultsPageDto?> GetSearchResultsPage(string searchQuery, int pageNumber, string lang)
     {
-        var response = await _httpClient.GetAsync($"search/multi?query={Uri.EscapeDataString(searchQuery)}&include_adult=false&language={lang}&page={pageNumber}");
-
-        if (!response.IsSuccessStatusCode) return null;
-
-        var result = await response.Content.ReadFromJsonAsync<TmdbResultsPageDto?>();
-
-        if (result is not null)
-        {
-            if (result.TotalPages > 0 && pageNumber > result.TotalPages)
-            {
-                return new TmdbResultsPageDto
-                {
-                    PageNumber = pageNumber,
-                    TotalPages = result.TotalPages,
-                    TotalResults = result.TotalResults
-                };
-
-            }
-        }
-
-        return result;
+        var url = $"search/multi?query={Uri.EscapeDataString(searchQuery)}&include_adult=false";
+        return FetchPagedResultAsync(url, pageNumber, lang);
     }
 
-    public async Task<TmdbResultsPageDto?>  GetDiscoverResultsPage(string mediaType, int pageNumber, string lang, Dictionary<string, string?> additionalFilters)
+    public Task<TmdbResultsPageDto?> GetDiscoverResultsPage(string mediaType, int pageNumber, string lang, Dictionary<string, string?> additionalFilters)
     {
         var filters = additionalFilters.Concat(_basicDiscoverFilters)
                       .ToDictionary(pair => pair.Key, pair => pair.Value);
 
         var url = QueryHelpers.AddQueryString($"discover/{mediaType}", filters);
+        return FetchPagedResultAsync(url, pageNumber, lang);
+    }
 
-        var response = await _httpClient.GetAsync(url);
+    public Task<TmdbResultsPageDto?> GetListResultPage(string mediaType, string listType, int pageNumber, string lang, string? regionFilter)
+    {
+        var url = QueryHelpers.AddQueryString($"{mediaType}/{listType}", new Dictionary<string, string?> { ["region"] = regionFilter });
+        return FetchPagedResultAsync(url, pageNumber, lang);
+    }
 
-        if (!response.IsSuccessStatusCode) return null;
-
-        var result = await response.Content.ReadFromJsonAsync<TmdbResultsPageDto?>();
-
-        if (result is not null)
-        {
-            if (result.TotalPages > 0 && pageNumber > result.TotalPages)
-            {
-                return new TmdbResultsPageDto
-                {
-                    PageNumber = pageNumber,
-                    TotalPages = result.TotalPages,
-                    TotalResults = result.TotalResults
-                };
-
-            }
-        }
-
-        return result;
+    public Task<TmdbResultsPageDto?> GetTrendingResultsPage(string mediaType, string timeWindow, int pageNumber, string lang)
+    {
+        var url = $"trending/{mediaType}/{timeWindow}";
+        return FetchPagedResultAsync(url, pageNumber, lang);
     }
 }

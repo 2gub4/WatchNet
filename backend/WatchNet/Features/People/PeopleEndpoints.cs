@@ -1,5 +1,14 @@
-﻿namespace WatchNet.Features.People;
+﻿using WatchNet.Models.Dtos.Tmdb;
+using WatchNet.Shared.Services;
 
-public class PeopleEndpoints
+namespace WatchNet.Features.People;
+
+public static class PeopleEndpoints
 {
+    public static void MapPeopleEndpoints(this IEndpointRouteBuilder app)
+    {
+        app.MapGet("person/details/{id:int}",
+            TmdbMediaDetailsEndpointsHandler.CreateMediaDetailsHandler<TmdbPersonDto>()
+        );
+    }
 }

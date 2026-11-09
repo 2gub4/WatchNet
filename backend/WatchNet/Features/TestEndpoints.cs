@@ -9,6 +9,7 @@ using WatchNet.Models.Dtos.Tmdb;
 using WatchNet.Shared.ApiClients;
 using WatchNet.Shared.ApiClients.OmdbApi;
 using WatchNet.Shared.ApiClients.TmdbApi;
+using WatchNet.Shared.Services;
 
 namespace WatchNet.Features;
 
@@ -57,8 +58,7 @@ public static class TestEndpoints
             async (int id, HttpContext context, ITmdbClient tmdb, IOmdbClient omdb) =>
             {
                 var tvShow = await tmdb.GetMediaDetailsAsync<TmdbTvSeriesDto>(id, context.Request.GetLanguageFromRequest());
-                if (tvShow is null)
-                    return Results.NotFound();
+                if (tvShow is null) return Results.NotFound();
 
                 var ratings = await omdb.GetRatingsAsync(tvShow.ImdbId);
 
@@ -80,7 +80,7 @@ public static class TestEndpoints
         group.MapGet("/people/details/{id:int}",
             async (int id, HttpContext context, ITmdbClient tmdb) =>
             {
-                var person = await tmdb.GetMediaDetailsAsync<TmdbPersonDetailsDto>(id, context.Request.GetLanguageFromRequest());
+                var person = await tmdb.GetMediaDetailsAsync<TmdbPersonDto>(id, context.Request.GetLanguageFromRequest());
 
                 if (person is null) return Results.NotFound();
 
@@ -106,11 +106,9 @@ public static class TestEndpoints
             {
                 if (string.IsNullOrWhiteSpace(searchQuery)) return Results.BadRequest("No query input provided");
 
-                int pageNumber = page ?? 1;
+                var (pageNumber, error) = TmdbPagingPolicy.ParsePageNumber(page);
 
-                if (pageNumber < 1) pageNumber = 1;
-
-                if (pageNumber > 500) return Results.BadRequest("Maximum page number is 500.");
+                if (error is not null) return error;
 
                 var searchResults = await tmdbClient.GetSearchResultsPage(searchQuery, pageNumber, context.Request.GetLanguageFromRequest());
 
@@ -125,21 +123,15 @@ public static class TestEndpoints
         group.MapGet("/discover/{mediaType}",
             async (string mediaType, int? page, HttpContext context, ITmdbClient tmdbClient) =>
             {
-                int pageNumber = page ?? 1;
+                var (pageNumber, error) = TmdbPagingPolicy.ParsePageNumber(page);
 
-                if (pageNumber < 1) pageNumber = 1;
-
-                if (pageNumber > 500) return Results.BadRequest("Maximum page number is 500.");
+                if (error is not null) return error;
 
                 var discoverResults = await tmdbClient.GetDiscoverResultsPage(
                     mediaType, pageNumber, context.Request.GetLanguageFromRequest(), []
                 );
 
-                if (discoverResults is null) return Results.NotFound();
-
-                if (discoverResults.Results.Count == 0) return Results.Ok();
-
-                return Results.Ok(discoverResults);
+                return PagedResultsHandler.GetPagedHttpResult(discoverResults);
             }
         );
 
