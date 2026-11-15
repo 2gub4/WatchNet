@@ -1,16 +1,18 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using System.Security.Claims;
 using WatchNet;
 using WatchNet.Data;
 using WatchNet.Features;
 using WatchNet.Features.Auth;
-using WatchNet.Shared.ApiClients.OmdbApi;
-using WatchNet.Shared.ApiClients.TmdbApi;
-using WatchNet.Shared.Cors;
-using WatchNet.Shared.Helpers;
-using WatchNet.Shared.Auth;
+using WatchNet.Features.Explore;
 using WatchNet.Features.Media.Movies;
 using WatchNet.Features.Media.TvSeries;
 using WatchNet.Features.People;
-using WatchNet.Features.Explore;
+using WatchNet.Features.User;
+using WatchNet.Shared.ApiClients.OmdbApi;
+using WatchNet.Shared.ApiClients.TmdbApi;
+using WatchNet.Shared.Auth;
+using WatchNet.Shared.Cors;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -24,23 +26,19 @@ builder.Services.AddOpenApi(options =>
 
 builder.AddTmdbClient();
 builder.AddOmdbClient();
-
+    
 builder.AddWatchNetIdentity();
 builder.AddWatchNetDb();
-
 
 
 builder.SetupCors();
 
 builder.Services.AddValidation();
 
+builder.Services.AddAuth(builder.Configuration);
+
 builder.AddStreamingUrlParser();
 
-// builder.Services.AddOptions<AuthOptions>()
-//     .Bind(builder.Configuration.GetSection(AuthOptions.SectionName))
-//     .ValidateDataAnnotations()
-//     .ValidateOnStart();
-// builder.Services.ConfigureOptions<JwtBearerOptionsSetup>();
 
 var app = builder.Build();
 
@@ -50,21 +48,22 @@ app.UseCors();
 
 app.AddSwagger();
     
+app.UseAuthentication();
+app.UseAuthorization();
+
 if (app.Environment.IsDevelopment())
 {
     app.MapTestEndpoints();
     //await app.SeedDbWithDevUser();
-    app.UseMiddleware<DevUsrAuth>();
+    //app.UseMiddleware<DevUsrAuth>();
     //await app.AddRoles();
-}
-else
-{
-    app.UseAuthentication();
-    app.UseAuthorization();
 }
 
 RegisterUser.MapRegisterEndpoint(app);
+LoginUser.MapLoginEndpoint(app);
 
+app.MapUserEndpoints();
+app.MapUserListsEndpoints();
 app.MapMoviesEndpoints();
 app.MapTvSeriesEndpoints();
 app.MapPeopleEndpoints();
