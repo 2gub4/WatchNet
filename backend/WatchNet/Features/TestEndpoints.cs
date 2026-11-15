@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 
 using WatchNet.Data;
@@ -43,13 +44,7 @@ public static class TestEndpoints
                 return Results.Ok(new
                 {
                     Movie = movie,
-                    Ratings = ratings,
-                    CustomFields = new
-                    {
-                        movie.PolishReleaseDate,
-                        movie.ProductionCompany,
-                        movie.WatchProviders
-                    }
+                    Ratings = ratings
                 });
             }
         );
@@ -65,14 +60,7 @@ public static class TestEndpoints
                 return Results.Ok(new
                 {
                     TvShow = tvShow,
-                    Ratings = ratings,
-                    CustomFields = new
-                    {
-                        tvShow.ImdbId,
-                        tvShow.ProductionCompany,
-                        tvShow.WatchProviders,
-                        tvShow.Network
-                    }
+                    Ratings = ratings
                 });
             }
         );
@@ -88,18 +76,21 @@ public static class TestEndpoints
             }
         );
 
-        group.MapGet("/user-lists/{username}",
-            async (string username, WatchNetDbContext dbContext, UserManager<WatchNetUser> userManager) =>
+        group.MapGet("/user-lists/",
+            async (ClaimsPrincipal claimsPrincipal, WatchNetDbContext dbContext, UserManager<WatchNetUser> userManager) =>
             {
-                var ownerId = await userManager.Users.Where(u => u.UserName == username).Select(u => u.Id).FirstOrDefaultAsync();
+                var requester = claimsPrincipal.Claims.FirstOrDefault(
+                    c => c.Type == ClaimTypes.NameIdentifier || 
+                    c.Type == JwtRegisteredClaimNames.Sub
+                )?.Value;
 
-                var userListsResult = await dbContext.UserLists.Where(l => ownerId == l.UserId).Select(l => l.Name).ToListAsync();
+                var userListsResult = await dbContext.UserLists.Where(l => requester == l.UserId).Select(l => new { l.Name, l.Id} ).ToListAsync();
 
                 if (userListsResult is null || userListsResult.Count == 0) return Results.NotFound();
 
                 return Results.Ok(userListsResult);
             }
-        );
+        ).RequireAuthorization();
 
         group.MapGet("/search/multi/",
             async (string searchQuery, int? page, HttpContext context, ITmdbClient tmdbClient) =>

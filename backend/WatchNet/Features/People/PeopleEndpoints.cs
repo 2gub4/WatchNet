@@ -8,7 +8,7 @@ public static class PeopleEndpoints
     public static void MapPeopleEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapGet("person/details/{id:int}",
-            TmdbMediaDetailsEndpointsHandler.CreateMediaDetailsHandler<TmdbPersonDto>()
+            TmdbMediaEndpointsHandler.CreateMediaDetailsHandler<TmdbPersonDto>()
         );
     }
 }

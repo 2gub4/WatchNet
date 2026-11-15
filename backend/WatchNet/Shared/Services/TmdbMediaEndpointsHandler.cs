@@ -1,12 +1,14 @@
-﻿using WatchNet.Models.Dtos;
+﻿using WatchNet.Data;
+using WatchNet.Models.Dtos;
 using WatchNet.Models.Dtos.Tmdb;
+using WatchNet.Models.Media;
 using WatchNet.Shared.ApiClients;
 using WatchNet.Shared.ApiClients.OmdbApi;
 using WatchNet.Shared.ApiClients.TmdbApi;
 
 namespace WatchNet.Shared.Services;
 
-public static class TmdbMediaDetailsEndpointsHandler
+public static class TmdbMediaEndpointsHandler
 {
     public static Func<int, HttpContext, ITmdbClient, IOmdbClient, Task<IResult>> CreateMediaDetailsHandler<TDto>()
         where TDto : class, ITmdbMediaDto
@@ -24,13 +26,6 @@ public static class TmdbMediaDetailsEndpointsHandler
                 {
                     Movie = movie,
                     Ratings = ratings,
-                    CustomFields = new
-                    {
-                        movie.PolishReleaseDate,
-                        movie.ProductionCompany,
-                        movie.WatchProviders
-                        //needs filling with parameters that have [JsonIgnore] attribute inside this DTO
-                    }
                 });
             }
 
@@ -41,14 +36,6 @@ public static class TmdbMediaDetailsEndpointsHandler
                 {
                     TvShow = tvShow,
                     Ratings = ratings,
-                    CustomFields = new
-                    {
-                        tvShow.ImdbId,
-                        tvShow.ProductionCompany,
-                        tvShow.WatchProviders,
-                        tvShow.Network
-                        //needs filling with parameters that have [JsonIgnore] attribute inside this DTO
-                    }
                 });
             }
 

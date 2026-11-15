@@ -9,7 +9,7 @@ public static class TvSeriesEndpoints
     public static void MapTvSeriesEndpoints(this IEndpointRouteBuilder app)
     {
 
-        app.MapGet("/tv-series/details/{id:int}", TmdbMediaDetailsEndpointsHandler.CreateMediaDetailsHandler<TmdbTvSeriesDto>());
+        app.MapGet("/tv-series/details/{id:int}", TmdbMediaEndpointsHandler.CreateMediaDetailsHandler<TmdbTvSeriesDto>());
 
         var movies = app.MapGroup("/tv-series");
 

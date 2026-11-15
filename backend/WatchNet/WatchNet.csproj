@@ -27,9 +27,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Features\User\" />
     <Folder Include="Models\Enums\" />
-    <Folder Include="Models\People\" />
   </ItemGroup>
 
 </Project>
