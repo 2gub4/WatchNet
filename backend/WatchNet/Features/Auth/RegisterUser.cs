@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using System.ComponentModel.DataAnnotations;
 using WatchNet.Data;
 using WatchNet.Data.Entities;
 using WatchNet.Data.Enums;
@@ -10,11 +11,22 @@ namespace WatchNet.Features.Auth;
 public static class RegisterUser
 {
     public record RegistrationRequest(
+
+        [Required]
+        [MaxLength(128)]
+        [EmailAddress]
         string Email,
+
+        [Required]
+        [MaxLength(128)]
         string Username,
+
         string? FullName,
+
+        [Required]
         string Password,
         Gender Gender,
+
         int? BirthYear,
         bool SubscribesNewsletter=false
     );
@@ -23,51 +35,60 @@ public static class RegisterUser
     {
         app.MapPost("/auth/register", 
             async (RegistrationRequest request,  UserManager<WatchNetUser> userManager, 
-            WatchNetDbContext dbContext, CancellationToken cancellationToken
+                WatchNetDbContext dbContext, CancellationToken cancellationToken
             ) => 
-        { 
-            var strategy = dbContext.Database.CreateExecutionStrategy();
-
-            return await strategy.ExecuteAsync(async () =>
             {
-                await using var transaction = await dbContext.Database.BeginTransactionAsync();
+                var existingUsername = await userManager.FindByNameAsync(request.Username);
 
-                var requester = new WatchNetUser
+                if (existingUsername is not null) return Results.BadRequest("Username already exists");
+
+                var existingEmail = await userManager.FindByEmailAsync(request.Email);
+
+                if (existingEmail is not null) return Results.BadRequest("E-mail address already in use");
+
+                var strategy = dbContext.Database.CreateExecutionStrategy();
+
+                return await strategy.ExecuteAsync(async () =>
                 {
-                    UserName = request.Username,
-                    FullName = request.FullName,
-                    Email = request.Email,
-                    Gender = request.Gender,
-                    BirthYear = request.BirthYear,
-                    SubscribesNewsletter = request.SubscribesNewsletter
-                };
+                    await using var transaction = await dbContext.Database.BeginTransactionAsync();
 
-                var identityResult = await userManager.CreateAsync(requester, request.Password);
+                    var requester = new WatchNetUser
+                    {
+                        UserName = request.Username,
+                        FullName = request.FullName,
+                        Email = request.Email,
+                        Gender = request.Gender,
+                        BirthYear = request.BirthYear,
+                        SubscribesNewsletter = request.SubscribesNewsletter
+                    };
 
-                if (!identityResult.Succeeded)
-                {
-                    return Results.BadRequest(identityResult.Errors);
-                }
+                    var identityResult = await userManager.CreateAsync(requester, request.Password);
 
-                var roleAdditionResult = await userManager.AddToRoleAsync(requester, "User");
+                    if (!identityResult.Succeeded)
+                    {
+                        return Results.BadRequest(identityResult.Errors);
+                    }
 
-                if (!roleAdditionResult.Succeeded)
-                {
-                    await transaction.RollbackAsync();
-                    return Results.BadRequest(roleAdditionResult.Errors);
-                }
+                    var roleAdditionResult = await userManager.AddToRoleAsync(requester, "User");
 
-                var defaultLists = DefaultUserListsFactory.CreateForUser(requester.Id);
+                    if (!roleAdditionResult.Succeeded)
+                    {
+                        await transaction.RollbackAsync();
+                        return Results.BadRequest(roleAdditionResult.Errors);
+                    }
 
-                await dbContext.UserLists.AddRangeAsync(defaultLists, cancellationToken);
+                    var defaultLists = DefaultUserListsFactory.CreateForUser(requester.Id);
 
-                await dbContext.SaveChangesAsync(cancellationToken);
+                    await dbContext.UserLists.AddRangeAsync(defaultLists, cancellationToken);
 
-                await transaction.CommitAsync(cancellationToken);
+                    await dbContext.SaveChangesAsync(cancellationToken);
 
-                return Results.Ok("User successfully registered");
+                    await transaction.CommitAsync(cancellationToken);
+
+                    return Results.Ok("User successfully registered");
                
-            });
-        });
+                });
+            }
+        );
     }
 }
