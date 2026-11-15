@@ -8,10 +8,10 @@ namespace WatchNet.Shared.Auth
     {
         public static void AddWatchNetIdentity(this WebApplicationBuilder builder)
         {
-            builder.Services.AddIdentity<WatchNetUser, IdentityRole>(
+            builder.Services.AddIdentityCore<WatchNetUser>(
                 options => {
                     options.User.RequireUniqueEmail = true;
-                    options.User.AllowedUserNameCharacters = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_";
+                    options.User.AllowedUserNameCharacters = builder.Configuration["AllowedUsernameCharacters"]!;
 
                     options.Password.RequireDigit = true;
                     options.Password.RequireLowercase = true;
@@ -22,16 +22,14 @@ namespace WatchNet.Shared.Auth
                     options.Lockout.AllowedForNewUsers = true;
                     options.Lockout.MaxFailedAccessAttempts = 3;
                     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(15);
+
+                    options.SignIn.RequireConfirmedEmail = true;
                 }
             )
+            .AddRoles<IdentityRole>()
             .AddEntityFrameworkStores<WatchNetDbContext>()
+            .AddSignInManager()
             .AddDefaultTokenProviders();
-            /*
-                // zaimplementować i uzupełnić w przyszłości
-
-                .AddTokenProvider<EmailConfirmationTokenProvider<WatchNetUser>>("emailconfirmation")
-                .AddPasswordValidator<CustomPasswordValidator<WatchNetUser>>(); 
-            */
         }
     }
 }

@@ -1,24 +1,29 @@
+﻿using System.Text;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Options;
+using Microsoft.IdentityModel.Tokens;
 
-namespace WatchNet.Shared.Authentication;
+namespace WatchNet.Shared.Auth;
 
-public class JwtBearerOptionsSetup(IOptions<AuthOptions> authOptions) : IConfigureNamedOptions<JwtBearerOptions>
+public class JwtBearerOptionsSetup(IOptions<JwtOptions> jwtOptions)
+    : IConfigureNamedOptions<JwtBearerOptions>
 {
-    public void Configure(string? name, JwtBearerOptions options)
+    public void Configure(string? name, JwtBearerOptions bearerOptions)
     {
-        // Configure for the default JWT Bearer scheme or any named scheme
-        if (name == JwtBearerDefaults.AuthenticationScheme || string.IsNullOrEmpty(name))
+        if (name == JwtBearerDefaults.AuthenticationScheme)
         {
-            Configure(options);
+            Configure(bearerOptions);
         }
     }
 
-    public void Configure(JwtBearerOptions options)
+    public void Configure(JwtBearerOptions bearerOptions)
     {
-        options.Authority = authOptions.Value.Authority;
-        options.Audience = authOptions.Value.Audience;
-        options.MapInboundClaims = false;
-        options.RequireHttpsMetadata = false;
+        var options = jwtOptions.Value;
+
+        bearerOptions.TokenValidationParameters.ValidIssuer = options.Issuer;
+        bearerOptions.TokenValidationParameters.ValidAudience = options.Audience;
+        bearerOptions.TokenValidationParameters.ValidateIssuerSigningKey = true;
+        bearerOptions.TokenValidationParameters.IssuerSigningKey =
+            new SymmetricSecurityKey(Encoding.UTF8.GetBytes(options.SecretKey));
     }
 }
