@@ -68,7 +68,7 @@ public class WatchNetDbContext(DbContextOptions<WatchNetDbContext> options) : Id
                 table.HasCheckConstraint(
                     "CK_UserLists_CustomName_NotReserved",
                     "\"Type\" <> 0 OR lower(btrim(\"Name\")) NOT IN " +
-                    "('favorites', 'watched', 'watchlist', 'ratedmovies', " +
+                    "('favorites', 'favourites', 'watched', 'seen', 'watchlist', 'to watch', 'rated', 'ratedmovies', 'rated movies', " +
                     "'ulubione', 'obejrzane', 'do obejrzenia', 'ocenione')"
                 );
 

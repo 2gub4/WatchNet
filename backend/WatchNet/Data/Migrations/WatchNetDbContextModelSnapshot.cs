@@ -343,7 +343,7 @@ namespace WatchNet.Data.Migrations
 
                     b.ToTable("UserLists", "public", t =>
                         {
-                            t.HasCheckConstraint("CK_UserLists_CustomName_NotReserved", "\"Type\" <> 0 OR lower(btrim(\"Name\")) NOT IN ('favorites', 'watched', 'watchlist', 'ratedmovies', 'ulubione', 'obejrzane', 'do obejrzenia', 'ocenione')");
+                            t.HasCheckConstraint("CK_UserLists_CustomName_NotReserved", "\"Type\" <> 0 OR lower(btrim(\"Name\")) NOT IN ('favorites', 'favourites', 'watched', 'seen', 'watchlist', 'to watch', 'rated', 'ratedmovies', 'rated movies', 'ulubione', 'obejrzane', 'do obejrzenia', 'ocenione')");
 
                             t.HasCheckConstraint("CK_UserLists_Name_NotBlank", "length(btrim(\"Name\")) > 0");
 

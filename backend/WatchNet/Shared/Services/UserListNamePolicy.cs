@@ -4,28 +4,38 @@ public static class UserListNamePolicy
 {
     private static readonly HashSet<string> ReservedNames = new(StringComparer.OrdinalIgnoreCase)
     {
-        "Favorites",
-        "Watched",
-        "ToWatch",
-        "RatedMovies",
+        "Do obejrzenia",
         "Ulubione",
         "Obejrzane",
-        "Do obejrzenia",
-        "Ocenione"
+        "Ocenione",
+        "Watchlist",
+        "To Watch",
+        "ToWatch",
+        "Favorites",
+        "Favourites",
+        "Watched",
+        "Seen",
+        "Rated",
+        "Rated Movies",
+        "RatedMovies"
     };
 
-    public static string ValidateAndNormalizeInput(string? name)
+    public static (string?, string?) ValidateInput(string? name)
     {
-        ArgumentException.ThrowIfNullOrEmpty(name);
+        if (string.IsNullOrWhiteSpace(name)) 
+            return (null, "Name cannot be empty.");
 
-        var trimmedName = name.Trim();
+        var trimmed = name.Trim();
 
-        if (trimmedName.Length > 128)
-            throw new ArgumentException("Name of a list cannot exceed 128 characters", nameof(name));
+        if (trimmed.Length < 2)
+            return (null, "Name of a list must be at least 2 characters.");
 
-        if (ReservedNames.Contains(trimmedName))
-            throw new ArgumentException("Cannot assign system-reserved name for a list", nameof(name));
+        if (trimmed.Length > 100)
+            return (null, "Name of a list cannot exceed 100 characters.");
 
-        return trimmedName;
+        if (ReservedNames.Contains(trimmed))
+            return (null, "Cannot assign reserved name for a list.");
+
+        return (trimmed, null);
     }
 }
