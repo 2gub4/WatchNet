@@ -1,4 +1,5 @@
 using WatchNet.Models.Dtos.Tmdb;
+using WatchNet.Data.Enums;
 
 namespace WatchNet.Models.Dtos;
 
@@ -16,6 +17,6 @@ public interface ITmdbWatchableDto : ITmdbMediaDto
 
     List<TmdbGenreDto> Genres { get; }
     TmdbCreditsDto? Credits { get; }
-    TmdbProductionCompanyDto? ProductionCompany { get; }
+    List<TmdbProductionCompanyDto>? ProductionCompanies { get; }
     TmdbCountryProvidersDto? WatchProviders { get; }
 }

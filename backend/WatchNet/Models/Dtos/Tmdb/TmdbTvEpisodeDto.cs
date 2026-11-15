@@ -14,7 +14,6 @@ public record TmdbTvEpisodeDto
     [JsonPropertyName("external_ids")]
     public ExternalIds? ExternalIds { get; init; }
 
-    [JsonIgnore]
     public string ImdbId => ExternalIds?.ImdbId ?? string.Empty;
 
     [JsonPropertyName("name")]

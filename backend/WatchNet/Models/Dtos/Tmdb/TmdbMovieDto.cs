@@ -23,7 +23,6 @@ public record TmdbMovieDto : ITmdbWatchableDto
     [JsonPropertyName("release_dates")]
     public TmdbReleaseDatesResponseDto? ReleaseDatesResponse { get; init; }
 
-    [JsonIgnore]
     public DateOnly? PolishReleaseDate
     {
         get
@@ -63,10 +62,7 @@ public record TmdbMovieDto : ITmdbWatchableDto
     public List<string?> OriginCountries { get; init; } = [];
 
     [JsonPropertyName("production_companies")]
-    public List<TmdbProductionCompanyDto>? ProductionCompanies { get; set; }
-
-    [JsonIgnore]
-    public TmdbProductionCompanyDto? ProductionCompany => ProductionCompanies?.FirstOrDefault();
+    public List<TmdbProductionCompanyDto>? ProductionCompanies { get; init; }
 
     [JsonPropertyName("credits")]
     public TmdbCreditsDto? Credits { get; init; }
@@ -77,9 +73,8 @@ public record TmdbMovieDto : ITmdbWatchableDto
     [JsonPropertyName("watch/providers")]
     public TmdbWatchProvidersResponseDto? WatchProvidersResponse { get; init; }
 
-    [JsonIgnore]
     public TmdbCountryProvidersDto? WatchProviders => WatchProvidersResponse?.PolandProviders;
 
-    public static string MediaType => "movie";
+    public static string MediaTypeString => "movie";
     public static string AppendToResponseOptions => "release_dates,external_ids,credits,watch/providers";
 }

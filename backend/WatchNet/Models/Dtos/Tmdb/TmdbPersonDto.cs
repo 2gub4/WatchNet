@@ -43,7 +43,7 @@ public record TmdbPersonDto : ITmdbMediaDto
     [JsonPropertyName("combined_credits")]
     public TmdbPersonCombinedCreditsDto? CombinedCredits { get; init; } 
 
-    public static string MediaType => "person";
+    public static string MediaTypeString => "person";
     public static string AppendToResponseOptions => "combined_credits";
 
 }
