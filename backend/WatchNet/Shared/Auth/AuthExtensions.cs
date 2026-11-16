@@ -1,6 +1,7 @@
-﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Microsoft.AspNetCore.Authentication.Facebook;
 using Microsoft.AspNetCore.Authentication.Google;
-using Microsoft.AspNetCore.Authentication.Facebook;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using WatchNet.Shared.Services;
 
 namespace WatchNet.Shared.Auth;
 
@@ -17,6 +18,8 @@ public static class AuthExtensions
             .ValidateOnStart();
 
         services.ConfigureOptions<JwtBearerOptionsSetup>();
+
+        services.AddScoped<ITokenService, TokenService>();
 
         services.AddAuthentication(options =>
         {

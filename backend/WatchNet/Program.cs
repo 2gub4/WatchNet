@@ -1,5 +1,3 @@
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using System.Security.Claims;
 using WatchNet;
 using WatchNet.Data;
 using WatchNet.Features;
