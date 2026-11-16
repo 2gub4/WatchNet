@@ -14,5 +14,4 @@ public class TmdbClientOptions
 
     [Required]
     public string AccessTokenKey { get; set; } = string.Empty;
-
 }

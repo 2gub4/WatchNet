@@ -7,9 +7,9 @@ public static class HttpRequestExtensions
         string[] defaultLanguages = ["en-US", "pl-PL"];
         string? headerLang = request.Headers.AcceptLanguage.ToString();
         string? queryLang = request.Query["lang"].ToString();
-      
-        return (headerLang is not null && defaultLanguages.Contains(headerLang)) ? headerLang :
-               (queryLang is not null && defaultLanguages.Contains(queryLang)) ? queryLang :
-               "en-US";
+
+        return (headerLang is not null && defaultLanguages.Contains(headerLang)) ? headerLang
+            : (queryLang is not null && defaultLanguages.Contains(queryLang)) ? queryLang
+            : "en-US";
     }
 }

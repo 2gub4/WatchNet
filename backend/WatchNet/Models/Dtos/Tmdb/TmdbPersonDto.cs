@@ -6,7 +6,6 @@ namespace WatchNet.Models.Dtos.Tmdb;
 
 public record TmdbPersonDto : ITmdbMediaDto
 {
-   
     [JsonPropertyName("id")]
     public int TmdbId { get; init; }
 
@@ -41,9 +40,8 @@ public record TmdbPersonDto : ITmdbMediaDto
     public decimal Popularity { get; init; }
 
     [JsonPropertyName("combined_credits")]
-    public TmdbPersonCombinedCreditsDto? CombinedCredits { get; init; } 
+    public TmdbPersonCombinedCreditsDto? CombinedCredits { get; init; }
 
     public static string MediaTypeString => "person";
     public static string AppendToResponseOptions => "combined_credits";
-
 }

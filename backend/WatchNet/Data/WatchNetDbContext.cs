@@ -4,7 +4,9 @@ using WatchNet.Data.Entities;
 
 namespace WatchNet.Data;
 
-public class WatchNetDbContext(DbContextOptions<WatchNetDbContext> options) : IdentityDbContext<WatchNetUser>(options), IWatchNetDbContext
+public class WatchNetDbContext(DbContextOptions<WatchNetDbContext> options)
+    : IdentityDbContext<WatchNetUser>(options),
+        IWatchNetDbContext
 {
     public DbSet<UserList> UserLists => Set<UserList>();
     public DbSet<ListItem> ListItems => Set<ListItem>();
@@ -36,19 +38,17 @@ public class WatchNetDbContext(DbContextOptions<WatchNetDbContext> options) : Id
         {
             entity.Property(u => u.FullName);
 
-            entity.Property(u => u.BirthYear)
-                .IsRequired();
+            entity.Property(u => u.BirthYear).IsRequired();
 
-            entity.Property(u => u.ProfilePicturePath)
-                .HasMaxLength(256);
+            entity.Property(u => u.ProfilePicturePath).HasMaxLength(256);
 
-            entity.Property(u => u.RegistrationDate)
+            entity
+                .Property(u => u.RegistrationDate)
                 .HasColumnType("timestamp with time zone")
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .IsRequired();
 
-            entity.Property(u => u.Gender)
-                .HasConversion<int>();
+            entity.Property(u => u.Gender).HasConversion<int>();
 
             entity.Property(u => u.SubscribesNewsletter);
         });
@@ -67,47 +67,36 @@ public class WatchNetDbContext(DbContextOptions<WatchNetDbContext> options) : Id
 
                 table.HasCheckConstraint(
                     "CK_UserLists_CustomName_NotReserved",
-                    "\"Type\" <> 0 OR lower(btrim(\"Name\")) NOT IN " +
-                    "('favorites', 'favourites', 'watched', 'seen', 'watchlist', 'to watch', 'rated', 'ratedmovies', 'rated movies', " +
-                    "'ulubione', 'obejrzane', 'do obejrzenia', 'ocenione')"
+                    "\"Type\" <> 0 OR lower(btrim(\"Name\")) NOT IN "
+                        + "('favorites', 'favourites', 'watched', 'seen', 'watchlist', 'to watch', 'rated', 'ratedmovies', 'rated movies', "
+                        + "'ulubione', 'obejrzane', 'do obejrzenia', 'ocenione')"
                 );
 
-                table.HasCheckConstraint(
-                    "CK_UserLists_Type_Valid",
-                    "\"Type\" BETWEEN 0 AND 4"
-                );
+                table.HasCheckConstraint("CK_UserLists_Type_Valid", "\"Type\" BETWEEN 0 AND 4");
             });
 
-            entity.Property(l => l.Name)
-                .HasMaxLength(100)
-                .IsRequired();
+            entity.Property(l => l.Name).HasMaxLength(100).IsRequired();
 
-            entity.Property(l => l.Type)
-                .HasConversion<int>()
-                .IsRequired();
+            entity.Property(l => l.Type).HasConversion<int>().IsRequired();
 
-            entity.Property(l => l.Color)
-                .HasMaxLength(10)
-                .IsRequired();
+            entity.Property(l => l.Color).HasMaxLength(10).IsRequired();
 
-            entity.Property(l => l.Description)
-                .HasMaxLength(256);
+            entity.Property(l => l.Description).HasMaxLength(256);
 
-            entity.Property(l => l.CreationTime)
+            entity
+                .Property(l => l.CreationTime)
                 .HasColumnType("timestamp with time zone")
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .IsRequired();
 
-            entity.HasIndex(l => new { l.UserId, l.Name })
-                .IsUnique();
+            entity.HasIndex(l => new { l.UserId, l.Name }).IsUnique();
 
-            entity.HasIndex(l => new { l.UserId, l.Type })
-                .IsUnique()
-                .HasFilter("\"Type\" <> 0");
+            entity.HasIndex(l => new { l.UserId, l.Type }).IsUnique().HasFilter("\"Type\" <> 0");
 
             entity.HasIndex(l => new { l.UserId, l.CreationTime });
 
-            entity.HasOne(l => l.User)
+            entity
+                .HasOne(l => l.User)
                 .WithMany(u => u.Lists)
                 .HasForeignKey(l => l.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
@@ -120,10 +109,7 @@ public class WatchNetDbContext(DbContextOptions<WatchNetDbContext> options) : Id
         {
             entity.ToTable("MediaItems", "public", table =>
             {
-                table.HasCheckConstraint(
-                    "CK_MediaItems_TmdbId_Positive",
-                    "\"TmdbId\" > 0"
-                );
+                table.HasCheckConstraint("CK_MediaItems_TmdbId_Positive", "\"TmdbId\" > 0");
 
                 table.HasCheckConstraint(
                     "CK_MediaItems_MediaType_Valid",
@@ -147,8 +133,7 @@ public class WatchNetDbContext(DbContextOptions<WatchNetDbContext> options) : Id
 
             entity.Property(m => m.ReleaseDate).IsRequired();
 
-            entity.HasIndex(m => new { m.TmdbId, m.MediaType })
-                .IsUnique();
+            entity.HasIndex(m => new { m.TmdbId, m.MediaType }).IsUnique();
         });
     }
 
@@ -158,22 +143,24 @@ public class WatchNetDbContext(DbContextOptions<WatchNetDbContext> options) : Id
         {
             entity.ToTable("ListItems", "public");
 
-            entity.Property(li => li.AddedAt)
+            entity
+                .Property(li => li.AddedAt)
                 .HasColumnType("timestamp with time zone")
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .IsRequired();
 
-            entity.HasIndex(li => new { li.UserListId, li.MediaItemId })
-                .IsUnique();
+            entity.HasIndex(li => new { li.UserListId, li.MediaItemId }).IsUnique();
 
             entity.HasIndex(li => li.MediaItemId);
 
-            entity.HasOne(li => li.UserList)
+            entity
+                .HasOne(li => li.UserList)
                 .WithMany(l => l.Items)
                 .HasForeignKey(li => li.UserListId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            entity.HasOne(li => li.MediaItem)
+            entity
+                .HasOne(li => li.MediaItem)
                 .WithMany(m => m.ListItems)
                 .HasForeignKey(li => li.MediaItemId)
                 .OnDelete(DeleteBehavior.Restrict);
@@ -192,32 +179,30 @@ public class WatchNetDbContext(DbContextOptions<WatchNetDbContext> options) : Id
                 );
             });
 
-            entity.Property(r => r.OverallScore)
-                .HasPrecision(3, 1)
-                .IsRequired();
+            entity.Property(r => r.OverallScore).HasPrecision(3, 1).IsRequired();
 
-            entity.Property(r => r.Comment)
-                .HasMaxLength(2000);
+            entity.Property(r => r.Comment).HasMaxLength(2000);
 
-            entity.Property(r => r.CreatedAt)
+            entity
+                .Property(r => r.CreatedAt)
                 .HasColumnType("timestamp with time zone")
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .IsRequired();
 
-            entity.Property(r => r.UpdatedAt)
-                .HasColumnType("timestamp with time zone");
+            entity.Property(r => r.UpdatedAt).HasColumnType("timestamp with time zone");
 
-            entity.HasIndex(r => new { r.UserId, r.MediaItemId })
-                .IsUnique();
+            entity.HasIndex(r => new { r.UserId, r.MediaItemId }).IsUnique();
 
             entity.HasIndex(r => new { r.MediaItemId, r.CreatedAt });
 
-            entity.HasOne(r => r.User)
+            entity
+                .HasOne(r => r.User)
                 .WithMany(u => u.Ratings)
                 .HasForeignKey(r => r.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
 
-            entity.HasOne(r => r.MediaItem)
+            entity
+                .HasOne(r => r.MediaItem)
                 .WithMany(m => m.Ratings)
                 .HasForeignKey(r => r.MediaItemId)
                 .OnDelete(DeleteBehavior.Restrict);
@@ -236,13 +221,12 @@ public class WatchNetDbContext(DbContextOptions<WatchNetDbContext> options) : Id
                 );
             });
 
-
             entity.HasKey(s => new { s.RatingId, s.Criterion });
 
-            entity.Property(s => s.Value)
-                .IsRequired();
+            entity.Property(s => s.Value).IsRequired();
 
-            entity.HasOne(s => s.Rating)
+            entity
+                .HasOne(s => s.Rating)
                 .WithMany(r => r.Subscores)
                 .HasForeignKey(s => s.RatingId)
                 .OnDelete(DeleteBehavior.Cascade);
@@ -255,14 +239,16 @@ public class WatchNetDbContext(DbContextOptions<WatchNetDbContext> options) : Id
         {
             entity.ToTable("UserLoginsHistory", "public");
 
-            entity.Property(e => e.LoginTime)
+            entity
+                .Property(e => e.LoginTime)
                 .HasColumnType("timestamp with time zone")
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .IsRequired();
 
             entity.HasIndex(e => new { e.UserId, e.LoginTime });
 
-            entity.HasOne(e => e.User)
+            entity
+                .HasOne(e => e.User)
                 .WithMany(u => u.LoginHistory)
                 .HasForeignKey(e => e.UserId)
                 .OnDelete(DeleteBehavior.Cascade);

@@ -10,7 +10,6 @@ public record TmdbResultsPageDto
     [JsonPropertyName("results")]
     public List<TmdbMediaPreviewDto?> Results { get; init; } = [];
 
-
     [JsonPropertyName("total_pages")]
     public int TotalPages { get; init; }
 

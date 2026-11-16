@@ -1,6 +1,6 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using System.ComponentModel.DataAnnotations;
 using WatchNet.Data;
 using WatchNet.Data.Entities;
 using WatchNet.Data.Enums;
@@ -11,40 +11,35 @@ namespace WatchNet.Features.Auth;
 public static class RegisterUser
 {
     public record RegistrationRequest(
-
-        [Required]
-        [MaxLength(128)]
-        [EmailAddress]
-        string Email,
-
-        [Required]
-        [MaxLength(128)]
-        string Username,
-
+        [Required] [MaxLength(128)] [EmailAddress] string Email,
+        [Required] [MaxLength(128)] string Username,
         string? FullName,
-
-        [Required]
-        string Password,
+        [Required] string Password,
         Gender Gender,
-
         int? BirthYear,
-        bool SubscribesNewsletter=false
+        bool SubscribesNewsletter = false
     );
 
     public static void MapRegisterEndpoint(IEndpointRouteBuilder app)
     {
-        app.MapPost("/auth/register", 
-            async (RegistrationRequest request,  UserManager<WatchNetUser> userManager, 
-                WatchNetDbContext dbContext, CancellationToken cancellationToken
-            ) => 
+        app.MapPost(
+            "/auth/register",
+            async (
+                RegistrationRequest request,
+                UserManager<WatchNetUser> userManager,
+                WatchNetDbContext dbContext,
+                CancellationToken cancellationToken
+            ) =>
             {
                 var existingUsername = await userManager.FindByNameAsync(request.Username);
 
-                if (existingUsername is not null) return Results.BadRequest("Username already exists");
+                if (existingUsername is not null)
+                    return Results.BadRequest("Username already exists");
 
                 var existingEmail = await userManager.FindByEmailAsync(request.Email);
 
-                if (existingEmail is not null) return Results.BadRequest("E-mail address already in use");
+                if (existingEmail is not null)
+                    return Results.BadRequest("E-mail address already in use");
 
                 var strategy = dbContext.Database.CreateExecutionStrategy();
 
@@ -59,7 +54,7 @@ public static class RegisterUser
                         Email = request.Email,
                         Gender = request.Gender,
                         BirthYear = request.BirthYear,
-                        SubscribesNewsletter = request.SubscribesNewsletter
+                        SubscribesNewsletter = request.SubscribesNewsletter,
                     };
 
                     var identityResult = await userManager.CreateAsync(requester, request.Password);
@@ -86,7 +81,6 @@ public static class RegisterUser
                     await transaction.CommitAsync(cancellationToken);
 
                     return Results.Ok("User successfully registered");
-               
                 });
             }
         );

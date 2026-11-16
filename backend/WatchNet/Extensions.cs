@@ -13,7 +13,9 @@ namespace WatchNet
             if (app.Environment.IsDevelopment())
             {
                 app.MapOpenApi();
-                app.UseSwaggerUI(options => options.SwaggerEndpoint("/openapi/v1.json", "WatchNetApi v1"));
+                app.UseSwaggerUI(options =>
+                    options.SwaggerEndpoint("/openapi/v1.json", "WatchNetApi v1")
+                );
             }
         }
 
@@ -23,7 +25,9 @@ namespace WatchNet
             {
                 using var scope = app.Services.CreateScope();
                 var dbContext = scope.ServiceProvider.GetRequiredService<WatchNetDbContext>();
-                var userManager = scope.ServiceProvider.GetRequiredService<UserManager<WatchNetUser>>();
+                var userManager = scope.ServiceProvider.GetRequiredService<
+                    UserManager<WatchNetUser>
+                >();
 
                 var devUser = await userManager.FindByEmailAsync("dev@local.pl");
                 if (devUser is null)
@@ -39,7 +43,7 @@ namespace WatchNet
                         ProfilePicturePath = "default-profile-picture.png",
                         RegistrationDate = DateTime.UtcNow,
                         Gender = Data.Enums.Gender.Male,
-                        SubscribesNewsletter = false
+                        SubscribesNewsletter = false,
                     };
 
                     var devPassword = app.Configuration["Secrets:DevEnvUser"]!;
@@ -54,11 +58,15 @@ namespace WatchNet
             {
                 using var scope = app.Services.CreateScope();
                 var dbContext = scope.ServiceProvider.GetRequiredService<WatchNetDbContext>();
-                var userManager = scope.ServiceProvider.GetRequiredService<UserManager<WatchNetUser>>();
-                
+                var userManager = scope.ServiceProvider.GetRequiredService<
+                    UserManager<WatchNetUser>
+                >();
+
                 await dbContext.Database.MigrateAsync();
 
-                var roleManager = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+                var roleManager = scope.ServiceProvider.GetRequiredService<
+                    RoleManager<IdentityRole>
+                >();
 
                 if (!await roleManager.RoleExistsAsync(Roles.User))
                 {
@@ -67,9 +75,13 @@ namespace WatchNet
             }
         }
 
-        public static IHostApplicationBuilder AddStreamingUrlParser(this IHostApplicationBuilder builder)
+        public static IHostApplicationBuilder AddStreamingUrlParser(
+            this IHostApplicationBuilder builder
+        )
         {
-            builder.Services.Configure<StreamingUrlParserOptions>(builder.Configuration.GetSection("Secrets"));
+            builder.Services.Configure<StreamingUrlParserOptions>(
+                builder.Configuration.GetSection("Secrets")
+            );
             builder.Services.AddSingleton<IStreamingUrlParser, OneShowsPlayerUrlParser>();
             return builder;
         }

@@ -115,4 +115,3 @@ public record TmdbPersonCrewCreditDto
     [JsonPropertyName("episode_count")]
     public int? EpisodeCount { get; init; }
 }
-

@@ -1,7 +1,7 @@
 ﻿using WatchNet.Data.Entities;
-using WatchNet.Models.Dtos.Tmdb;
-using WatchNet.Models.Dtos.Omdb;
 using WatchNet.Models.Dtos;
+using WatchNet.Models.Dtos.Omdb;
+using WatchNet.Models.Dtos.Tmdb;
 
 namespace WatchNet.Models.Media;
 

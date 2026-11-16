@@ -33,5 +33,4 @@ public record TmdbMediaPreviewDto
 
     [JsonPropertyName("popularity")]
     public decimal Popularity { get; init; }
-
 }

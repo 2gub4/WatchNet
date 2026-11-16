@@ -14,13 +14,15 @@ namespace WatchNet.Data.Migrations
                 name: "CreatedAt",
                 schema: "public",
                 table: "UserLists",
-                newName: "CreationTime");
+                newName: "CreationTime"
+            );
 
             migrationBuilder.RenameIndex(
                 name: "IX_UserLists_UserId_CreatedAt",
                 schema: "public",
                 table: "UserLists",
-                newName: "IX_UserLists_UserId_CreationTime");
+                newName: "IX_UserLists_UserId_CreationTime"
+            );
 
             migrationBuilder.AddColumn<string>(
                 name: "Color",
@@ -29,7 +31,8 @@ namespace WatchNet.Data.Migrations
                 type: "character varying(10)",
                 maxLength: 10,
                 nullable: false,
-                defaultValue: "");
+                defaultValue: ""
+            );
 
             migrationBuilder.AddColumn<string>(
                 name: "Description",
@@ -37,7 +40,8 @@ namespace WatchNet.Data.Migrations
                 table: "UserLists",
                 type: "character varying(256)",
                 maxLength: 256,
-                nullable: true);
+                nullable: true
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "Title",
@@ -48,7 +52,8 @@ namespace WatchNet.Data.Migrations
                 defaultValue: "",
                 oldClrType: typeof(string),
                 oldType: "text",
-                oldNullable: true);
+                oldNullable: true
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "PosterPath",
@@ -59,7 +64,8 @@ namespace WatchNet.Data.Migrations
                 defaultValue: "",
                 oldClrType: typeof(string),
                 oldType: "text",
-                oldNullable: true);
+                oldNullable: true
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "OriginalTitle",
@@ -70,7 +76,8 @@ namespace WatchNet.Data.Migrations
                 defaultValue: "",
                 oldClrType: typeof(string),
                 oldType: "text",
-                oldNullable: true);
+                oldNullable: true
+            );
 
             migrationBuilder.AddColumn<string>(
                 name: "BackdropPath",
@@ -78,38 +85,36 @@ namespace WatchNet.Data.Migrations
                 table: "MediaItems",
                 type: "text",
                 nullable: false,
-                defaultValue: "");
+                defaultValue: ""
+            );
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "Color",
-                schema: "public",
-                table: "UserLists");
+            migrationBuilder.DropColumn(name: "Color", schema: "public", table: "UserLists");
 
-            migrationBuilder.DropColumn(
-                name: "Description",
-                schema: "public",
-                table: "UserLists");
+            migrationBuilder.DropColumn(name: "Description", schema: "public", table: "UserLists");
 
             migrationBuilder.DropColumn(
                 name: "BackdropPath",
                 schema: "public",
-                table: "MediaItems");
+                table: "MediaItems"
+            );
 
             migrationBuilder.RenameColumn(
                 name: "CreationTime",
                 schema: "public",
                 table: "UserLists",
-                newName: "CreatedAt");
+                newName: "CreatedAt"
+            );
 
             migrationBuilder.RenameIndex(
                 name: "IX_UserLists_UserId_CreationTime",
                 schema: "public",
                 table: "UserLists",
-                newName: "IX_UserLists_UserId_CreatedAt");
+                newName: "IX_UserLists_UserId_CreatedAt"
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "Title",
@@ -118,7 +123,8 @@ namespace WatchNet.Data.Migrations
                 type: "text",
                 nullable: true,
                 oldClrType: typeof(string),
-                oldType: "text");
+                oldType: "text"
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "PosterPath",
@@ -127,7 +133,8 @@ namespace WatchNet.Data.Migrations
                 type: "text",
                 nullable: true,
                 oldClrType: typeof(string),
-                oldType: "text");
+                oldType: "text"
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "OriginalTitle",
@@ -136,7 +143,8 @@ namespace WatchNet.Data.Migrations
                 type: "text",
                 nullable: true,
                 oldClrType: typeof(string),
-                oldType: "text");
+                oldType: "text"
+            );
         }
     }
 }

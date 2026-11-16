@@ -1,5 +1,5 @@
-﻿using System.Text;
-using System.Security.Claims;
+﻿using System.Security.Claims;
+using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
@@ -10,7 +10,6 @@ namespace WatchNet.Shared.Services;
 
 public sealed class TokenService : ITokenService
 {
-
     private readonly JwtOptions _options;
     private readonly SigningCredentials _credentials;
     private readonly JsonWebTokenHandler _handler = new();
@@ -19,9 +18,7 @@ public sealed class TokenService : ITokenService
     {
         _options = options.Value;
         _credentials = new SigningCredentials(
-            new SymmetricSecurityKey(
-                Encoding.UTF8.GetBytes(_options.SecretKey)
-            ),
+            new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_options.SecretKey)),
             SecurityAlgorithms.HmacSha256
         );
     }
@@ -32,7 +29,7 @@ public sealed class TokenService : ITokenService
         [
             new(JwtRegisteredClaimNames.Sub, user.Id),
             new(JwtRegisteredClaimNames.Email, user.Email!),
-            ..roles.Select(r => new Claim(ClaimTypes.Role, r))
+            .. roles.Select(r => new Claim(ClaimTypes.Role, r)),
         ];
 
         var descriptor = new SecurityTokenDescriptor
@@ -41,9 +38,11 @@ public sealed class TokenService : ITokenService
             Expires = DateTime.UtcNow.AddMinutes(_options.ExpirationInMinutes),
             SigningCredentials = _credentials,
             Issuer = _options.Issuer,
-            Audience = _options.Audience
+            Audience = _options.Audience,
         };
 
         return new JwtToken(_handler.CreateToken(descriptor), descriptor.Expires);
     }
+
+    // TODO: implement public RefreshToken GenerateRefreshToken(WatchNetUser user, IEnumerable<string> roles);
 }

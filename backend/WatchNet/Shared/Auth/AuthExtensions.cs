@@ -11,8 +11,8 @@ public static class AuthExtensions
 
     public static void AddAuth(this IServiceCollection services, IConfiguration config)
     {
-
-        services.AddOptions<JwtOptions>()
+        services
+            .AddOptions<JwtOptions>()
             .Bind(config.GetSection(JwtOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
@@ -21,22 +21,23 @@ public static class AuthExtensions
 
         services.AddScoped<ITokenService, TokenService>();
 
-        services.AddAuthentication(options =>
-        {
-            options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
-            options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
-        })
-        .AddJwtBearer()
-        .AddGoogle(options =>
-        {
-            options.ClientId = config[$"{oAuth2Section}Google:ClientId"]!;
-            options.ClientSecret = config[$"{oAuth2Section}Google:ClientSecret"]!;
-        })
-        .AddFacebook(options =>
-        {
-            options.AppId = config[$"{oAuth2Section}Facebook:AppId"]!;
-            options.AppSecret = config[$"{oAuth2Section}Facebook:AppSecret"]!;
-        });
+        services
+            .AddAuthentication(options =>
+            {
+                options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+                options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+            })
+            .AddJwtBearer()
+            .AddGoogle(options =>
+            {
+                options.ClientId = config[$"{oAuth2Section}Google:ClientId"]!;
+                options.ClientSecret = config[$"{oAuth2Section}Google:ClientSecret"]!;
+            })
+            .AddFacebook(options =>
+            {
+                options.AppId = config[$"{oAuth2Section}Facebook:AppId"]!;
+                options.AppSecret = config[$"{oAuth2Section}Facebook:AppSecret"]!;
+            });
 
         services.AddAuthorization();
     }

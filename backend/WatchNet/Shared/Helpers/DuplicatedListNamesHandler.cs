@@ -2,11 +2,18 @@
 
 public static class DuplicatedListNamesHandler
 {
-    public static string ResolveUniqueName(string incomingName, IEnumerable<string> existingMatchingNames)
+    public static string ResolveUniqueName(
+        string incomingName,
+        IEnumerable<string> existingMatchingNames
+    )
     {
-        var existingSet = new HashSet<string>(existingMatchingNames, StringComparer.OrdinalIgnoreCase);
+        var existingSet = new HashSet<string>(
+            existingMatchingNames,
+            StringComparer.OrdinalIgnoreCase
+        );
 
-        if (!existingSet.Contains(incomingName)) return incomingName;
+        if (!existingSet.Contains(incomingName))
+            return incomingName;
 
         int maxSuffix = 1;
         string prefix = $"{incomingName} ";

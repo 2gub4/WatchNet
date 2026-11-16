@@ -10,7 +10,6 @@ public record TmdbCreditsDto
 
     public List<TmdbCastMemberDto> Cast { get; init; } = [];
     public List<TmdbCrewMemberDto> Crew { get; init; } = [];
-
 }
 
 public record TmdbCastMemberDto
@@ -49,7 +48,7 @@ public record TmdbCastMemberDto
     public string CreditId { get; init; } = string.Empty;
 }
 
-public record TmdbCrewMemberDto 
+public record TmdbCrewMemberDto
 {
     [JsonPropertyName("id")]
     public int Id { get; init; }
@@ -76,7 +75,7 @@ public record TmdbCrewMemberDto
     public string? Job { get; init; } = string.Empty;
 
     [JsonPropertyName("jobs")]
-    public List<TmdbCreditJobsDto?>? Jobs{ get; init; }
+    public List<TmdbCreditJobsDto?>? Jobs { get; init; }
 
     [JsonPropertyName("credit_id")]
     public string CreditId { get; init; } = string.Empty;
@@ -100,7 +99,6 @@ public record TmdbCreatedByDto
     public string CreditId { get; init; } = string.Empty;
 }
 
-
 public record TmdbCreditRolesDto
 {
     [JsonPropertyName("credit_id")]
@@ -123,5 +121,4 @@ public record TmdbCreditJobsDto
 
     [JsonPropertyName("episode_count")]
     public int EpisodeCount { get; init; } = 0;
-
 }

@@ -4,7 +4,8 @@ namespace WatchNet.Shared.Services;
 
 public sealed record JwtToken(
     string TokenValue,
-    DateTime? /*or DateTimeOffset*/ ExpirationTime
+    DateTime? /*or DateTimeOffset*/
+    ExpirationTime
 );
 
 public interface ITokenService

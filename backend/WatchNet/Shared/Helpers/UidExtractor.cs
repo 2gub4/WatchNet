@@ -1,12 +1,12 @@
-﻿using System.Security.Claims;
-using System.IdentityModel.Tokens.Jwt;
+﻿using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 
 namespace WatchNet.Shared.Helpers;
 
 public static class UidExtractor
 {
-    public static string? GetUserId(ClaimsPrincipal principal)
-        => principal.FindFirstValue(ClaimTypes.NameIdentifier)
-           ?? principal.FindFirstValue(JwtRegisteredClaimNames.Sub)
-           ?? principal.FindFirstValue("sub");
+    public static string? GetUserId(ClaimsPrincipal principal) =>
+        principal.FindFirstValue(ClaimTypes.NameIdentifier)
+        ?? principal.FindFirstValue(JwtRegisteredClaimNames.Sub)
+        ?? principal.FindFirstValue("sub");
 }

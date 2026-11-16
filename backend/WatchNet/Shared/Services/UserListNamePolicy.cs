@@ -17,12 +17,12 @@ public static class UserListNamePolicy
         "Seen",
         "Rated",
         "Rated Movies",
-        "RatedMovies"
+        "RatedMovies",
     };
 
     public static (string?, string?) ValidateInput(string? name)
     {
-        if (string.IsNullOrWhiteSpace(name)) 
+        if (string.IsNullOrWhiteSpace(name))
             return (null, "Name cannot be empty.");
 
         var trimmed = name.Trim();

@@ -5,7 +5,7 @@ using System.Security.Claims;
 namespace WatchNet.Shared.Helpers;
 
 public class DevUsrAuth
-{ 
+{
     private readonly RequestDelegate _next;
 
     public DevUsrAuth(RequestDelegate next)
@@ -20,7 +20,7 @@ public class DevUsrAuth
             new Claim(ClaimTypes.NameIdentifier, "dev-id"),
             new Claim(ClaimTypes.Name, "developer"),
             new Claim(ClaimTypes.Email, "dev@local.pl"),
-            new Claim(ClaimTypes.Role, "Developer")
+            new Claim(ClaimTypes.Role, "Developer"),
         };
 
         var identity = new ClaimsIdentity(claims, "DevAuthenticationType");

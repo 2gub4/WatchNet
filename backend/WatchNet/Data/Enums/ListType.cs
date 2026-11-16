@@ -6,5 +6,5 @@ public enum ListType
     Favorites = 1,
     Watched = 2,
     ToWatch = 3,
-    RatedMovies = 4
+    RatedMovies = 4,
 }

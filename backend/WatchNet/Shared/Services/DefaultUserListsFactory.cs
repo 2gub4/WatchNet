@@ -12,39 +12,43 @@ public static class DefaultUserListsFactory
 
         var now = DateTime.UtcNow;
 
-
-        return [
-            new UserList { 
-                UserId = userId, 
-                Name = "Favorites", 
-                Type = ListType.Favorites, 
+        return
+        [
+            new UserList
+            {
+                UserId = userId,
+                Name = "Favorites",
+                Type = ListType.Favorites,
                 Color = ListColors.Default, //lub ustalony red
                 Description = "Your favorite movies and tv shows!",
-                CreationTime = now 
+                CreationTime = now,
             },
-            new UserList {
+            new UserList
+            {
                 UserId = userId,
                 Name = "Watched",
                 Type = ListType.Watched,
                 Color = ListColors.Default, //lub ustalony szarozielony
                 Description = "Movies and tv shows you have watched!",
-                CreationTime = now
+                CreationTime = now,
             },
-            new UserList {
+            new UserList
+            {
                 UserId = userId,
                 Name = "To Watch",
                 Type = ListType.ToWatch,
                 Color = ListColors.Default, //lub ustalony zielony
                 Description = "Movies and tv shows you want to watch!",
-                CreationTime = now
+                CreationTime = now,
             },
-            new UserList {
+            new UserList
+            {
                 UserId = userId,
                 Name = "Rated Movies",
                 Type = ListType.RatedMovies,
                 Color = ListColors.Default, //lub ustalony odcień żółtego
                 Description = "Movies and tv shows you've shared your opinion about!",
-                CreationTime = now
+                CreationTime = now,
             },
         ];
     }

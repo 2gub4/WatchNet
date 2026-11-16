@@ -6,4 +6,3 @@ public interface IOmdbClient
 {
     Task<OmdbRatingsDto?> GetRatingsAsync(string imdbId);
 }
-

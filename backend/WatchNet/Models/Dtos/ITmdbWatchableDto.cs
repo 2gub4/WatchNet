@@ -1,5 +1,5 @@
-using WatchNet.Models.Dtos.Tmdb;
 using WatchNet.Data.Enums;
+using WatchNet.Models.Dtos.Tmdb;
 
 namespace WatchNet.Models.Dtos;
 

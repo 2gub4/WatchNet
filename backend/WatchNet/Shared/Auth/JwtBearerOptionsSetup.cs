@@ -23,7 +23,8 @@ public class JwtBearerOptionsSetup(IOptions<JwtOptions> jwtOptions)
         bearerOptions.TokenValidationParameters.ValidIssuer = options.Issuer;
         bearerOptions.TokenValidationParameters.ValidAudience = options.Audience;
         bearerOptions.TokenValidationParameters.ValidateIssuerSigningKey = true;
-        bearerOptions.TokenValidationParameters.IssuerSigningKey =
-            new SymmetricSecurityKey(Encoding.UTF8.GetBytes(options.SecretKey));
+        bearerOptions.TokenValidationParameters.IssuerSigningKey = new SymmetricSecurityKey(
+            Encoding.UTF8.GetBytes(options.SecretKey)
+        );
     }
 }

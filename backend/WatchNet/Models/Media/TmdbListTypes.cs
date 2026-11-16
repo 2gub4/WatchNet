@@ -15,4 +15,3 @@ public static class TmdbTvSeriesLists
     public const string TopRated = "top_rated";
     public const string OnTheAir = "on_the_air";
 }
-

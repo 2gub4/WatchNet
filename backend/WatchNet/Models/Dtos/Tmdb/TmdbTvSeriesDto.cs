@@ -54,7 +54,6 @@ public record TmdbTvSeriesDto : ITmdbWatchableDto
     [JsonPropertyName("production_companies")]
     public List<TmdbProductionCompanyDto>? ProductionCompanies { get; set; }
 
-
     //W przypadku serialu credits odnosi się do ostatniego sezonu
     [JsonPropertyName("credits")]
     public TmdbCreditsDto? Credits { get; init; }
@@ -77,7 +76,7 @@ public record TmdbTvSeriesDto : ITmdbWatchableDto
     [JsonPropertyName("networks")]
     public List<TmdbNetworkDto?> Networks { get; init; } = [];
 
-
     public static string MediaTypeString => "tv";
-    public static string AppendToResponseOptions => "external_ids,credits,aggregate_credits,watch/providers";
+    public static string AppendToResponseOptions =>
+        "external_ids,credits,aggregate_credits,watch/providers";
 }

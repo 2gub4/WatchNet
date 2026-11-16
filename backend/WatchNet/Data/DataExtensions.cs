@@ -12,8 +12,8 @@ public static class DataExtensions
 
         builder.Services.AddDbContext<WatchNetDbContext>(options =>
         {
-            options.UseNpgsql(connectionString,
-                npgsqlOptions => npgsqlOptions.EnableRetryOnFailure(
+            options.UseNpgsql(connectionString, npgsqlOptions =>
+                npgsqlOptions.EnableRetryOnFailure(
                     maxRetryCount: 3,
                     maxRetryDelay: TimeSpan.FromSeconds(5),
                     errorCodesToAdd: null
@@ -21,6 +21,8 @@ public static class DataExtensions
             );
         });
 
-        builder.Services.AddScoped<IWatchNetDbContext>(sp => sp.GetRequiredService<WatchNetDbContext>());
+        builder.Services.AddScoped<IWatchNetDbContext>(sp =>
+            sp.GetRequiredService<WatchNetDbContext>()
+        );
     }
 }

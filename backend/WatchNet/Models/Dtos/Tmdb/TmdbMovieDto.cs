@@ -27,18 +27,22 @@ public record TmdbMovieDto : ITmdbWatchableDto
     {
         get
         {
-            var plReleases = ReleaseDatesResponse?.Results
-                .FirstOrDefault(r => r.CountryCode == "PL")?.ReleaseDates;
-            if (plReleases is null || plReleases.Count == 0) return null;
+            var plReleases = ReleaseDatesResponse
+                ?.Results.FirstOrDefault(r => r.CountryCode == "PL")
+                ?.ReleaseDates;
+            if (plReleases is null || plReleases.Count == 0)
+                return null;
             var validReleases = plReleases.Where(rd => rd.ReleaseDate != default);
             var theatricalRelease = validReleases
                 .Where(rd => rd.Type is ReleaseType.Theatrical or ReleaseType.LimitedTheatrical)
                 .MinBy(rd => rd.ReleaseDate);
-            if (theatricalRelease is not null) return DateOnly.FromDateTime(theatricalRelease.ReleaseDate);
+            if (theatricalRelease is not null)
+                return DateOnly.FromDateTime(theatricalRelease.ReleaseDate);
             var festivalRelease = validReleases
                 .Where(rd => rd.Type is ReleaseType.Premiere)
                 .MinBy(rd => rd.ReleaseDate);
-            if (festivalRelease is null) return null;
+            if (festivalRelease is null)
+                return null;
             return DateOnly.FromDateTime(festivalRelease.ReleaseDate);
         }
     }
@@ -66,7 +70,7 @@ public record TmdbMovieDto : ITmdbWatchableDto
 
     [JsonPropertyName("credits")]
     public TmdbCreditsDto? Credits { get; init; }
-    
+
     [JsonPropertyName("genres")]
     public List<TmdbGenreDto> Genres { get; init; } = [];
 
@@ -76,5 +80,6 @@ public record TmdbMovieDto : ITmdbWatchableDto
     public TmdbCountryProvidersDto? WatchProviders => WatchProvidersResponse?.PolandProviders;
 
     public static string MediaTypeString => "movie";
-    public static string AppendToResponseOptions => "release_dates,external_ids,credits,watch/providers";
+    public static string AppendToResponseOptions =>
+        "release_dates,external_ids,credits,watch/providers";
 }

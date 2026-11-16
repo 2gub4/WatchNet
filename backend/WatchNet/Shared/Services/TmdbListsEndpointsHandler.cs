@@ -6,13 +6,19 @@ namespace WatchNet.Shared.Services;
 
 public static class TmdbListsEndpointsHandler
 {
-    public static Func<int?, HttpContext, ITmdbClient, Task<IResult>> CreateTmdbListsEndpointsHandler(string mediaType, string listType)
+    public static Func<
+        int?,
+        HttpContext,
+        ITmdbClient,
+        Task<IResult>
+    > CreateTmdbListsEndpointsHandler(string mediaType, string listType)
     {
         return async (page, context, tmdbClient) =>
         {
             var (pageNumber, error) = TmdbPagingPolicy.ParsePageNumber(page);
 
-            if (error is not null) return error;
+            if (error is not null)
+                return error;
 
             var results = await tmdbClient.GetListResultPage(
                 mediaType,

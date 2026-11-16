@@ -13,13 +13,15 @@ namespace WatchNet.Data.Migrations
             migrationBuilder.DropCheckConstraint(
                 name: "CK_UserLists_CustomName_NotReserved",
                 schema: "public",
-                table: "UserLists");
+                table: "UserLists"
+            );
 
             migrationBuilder.AddCheckConstraint(
                 name: "CK_UserLists_CustomName_NotReserved",
                 schema: "public",
                 table: "UserLists",
-                sql: "\"Type\" <> 0 OR lower(btrim(\"Name\")) NOT IN ('favorites', 'favourites', 'watched', 'seen', 'watchlist', 'to watch', 'rated', 'ratedmovies', 'rated movies', 'ulubione', 'obejrzane', 'do obejrzenia', 'ocenione')");
+                sql: "\"Type\" <> 0 OR lower(btrim(\"Name\")) NOT IN ('favorites', 'favourites', 'watched', 'seen', 'watchlist', 'to watch', 'rated', 'ratedmovies', 'rated movies', 'ulubione', 'obejrzane', 'do obejrzenia', 'ocenione')"
+            );
         }
 
         /// <inheritdoc />
@@ -28,13 +30,15 @@ namespace WatchNet.Data.Migrations
             migrationBuilder.DropCheckConstraint(
                 name: "CK_UserLists_CustomName_NotReserved",
                 schema: "public",
-                table: "UserLists");
+                table: "UserLists"
+            );
 
             migrationBuilder.AddCheckConstraint(
                 name: "CK_UserLists_CustomName_NotReserved",
                 schema: "public",
                 table: "UserLists",
-                sql: "\"Type\" <> 0 OR lower(btrim(\"Name\")) NOT IN ('favorites', 'watched', 'watchlist', 'ratedmovies', 'ulubione', 'obejrzane', 'do obejrzenia', 'ocenione')");
+                sql: "\"Type\" <> 0 OR lower(btrim(\"Name\")) NOT IN ('favorites', 'watched', 'watchlist', 'ratedmovies', 'ulubione', 'obejrzane', 'do obejrzenia', 'ocenione')"
+            );
         }
     }
 }

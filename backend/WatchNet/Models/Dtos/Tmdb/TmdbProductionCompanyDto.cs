@@ -4,7 +4,6 @@ namespace WatchNet.Models.Dtos.Tmdb;
 
 public record TmdbProductionCompanyDto
 {
-
     [JsonPropertyName("id")]
     public int Id { get; init; }
 
@@ -16,5 +15,4 @@ public record TmdbProductionCompanyDto
 
     [JsonPropertyName("origin_country")]
     public string? OriginCountry { get; init; }
-
 }

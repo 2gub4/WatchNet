@@ -4,5 +4,5 @@ public enum MediaType
 {
     Movie = 0,
     TvSeries = 1,
-    Person = 2
+    Person = 2,
 }

@@ -18,7 +18,6 @@ public class TmdbWatchProvidersResponseDto
 
 public class TmdbCountryProvidersDto
 {
-
     [JsonPropertyName("flatrate")]
     public List<TmdbProviderDto>? Stream { get; set; }
 

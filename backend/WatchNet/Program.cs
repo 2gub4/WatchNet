@@ -18,16 +18,14 @@ builder.Services.AddEndpointsApiExplorer();
 
 builder.Services.AddOpenApi(options =>
 {
-    options.OpenApiVersion =
-        Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_0;
+    options.OpenApiVersion = Microsoft.OpenApi.OpenApiSpecVersion.OpenApi3_0;
 });
 
 builder.AddTmdbClient();
 builder.AddOmdbClient();
-    
+
 builder.AddWatchNetIdentity();
 builder.AddWatchNetDb();
-
 
 builder.SetupCors();
 
@@ -37,7 +35,6 @@ builder.Services.AddAuth(builder.Configuration);
 
 builder.AddStreamingUrlParser();
 
-
 var app = builder.Build();
 
 app.UseHttpsRedirection();
@@ -45,16 +42,13 @@ app.UseHttpsRedirection();
 app.UseCors();
 
 app.AddSwagger();
-    
+
 app.UseAuthentication();
 app.UseAuthorization();
 
 if (app.Environment.IsDevelopment())
 {
     app.MapTestEndpoints();
-    //await app.SeedDbWithDevUser();
-    //app.UseMiddleware<DevUsrAuth>();
-    //await app.AddRoles();
 }
 
 RegisterUser.MapRegisterEndpoint(app);

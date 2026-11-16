@@ -10,7 +10,7 @@ public static class TmdbPagingPolicy
         {
             null or <= 1 => (1, null),
             > 1 and <= 500 => (subject.Value, null),
-            _ => (0, Results.BadRequest("Maximum page number is 500."))
+            _ => (0, Results.BadRequest("Maximum page number is 500.")),
         };
     }
 }

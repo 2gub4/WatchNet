@@ -11,20 +11,24 @@ public static class CorsExtensions
             options.AddDefaultPolicy(policy =>
             {
                 var originsString = builder.Configuration["Cors:AllowedOrigins"] ?? string.Empty;
-                var allowedOrigins = originsString.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-                policy.WithOrigins(allowedOrigins)
-                .AllowCredentials()
-                .WithHeaders(
-                    HeaderNames.ContentType,
-                    HeaderNames.Authorization,
-                    HeaderNames.AcceptLanguage,
-                    HeaderNames.XRequestedWith
-                )
-                .WithMethods("GET", "POST", "PUT", "DELETE", "PATCH")
-                .SetPreflightMaxAge(TimeSpan.FromHours(1)); ;
+                var allowedOrigins = originsString.Split(
+                    ';',
+                    StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries
+                );
+                policy
+                    .WithOrigins(allowedOrigins)
+                    .AllowCredentials()
+                    .WithHeaders(
+                        HeaderNames.ContentType,
+                        HeaderNames.Authorization,
+                        HeaderNames.AcceptLanguage,
+                        HeaderNames.XRequestedWith
+                    )
+                    .WithMethods("GET", "POST", "PUT", "DELETE", "PATCH")
+                    .SetPreflightMaxAge(TimeSpan.FromHours(1));
+                ;
             });
         });
         return builder;
     }
-
 }
