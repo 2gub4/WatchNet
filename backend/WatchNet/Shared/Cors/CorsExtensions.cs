@@ -12,17 +12,16 @@ public static class CorsExtensions
             {
                 var originsString = builder.Configuration["Cors:AllowedOrigins"] ?? string.Empty;
                 var allowedOrigins = originsString.Split(';', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-                policy.WithOrigins(allowedOrigins);
-
-                if (builder.Environment.IsDevelopment())
-                {
-                    policy.AllowAnyHeader()
-                        .AllowAnyMethod();
-                }
-                else
-                {
-                    policy.WithHeaders(HeaderNames.Authorization, HeaderNames.ContentType);
-                }
+                policy.WithOrigins(allowedOrigins)
+                .AllowCredentials()
+                .WithHeaders(
+                    HeaderNames.ContentType,
+                    HeaderNames.Authorization,
+                    HeaderNames.AcceptLanguage,
+                    HeaderNames.XRequestedWith
+                )
+                .WithMethods("GET", "POST", "PUT", "DELETE", "PATCH")
+                .SetPreflightMaxAge(TimeSpan.FromHours(1)); ;
             });
         });
         return builder;
