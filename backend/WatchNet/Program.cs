@@ -4,13 +4,15 @@ using WatchNet.Features;
 using WatchNet.Features.Auth;
 using WatchNet.Features.Explore;
 using WatchNet.Features.Media.Movies;
+using WatchNet.Features.Media.People;
 using WatchNet.Features.Media.TvSeries;
-using WatchNet.Features.People;
 using WatchNet.Features.User;
 using WatchNet.Shared.ApiClients.OmdbApi;
 using WatchNet.Shared.ApiClients.TmdbApi;
+using Hangfire;
 using WatchNet.Shared.Auth;
 using WatchNet.Shared.Cors;
+using WatchNet.Shared.Services.Email;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -33,7 +35,11 @@ builder.Services.AddValidation();
 
 builder.Services.AddAuth(builder.Configuration);
 
-builder.AddStreamingUrlParser();
+builder.Services.AddEmailServices(builder.Configuration);
+
+builder.AddHangfire();
+
+builder.AddStreamingUrlParser(); //? - chyba nie ma potrzeby rejestrować a jedynie w docelowej klasie wywołać
 
 var app = builder.Build();
 
@@ -50,6 +56,8 @@ if (app.Environment.IsDevelopment())
 {
     app.MapTestEndpoints();
 }
+
+app.UseHangfireDashboard("/dashboard");
 
 RegisterUser.MapRegisterEndpoint(app);
 LoginUser.MapLoginEndpoint(app);
