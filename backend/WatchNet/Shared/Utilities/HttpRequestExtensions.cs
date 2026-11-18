@@ -1,4 +1,4 @@
-﻿namespace WatchNet.Shared.ApiClients;
+﻿namespace WatchNet.Shared.Utilities;
 
 public static class HttpRequestExtensions
 {

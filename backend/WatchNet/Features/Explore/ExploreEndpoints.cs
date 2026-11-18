@@ -1,7 +1,7 @@
 ﻿using WatchNet.Models.Dtos.Tmdb;
-using WatchNet.Shared.ApiClients;
 using WatchNet.Shared.ApiClients.TmdbApi;
 using WatchNet.Shared.Services;
+using WatchNet.Shared.Utilities;
 
 namespace WatchNet.Features.Explore;
 

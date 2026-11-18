@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Http;
-using WatchNet.Shared.ApiClients;
 using WatchNet.Shared.ApiClients.TmdbApi;
+using WatchNet.Shared.Utilities;
 
 namespace WatchNet.Shared.Services;
 

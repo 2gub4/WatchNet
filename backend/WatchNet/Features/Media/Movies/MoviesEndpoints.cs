@@ -3,10 +3,10 @@ using WatchNet.Data;
 using WatchNet.Data.Enums;
 using WatchNet.Models.Dtos.Tmdb;
 using WatchNet.Models.Media;
-using WatchNet.Shared.ApiClients;
 using WatchNet.Shared.ApiClients.OmdbApi;
 using WatchNet.Shared.ApiClients.TmdbApi;
 using WatchNet.Shared.Services;
+using WatchNet.Shared.Utilities;
 
 namespace WatchNet.Features.Media.Movies;
 

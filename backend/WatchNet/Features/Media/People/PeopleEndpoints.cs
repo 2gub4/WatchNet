@@ -1,7 +1,7 @@
 ﻿using WatchNet.Models.Dtos.Tmdb;
 using WatchNet.Shared.Services;
 
-namespace WatchNet.Features.People;
+namespace WatchNet.Features.Media.People;
 
 public static class PeopleEndpoints
 {
