@@ -1,0 +1,5 @@
+Hi {{UserName}},
+
+This is a TEST MESSAGE from WatchNet. If you can read it, e-mail delivery works.
+
+WatchNet

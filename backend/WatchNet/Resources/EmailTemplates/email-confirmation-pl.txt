@@ -1,0 +1,8 @@
+Cześć {{UserName}},
+
+Użyj poniższego kodu, aby potwierdzić swój adres e-mail:
+
+    {{Code}}
+
+
+WatchNet

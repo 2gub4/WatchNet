@@ -1,0 +1,5 @@
+Cześć {{UserName}},
+
+To jest WIADOMOŚĆ TESTOWA z serwisu WatchNet. Jeśli możesz ją przeczytać, wysyłka wiadomości e-mail działa poprawnie.
+
+WatchNet

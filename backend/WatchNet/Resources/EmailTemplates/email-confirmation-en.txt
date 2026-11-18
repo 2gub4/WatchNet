@@ -1,0 +1,8 @@
+Hi {{UserName}},
+
+Use this code to confirm your e-mail address:
+
+    {{Code}}
+
+
+WatchNet
