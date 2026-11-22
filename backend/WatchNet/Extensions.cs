@@ -2,7 +2,6 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using WatchNet.Data;
 using WatchNet.Data.Entities;
-using WatchNet.Shared.Utilities.StreamingUrlParser;
 
 namespace WatchNet
 {
@@ -73,17 +72,6 @@ namespace WatchNet
                     await roleManager.CreateAsync(new IdentityRole(Roles.User));
                 }
             }
-        }
-
-        public static IHostApplicationBuilder AddStreamingUrlParser(
-            this IHostApplicationBuilder builder
-        )
-        {
-            builder.Services.Configure<StreamingUrlParserOptions>(
-                builder.Configuration.GetSection("Secrets")
-            );
-            builder.Services.AddSingleton<IStreamingUrlParser, OneShowsPlayerUrlParser>();
-            return builder;
         }
     }
 }

@@ -1,7 +1,11 @@
-﻿namespace WatchNet.Shared.Utilities.StreamingUrlParser
+using System.ComponentModel.DataAnnotations;
+
+namespace WatchNet.Shared.Utilities.StreamingUrlParser;
+
+public class StreamingUrlParserOptions
 {
-    public class StreamingUrlParserOptions
-    {
-        public string StreamingPlatform { get; set; } = string.Empty;
-    }
+    public const string SectionName = "Secrets";
+
+    [Required, Url]
+    public string StreamingPlatform { get; set; } = string.Empty;
 }

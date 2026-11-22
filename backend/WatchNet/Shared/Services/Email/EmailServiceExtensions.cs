@@ -13,7 +13,8 @@ public static class EmailServiceExtensions
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
-        services.AddOptions<TemplateOptions>()
+        services
+            .AddOptions<TemplateOptions>()
             .Bind(config.GetSection(TemplateOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
@@ -26,13 +27,10 @@ public static class EmailServiceExtensions
     {
         builder.Services.AddHangfire(config =>
             config.UsePostgreSqlStorage(options =>
-                options.UseNpgsqlConnection(
-                    builder.Configuration["Secrets:DbConnectionString"]
-                ))
-            );
+                options.UseNpgsqlConnection(builder.Configuration["Secrets:DbConnectionString"])
+            )
+        );
 
         builder.Services.AddHangfireServer();
-
     }
-
 }

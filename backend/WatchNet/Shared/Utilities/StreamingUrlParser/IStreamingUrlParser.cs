@@ -1,6 +1,6 @@
-﻿namespace WatchNet.Shared.Utilities.StreamingUrlParser;
+namespace WatchNet.Shared.Utilities.StreamingUrlParser;
 
 public interface IStreamingUrlParser
 {
-    public string ParseStreamingUrl(string mediaType, string title, string tmdbId);
+    string ParseStreamingUrl(string mediaType, string title, int tmdbId);
 }

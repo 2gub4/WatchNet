@@ -1,3 +1,4 @@
+using Hangfire;
 using WatchNet;
 using WatchNet.Data;
 using WatchNet.Features;
@@ -9,10 +10,10 @@ using WatchNet.Features.Media.TvSeries;
 using WatchNet.Features.User;
 using WatchNet.Shared.ApiClients.OmdbApi;
 using WatchNet.Shared.ApiClients.TmdbApi;
-using Hangfire;
 using WatchNet.Shared.Auth;
 using WatchNet.Shared.Cors;
 using WatchNet.Shared.Services.Email;
+using WatchNet.Shared.Utilities.StreamingUrlParser;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -39,7 +40,7 @@ builder.Services.AddEmailServices(builder.Configuration);
 
 builder.AddHangfire();
 
-builder.AddStreamingUrlParser(); //? - chyba nie ma potrzeby rejestrować a jedynie w docelowej klasie wywołać
+builder.AddStreamingUrlParser();
 
 var app = builder.Build();
 
@@ -64,6 +65,7 @@ LoginUser.MapLoginEndpoint(app);
 
 app.MapUserEndpoints();
 app.MapUserListsEndpoints();
+app.MapRatingsEndpoints();
 app.MapMoviesEndpoints();
 app.MapTvSeriesEndpoints();
 app.MapPeopleEndpoints();

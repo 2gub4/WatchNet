@@ -6,9 +6,19 @@ public interface IEmailSender
 {
     Task SendTestAsync(EmailRecipient recipient, string language, CancellationToken ct = default);
 
-    Task SendEmailConfirmationAsync(EmailRecipient recipient, string confirmationCode, string language, CancellationToken ct = default);
+    Task SendEmailConfirmationAsync(
+        EmailRecipient recipient,
+        string confirmationCode,
+        string language,
+        CancellationToken ct = default
+    );
 
-    Task SendPasswordResetAsync(EmailRecipient recipient, string resetCode, string language, CancellationToken ct = default);
+    Task SendPasswordResetAsync(
+        EmailRecipient recipient,
+        string resetCode,
+        string language,
+        CancellationToken ct = default
+    );
 
     //Task SendMonthlyReleasesAsync(EmailRecipient recipient, CancellationToken ct = default); + UpcomingReleasesDto -> To be added
 
@@ -21,5 +31,4 @@ public interface IEmailSender
         string language,
         CancellationToken ct
     );
-
 }

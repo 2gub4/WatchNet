@@ -6,23 +6,44 @@ using WatchNet.Models;
 
 namespace WatchNet.Shared.Services.Email;
 
-public sealed class EmailSender(
-    IEmailMessageBuilder renderer,
-    IOptions<SmtpOptions> smtpOptions
-) : IEmailSender
+public sealed class EmailSender(IEmailMessageBuilder renderer, IOptions<SmtpOptions> smtpOptions)
+    : IEmailSender
 {
-
     private readonly SmtpOptions _smtp = smtpOptions.Value;
 
-    public Task SendTestAsync(EmailRecipient recipient, string language, CancellationToken ct = default) =>
-        SendAsync(EmailTemplate.Test, recipient, [], language, ct);
+    public Task SendTestAsync(
+        EmailRecipient recipient,
+        string language,
+        CancellationToken ct = default
+    ) => SendAsync(EmailTemplate.Test, recipient, [], language, ct);
 
-    public Task SendEmailConfirmationAsync(EmailRecipient recipient, string confirmationCode, string language, CancellationToken ct = default) =>
-        SendAsync(EmailTemplate.EmailConfirmation, recipient, new() { ["Code"] = confirmationCode }, language, ct);
+    public Task SendEmailConfirmationAsync(
+        EmailRecipient recipient,
+        string confirmationCode,
+        string language,
+        CancellationToken ct = default
+    ) =>
+        SendAsync(
+            EmailTemplate.EmailConfirmation,
+            recipient,
+            new() { ["Code"] = confirmationCode },
+            language,
+            ct
+        );
 
-    public Task SendPasswordResetAsync(EmailRecipient recipient, string resetCode, string language, CancellationToken ct = default) =>
-        SendAsync(EmailTemplate.PasswordReset, recipient, new() { ["Code"] = resetCode }, language, ct);
-
+    public Task SendPasswordResetAsync(
+        EmailRecipient recipient,
+        string resetCode,
+        string language,
+        CancellationToken ct = default
+    ) =>
+        SendAsync(
+            EmailTemplate.PasswordReset,
+            recipient,
+            new() { ["Code"] = resetCode },
+            language,
+            ct
+        );
 
     public async Task SendAsync(
         EmailTemplate template,
@@ -32,7 +53,10 @@ public sealed class EmailSender(
         CancellationToken ct
     )
     {
-        values.TryAdd("UserName", string.IsNullOrWhiteSpace(recipient.Name) ? "there" : recipient.Name);
+        values.TryAdd(
+            "UserName",
+            string.IsNullOrWhiteSpace(recipient.Name) ? "there" : recipient.Name
+        );
 
         var email = await renderer.BuildAsync(template, values, language, ct);
 
@@ -47,9 +71,8 @@ public sealed class EmailSender(
         message.Body = new BodyBuilder
         {
             HtmlBody = email.HtmlBody,
-            TextBody = email.TextBody
-        }
-        .ToMessageBody();
+            TextBody = email.TextBody,
+        }.ToMessageBody();
 
         using var client = new SmtpClient();
 
@@ -61,7 +84,5 @@ public sealed class EmailSender(
         await client.SendAsync(new SendRequest(message), ct);
 
         await client.DisconnectAsync(true, ct);
-
     }
-
 }

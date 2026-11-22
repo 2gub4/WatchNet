@@ -2,7 +2,6 @@
 
 namespace WatchNet.Shared.Utilities;
 
-
 // trzeba będzie użyć atrybutu dla kompilatora zamiast stałych, ale póki co działa
 public static class RegexConstants
 {

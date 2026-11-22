@@ -9,7 +9,7 @@ public sealed record TemplateValue(string Html, string Text)
         value ??= string.Empty;
         return new TemplateValue(WebUtility.HtmlEncode(value), value);
     }
-    
+
     public static TemplateValue FromFragments(string html, string text) => new(html, text);
 
     public static implicit operator TemplateValue(string? value) => FromText(value);

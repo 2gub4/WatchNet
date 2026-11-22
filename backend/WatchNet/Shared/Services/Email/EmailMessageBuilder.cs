@@ -5,16 +5,21 @@ using WatchNet.Shared.Utilities;
 
 namespace WatchNet.Shared.Services.Email;
 
-public sealed partial class EmailMessageBuilder(IOptions<TemplateOptions> options) : IEmailMessageBuilder
+public sealed partial class EmailMessageBuilder(IOptions<TemplateOptions> options)
+    : IEmailMessageBuilder
 {
-    private readonly string _templatesDirectory = Path.Combine(AppContext.BaseDirectory, options.Value.EmailsPath);
+    private readonly string _templatesDirectory = Path.Combine(
+        AppContext.BaseDirectory,
+        options.Value.EmailsPath
+    );
     private readonly ConcurrentDictionary<string, string> _cache = new();
 
     public async Task<MessageContent> BuildAsync(
         EmailTemplate template,
         IReadOnlyDictionary<string, TemplateValue> values,
         string language,
-        CancellationToken ct = default)
+        CancellationToken ct = default
+    )
     {
         var definition = EmailTemplateCatalog.Get(template, language);
 
@@ -32,7 +37,8 @@ public sealed partial class EmailMessageBuilder(IOptions<TemplateOptions> option
         string content,
         IReadOnlyDictionary<string, TemplateValue> values,
         Func<TemplateValue, string> selector,
-        EmailTemplate template)
+        EmailTemplate template
+    )
     {
         return RegexConstants.PlaceholderRegex.Replace(content, match =>
         {
@@ -41,13 +47,15 @@ public sealed partial class EmailMessageBuilder(IOptions<TemplateOptions> option
             return values.TryGetValue(key, out var value)
                 ? selector(value)
                 : throw new InvalidOperationException(
-                    $"No value provided for placeholder '{key}' in e-mail template '{template}'.");
+                    $"No value provided for placeholder '{key}' in e-mail template '{template}'."
+                );
         });
     }
 
     private async Task<string> LoadAsync(string fileName, CancellationToken ct)
     {
-        if (_cache.TryGetValue(fileName, out var cached)) return cached;
+        if (_cache.TryGetValue(fileName, out var cached))
+            return cached;
 
         var fullPath = Path.Combine(_templatesDirectory, fileName);
 

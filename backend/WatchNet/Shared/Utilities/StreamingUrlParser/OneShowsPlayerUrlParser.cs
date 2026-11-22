@@ -1,12 +1,14 @@
-﻿using Microsoft.Extensions.Options;
+using Microsoft.Extensions.Options;
 
 namespace WatchNet.Shared.Utilities.StreamingUrlParser;
 
-public class OneShowsPlayerUrlParser(IOptions<StreamingUrlParserOptions> options)
+public sealed class OneShowsPlayerUrlParser(IOptions<StreamingUrlParserOptions> options)
     : IStreamingUrlParser
 {
-    public string ParseStreamingUrl(string mediaType, string title, string tmdbId)
+    private readonly string _baseUrl = options.Value.StreamingPlatform.TrimEnd('/');
+
+    public string ParseStreamingUrl(string mediaType, string title, int tmdbId)
     {
-        return $"{options.Value.StreamingPlatform}{mediaType.ToLower()}/{tmdbId}-{title.ToKebabCase()}?streaming=true";
+        return $"{_baseUrl}/{mediaType.ToLowerInvariant()}/{tmdbId}-{title.ToKebabCase()}?streaming=true";
     }
 }

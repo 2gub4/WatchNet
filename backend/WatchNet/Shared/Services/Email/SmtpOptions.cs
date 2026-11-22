@@ -12,7 +12,6 @@ public class SmtpOptions
     [Required]
     public int Port { get; set; }
 
-
     public bool UseSsl { get; set; } = false;
 
     public string UserName { get; set; } = string.Empty;
@@ -23,5 +22,4 @@ public class SmtpOptions
 
     [Required]
     public string FromName { get; set; } = "WatchNet";
-
 }
