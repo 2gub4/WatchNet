@@ -1,8 +1,8 @@
-using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using System.ComponentModel;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
 using WatchNet.Data;
 using WatchNet.Data.Entities;
 using WatchNet.Models;
@@ -85,7 +85,8 @@ public static class TestEndpoints
             }
         );
 
-        group.MapGet(
+        group
+            .MapGet(
                 "/user-lists/",
                 async (
                     ClaimsPrincipal claimsPrincipal,
@@ -161,7 +162,8 @@ public static class TestEndpoints
             }
         );
 
-        group.MapGet("/email-message/{template}", 
+        group.MapGet(
+            "/email-message/{template}",
             async (
                 HttpContext context,
                 EmailTemplate template,
@@ -174,13 +176,11 @@ public static class TestEndpoints
                 if (string.IsNullOrWhiteSpace(toAddress))
                     return Results.BadRequest("Provide an e-mail address or user name.");
 
-                var watchNetUser =
-                    await userManager.FindByEmailAsync(toAddress);
+                var watchNetUser = await userManager.FindByEmailAsync(toAddress);
 
                 if (watchNetUser is null || string.IsNullOrEmpty(watchNetUser.Email))
                     return Results.NotFound($"No user with e-mail '{toAddress}' found.");
 
-                
                 var recipient = new EmailRecipient(
                     watchNetUser.Email,
                     watchNetUser.FullName?.Split()[0] ?? watchNetUser.UserName ?? "User: "
@@ -190,17 +190,30 @@ public static class TestEndpoints
 
                 try
                 {
-                    await (template switch
-                    {
-                        EmailTemplate.Test => emailSender.SendTestAsync(recipient, lang, ct),
-                        EmailTemplate.EmailConfirmation => emailSender.SendEmailConfirmationAsync(recipient, "482913", lang, ct),
-                        EmailTemplate.PasswordReset => emailSender.SendPasswordResetAsync(recipient, "730145", lang, ct),
-                        EmailTemplate.MonthlyReleases when watchNetUser.SubscribesNewsletter =>
-                            /*emailSender function*/ LogNewsletterPlaceholder(recipient),
-                        EmailTemplate.MonthlySummary when watchNetUser.SubscribesNewsletter =>
-                            /*emailSender function*/ LogNewsletterPlaceholder(recipient),
-                        _ => throw new ArgumentOutOfRangeException(nameof(template))
-                    });
+                    await (
+                        template switch
+                        {
+                            EmailTemplate.Test => emailSender.SendTestAsync(recipient, lang, ct),
+                            EmailTemplate.EmailConfirmation =>
+                                emailSender.SendEmailConfirmationAsync(
+                                    recipient,
+                                    "482913",
+                                    lang,
+                                    ct
+                                ),
+                            EmailTemplate.PasswordReset => emailSender.SendPasswordResetAsync(
+                                recipient,
+                                "730145",
+                                lang,
+                                ct
+                            ),
+                            EmailTemplate.MonthlyReleases when watchNetUser.SubscribesNewsletter =>
+                                /*emailSender function*/LogNewsletterPlaceholder(recipient),
+                            EmailTemplate.MonthlySummary when watchNetUser.SubscribesNewsletter =>
+                                /*emailSender function*/LogNewsletterPlaceholder(recipient),
+                            _ => throw new ArgumentOutOfRangeException(nameof(template)),
+                        }
+                    );
                 }
                 catch (Exception e)
                 {
@@ -211,12 +224,11 @@ public static class TestEndpoints
             }
         );
     }
-    
 
     //TEMPORARY
     private static Task LogNewsletterPlaceholder(EmailRecipient recipient)
     {
-            Console.WriteLine($"User ({recipient.Name}, {recipient.Address}) received newsletter!");
+        Console.WriteLine($"User ({recipient.Name}, {recipient.Address}) received newsletter!");
 
         return Task.CompletedTask;
     }

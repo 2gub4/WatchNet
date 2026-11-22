@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using WatchNet.Data;
 using WatchNet.Data.Entities;
 using WatchNet.Data.Enums;
+using WatchNet.Models.Lists;
 using WatchNet.Shared.Helpers;
 using WatchNet.Shared.Services;
 using WatchNet.Shared.Utilities;
@@ -12,36 +13,6 @@ namespace WatchNet.Features.User;
 
 public static class UserListsEndpoints
 {
-    public record UserListSummaryDto(
-        int Id,
-        string Name,
-        ListType Type,
-        string Color,
-        string? Description,
-        DateTime CreationTime,
-        int ItemCount
-    );
-
-    public record UserListDetailsDto(
-        int Id,
-        string Name,
-        ListType Type,
-        string Color,
-        string? Description,
-        DateTime CreationTime,
-        List<ListItemDto> Items
-    );
-
-    public record ListItemDto(
-        int Id,
-        int MediaItemId,
-        int TmdbId,
-        string? Title,
-        string? PosterPath,
-        MediaType MediaType,
-        DateTime AddedAt
-    );
-
     public record CreateUserListRequest(
         [Required, StringLength(100, MinimumLength = 2)] string Name,
         [StringLength(512)] string? Description,
@@ -85,15 +56,7 @@ public static class UserListsEndpoints
                     .OrderBy(l => l.Type == ListType.Custom ? 1 : 0)
                     .ThenBy(l => l.Type)
                     .ThenByDescending(l => l.CreationTime)
-                    .Select(l => new UserListSummaryDto(
-                        l.Id,
-                        l.Name,
-                        l.Type,
-                        l.Color,
-                        l.Description,
-                        l.CreationTime,
-                        l.Items.Count
-                    ))
+                    .Select(UserListSummaryDto.Projection)
                     .ToListAsync(cancellationToken);
 
                 return Results.Ok(result);
@@ -116,25 +79,7 @@ public static class UserListsEndpoints
                 var list = await dbContext
                     .UserLists.AsNoTracking()
                     .Where(l => l.Id == id && l.UserId == userId)
-                    .Select(l => new UserListDetailsDto(
-                        l.Id,
-                        l.Name,
-                        l.Type,
-                        l.Color,
-                        l.Description,
-                        l.CreationTime,
-                        l.Items.OrderByDescending(i => i.AddedAt)
-                            .Select(i => new ListItemDto(
-                                i.Id,
-                                i.MediaItemId,
-                                i.MediaItem.TmdbId,
-                                i.MediaItem.Title,
-                                i.MediaItem.PosterPath,
-                                i.MediaItem.MediaType,
-                                i.AddedAt
-                            ))
-                            .ToList()
-                    ))
+                    .Select(UserListDetailsDto.Projection)
                     .FirstOrDefaultAsync(cancellationToken);
 
                 return list is null

@@ -1,22 +1,25 @@
-﻿using WatchNet.Data.Entities;
-using WatchNet.Models.Dtos;
+using System.Text.Json.Serialization;
 using WatchNet.Models.Dtos.Omdb;
-using WatchNet.Models.Dtos.Tmdb;
+using WatchNet.Models.Ratings;
 
 namespace WatchNet.Models.Media;
 
-public class MediaProfile<TMediaDetails>
+public class MediaProfile<TMediaDetails>(TMediaDetails details)
 {
-    public MediaProfile(TMediaDetails details)
-    {
-        Details = details;
-    }
+    public TMediaDetails Details { get; init; } = details;
 
-    public TMediaDetails Details { get; init; }
-
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public OmdbRatingsDto? OmdbRatings { get; init; } = default;
 
-    public List<Rating> WatchNetRatings { get; init; } = [];
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public RatingDto? UserRating { get; init; } = default;
 
-    public List<UserList> ContainingLists { get; init; } = [];
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<RatingDto>? WatchNetRatings { get; init; } = default;
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<int>? ContainingLists { get; init; } = default;
+
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? StreamingLink { get; set; }
 }

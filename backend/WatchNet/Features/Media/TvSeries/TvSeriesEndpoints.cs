@@ -1,4 +1,5 @@
-﻿using WatchNet.Models.Dtos.Tmdb;
+using WatchNet.Data.Enums;
+using WatchNet.Models.Dtos.Tmdb;
 using WatchNet.Models.Media;
 using WatchNet.Shared.Services;
 
@@ -12,6 +13,15 @@ public static class TvSeriesEndpoints
             "/tv-series/details/{id:int}",
             TmdbMediaEndpointsHandler.CreateMediaDetailsHandler<TmdbTvSeriesDto>()
         );
+
+        app.MapGet(
+                "tv-series/{id:int}",
+                MediaProfileEndpointHandler.CreateMediaProfileHandler<TmdbTvSeriesDto>(
+                    MediaType.TvSeries,
+                    "tv"
+                )
+            )
+            .WithName("GetTvSeriesProfile");
 
         var movies = app.MapGroup("/tv-series");
 
