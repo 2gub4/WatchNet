@@ -15,8 +15,6 @@ public class WatchNetDbContext(DbContextOptions<WatchNetDbContext> options)
     public DbSet<RatingSubscore> RatingSubscores => Set<RatingSubscore>();
     public DbSet<UserLogin> UserLoginEvents => Set<UserLogin>();
 
-    //Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
-
     protected override void OnModelCreating(ModelBuilder builder)
     {
         builder.HasDefaultSchema("identity");
@@ -50,7 +48,9 @@ public class WatchNetDbContext(DbContextOptions<WatchNetDbContext> options)
 
             entity.Property(u => u.Gender).HasConversion<int>();
 
-            entity.Property(u => u.SubscribesNewsletter);
+            entity.Property(u => u.SubscribesNewsletter).IsRequired();
+
+            entity.Property(u => u.IsProfilePublic).IsRequired();
         });
     }
 
@@ -88,6 +88,8 @@ public class WatchNetDbContext(DbContextOptions<WatchNetDbContext> options)
                 .HasColumnType("timestamp with time zone")
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .IsRequired();
+
+            entity.Property(l => l.IsPublic).IsRequired();
 
             entity.HasIndex(l => new { l.UserId, l.Name }).IsUnique();
 

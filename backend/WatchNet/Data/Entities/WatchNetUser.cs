@@ -18,6 +18,8 @@ public class WatchNetUser : IdentityUser
 
     public bool SubscribesNewsletter { get; set; } = false;
 
+    public bool IsProfilePublic { get; set; } = false;
+
     public ICollection<UserList> Lists { get; set; } = [];
     public ICollection<Rating> Ratings { get; set; } = [];
     public ICollection<UserLogin> LoginHistory { get; set; } = [];

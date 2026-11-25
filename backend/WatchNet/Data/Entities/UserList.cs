@@ -20,5 +20,7 @@ public class UserList
 
     public DateTime CreationTime { get; set; } = DateTime.UtcNow;
 
+    public bool IsPublic { get; set; } = false;
+
     public ICollection<ListItem> Items { get; set; } = [];
 }
