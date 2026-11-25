@@ -11,6 +11,7 @@ public record UserListDetailsDto(
     string Color,
     string? Description,
     DateTime CreationTime,
+    bool IsPublic,
     List<ListItemDto> Items
 )
 {
@@ -22,6 +23,7 @@ public record UserListDetailsDto(
             l.Color,
             l.Description,
             l.CreationTime,
+            l.IsPublic,
             l.Items.OrderByDescending(i => i.AddedAt)
                 .Select(i => new ListItemDto(
                     i.Id,

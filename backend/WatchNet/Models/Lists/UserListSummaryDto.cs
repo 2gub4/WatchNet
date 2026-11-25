@@ -11,6 +11,7 @@ public record UserListSummaryDto(
     string Color,
     string? Description,
     DateTime CreationTime,
+    bool IsPublic,
     int ItemCount
 )
 {
@@ -22,6 +23,7 @@ public record UserListSummaryDto(
             l.Color,
             l.Description,
             l.CreationTime,
+            l.IsPublic,
             l.Items.Count
         );
 }
