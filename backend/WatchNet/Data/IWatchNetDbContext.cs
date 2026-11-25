@@ -1,5 +1,6 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.EntityFrameworkCore.Infrastructure;
 using WatchNet.Data.Entities;
 
 namespace WatchNet.Data
@@ -12,6 +13,9 @@ namespace WatchNet.Data
         DbSet<Rating> Ratings { get; }
         DbSet<RatingSubscore> RatingSubscores { get; }
         DbSet<UserLogin> UserLoginEvents { get; }
+
+        DatabaseFacade Database { get; }
+        ChangeTracker ChangeTracker { get; }
 
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     }
