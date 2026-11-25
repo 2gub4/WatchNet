@@ -9,4 +9,3 @@ public class DatabaseOptions
     [Required]
     public string DbConnectionString { get; set; } = string.Empty;
 }
-

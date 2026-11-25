@@ -16,10 +16,7 @@ public enum UpdateUserListStatus
     NameAlreadyExists,
 }
 
-public record UpdateUserListResult(
-    UpdateUserListStatus Status,
-    UserListSummaryDto? List = null
-);
+public record UpdateUserListResult(UpdateUserListStatus Status, UserListSummaryDto? List = null);
 
 public enum DeleteUserListStatus
 {
@@ -73,10 +70,7 @@ public static class ListsQueries
                     .Select(ul => ul.Name)
                     .ToListAsync(ct);
 
-                var finalName = DuplicatedListNamesHandler.ResolveUniqueName(
-                    name,
-                    existingNames
-                );
+                var finalName = DuplicatedListNamesHandler.ResolveUniqueName(name, existingNames);
 
                 var list = new UserList
                 {

@@ -39,10 +39,7 @@ public static class RatingsQueries
                 {
                     var alreadyRated = await dbContext
                         .Ratings.AsNoTracking()
-                        .AnyAsync(
-                            r => r.UserId == userId && r.MediaItemId == mediaItem.Id,
-                            ct
-                        );
+                        .AnyAsync(r => r.UserId == userId && r.MediaItemId == mediaItem.Id, ct);
 
                     if (alreadyRated)
                         return new CreateRatingResult(CreateRatingStatus.AlreadyRated);
@@ -62,12 +59,14 @@ public static class RatingsQueries
                     OverallScore = NormalizeScore(ratingDto.OverallScore),
                     Comment = NormalizeComment(ratingDto.Comment),
                     CreatedAt = DateTime.UtcNow,
-                    Subscores = [.. (ratingDto.Subscores ?? [])
-                        .Select(s => new RatingSubscore
+                    Subscores =
+                    [
+                        .. (ratingDto.Subscores ?? []).Select(s => new RatingSubscore
                         {
                             Criterion = s.Criterion,
                             Value = s.Value,
-                        })],
+                        }),
+                    ],
                 };
 
                 dbContext.Ratings.Add(newRating);
@@ -205,4 +204,3 @@ public static class RatingsQueries
     private static string? NormalizeComment(string? comment) =>
         string.IsNullOrWhiteSpace(comment) ? null : comment.Trim();
 }
-

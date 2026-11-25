@@ -20,14 +20,12 @@ public static class DataExtensions
                     .GetRequiredService<IOptions<DatabaseOptions>>()
                     .Value;
 
-                options.UseNpgsql(
-                    dbOptions.DbConnectionString,
-                    npgsqlOptions =>
-                        npgsqlOptions.EnableRetryOnFailure(
-                            maxRetryCount: 3,
-                            maxRetryDelay: TimeSpan.FromSeconds(5),
-                            errorCodesToAdd: null
-                        )
+                options.UseNpgsql(dbOptions.DbConnectionString, npgsqlOptions =>
+                    npgsqlOptions.EnableRetryOnFailure(
+                        maxRetryCount: 3,
+                        maxRetryDelay: TimeSpan.FromSeconds(5),
+                        errorCodesToAdd: null
+                    )
                 );
             }
         );

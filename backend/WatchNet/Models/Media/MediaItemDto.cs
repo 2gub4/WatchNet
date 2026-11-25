@@ -17,8 +17,8 @@ public record MediaItemDto(
     [EnumDataType(typeof(MediaType))] MediaType MediaType
 )
 {
-    public static readonly Expression<Func<MediaItem, MediaItemDto>> Projection = m =>
-        new MediaItemDto(
+    public static readonly Expression<Func<MediaItem, MediaItemDto>> Projection =
+        m => new MediaItemDto(
             m.TmdbId,
             m.ImdbId,
             m.Title ?? string.Empty,
@@ -56,4 +56,3 @@ public record MediaItemDto(
             MediaType = MediaType,
         };
 }
-

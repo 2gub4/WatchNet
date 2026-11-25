@@ -15,8 +15,8 @@ public record UserListSummaryDto(
     int ItemCount
 )
 {
-    public static readonly Expression<Func<UserList, UserListSummaryDto>> Projection = l =>
-        new UserListSummaryDto(
+    public static readonly Expression<Func<UserList, UserListSummaryDto>> Projection =
+        l => new UserListSummaryDto(
             l.Id,
             l.Name,
             l.Type,

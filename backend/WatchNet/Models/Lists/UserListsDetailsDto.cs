@@ -15,8 +15,8 @@ public record UserListDetailsDto(
     List<ListItemDto> Items
 )
 {
-    public static readonly Expression<Func<UserList, UserListDetailsDto>> Projection = l =>
-        new UserListDetailsDto(
+    public static readonly Expression<Func<UserList, UserListDetailsDto>> Projection =
+        l => new UserListDetailsDto(
             l.Id,
             l.Name,
             l.Type,

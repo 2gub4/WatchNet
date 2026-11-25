@@ -16,16 +16,14 @@ namespace WatchNet.Data.Migrations
                 table: "UserLists",
                 type: "boolean",
                 nullable: false,
-                defaultValue: false);
+                defaultValue: false
+            );
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            migrationBuilder.DropColumn(
-                name: "IsPublic",
-                schema: "public",
-                table: "UserLists");
+            migrationBuilder.DropColumn(name: "IsPublic", schema: "public", table: "UserLists");
         }
     }
 }

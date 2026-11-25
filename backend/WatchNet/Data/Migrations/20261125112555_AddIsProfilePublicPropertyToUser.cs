@@ -16,7 +16,8 @@ namespace WatchNet.Data.Migrations
                 table: "AspNetUsers",
                 type: "boolean",
                 nullable: false,
-                defaultValue: false);
+                defaultValue: false
+            );
         }
 
         /// <inheritdoc />
@@ -25,7 +26,8 @@ namespace WatchNet.Data.Migrations
             migrationBuilder.DropColumn(
                 name: "IsProfilePublic",
                 schema: "identity",
-                table: "AspNetUsers");
+                table: "AspNetUsers"
+            );
         }
     }
 }

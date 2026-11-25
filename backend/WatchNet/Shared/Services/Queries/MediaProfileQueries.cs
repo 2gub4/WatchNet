@@ -32,11 +32,8 @@ public static class MediaProfileQueries
             await dbContext.SaveChangesAsync(cancellationToken);
         }
         catch (DbUpdateException ex)
-            when (
-                ex.InnerException is PostgresException
-                {
-                    SqlState: PostgresErrorCodes.UniqueViolation
-                }
+            when (ex.InnerException
+                    is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation }
             )
         {
             dbContext.ChangeTracker.Clear();
