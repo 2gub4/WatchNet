@@ -9,8 +9,8 @@ using WatchNet.Models;
 using WatchNet.Models.Dtos.Tmdb;
 using WatchNet.Shared.ApiClients.OmdbApi;
 using WatchNet.Shared.ApiClients.TmdbApi;
-using WatchNet.Shared.Services;
 using WatchNet.Shared.Services.Email;
+using WatchNet.Shared.Services.TmdbHandlers;
 using WatchNet.Shared.Utilities;
 
 namespace WatchNet.Features;

@@ -5,7 +5,8 @@ using WatchNet.Models.Dtos.Tmdb;
 using WatchNet.Models.Media;
 using WatchNet.Shared.ApiClients.TmdbApi;
 using WatchNet.Shared.Helpers;
-using WatchNet.Shared.Services;
+using WatchNet.Shared.Services.Queries;
+using WatchNet.Shared.Services.TmdbHandlers;
 using WatchNet.Shared.Utilities;
 
 namespace WatchNet.Features.Media.People;

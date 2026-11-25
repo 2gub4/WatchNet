@@ -1,7 +1,6 @@
-﻿using Microsoft.AspNetCore.Http;
-using WatchNet.Models.Dtos.Tmdb;
+﻿using WatchNet.Models.Dtos.Tmdb;
 
-namespace WatchNet.Shared.Services;
+namespace WatchNet.Shared.Services.TmdbHandlers;
 
 public static class PagedResultsHandler
 {

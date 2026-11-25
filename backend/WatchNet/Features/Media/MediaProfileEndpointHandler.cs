@@ -6,7 +6,7 @@ using WatchNet.Models.Media;
 using WatchNet.Shared.ApiClients.OmdbApi;
 using WatchNet.Shared.ApiClients.TmdbApi;
 using WatchNet.Shared.Helpers;
-using WatchNet.Shared.Services;
+using WatchNet.Shared.Services.Queries;
 using WatchNet.Shared.Utilities;
 using WatchNet.Shared.Utilities.StreamingUrlParser;
 
@@ -45,6 +45,11 @@ public static class MediaProfileEndpointHandler
 
             if (media is null)
                 return Results.NotFound();
+
+            await dbContext.EnsureMediaItemExistsAsync(
+                MediaItemDto.FromTmdb(media, mediaType),
+                cancellationToken
+            );
 
             var streamingUrl = parser.ParseStreamingUrl(
                 streamingMediaType,

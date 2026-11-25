@@ -1,4 +1,4 @@
-﻿namespace WatchNet.Shared.Services;
+﻿namespace WatchNet.Shared.Services.TmdbHandlers;
 
 using Microsoft.AspNetCore.Http;
 

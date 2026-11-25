@@ -1,7 +1,7 @@
 using WatchNet.Data.Enums;
 using WatchNet.Models.Dtos.Tmdb;
 using WatchNet.Models.Media;
-using WatchNet.Shared.Services;
+using WatchNet.Shared.Services.TmdbHandlers;
 
 namespace WatchNet.Features.Media.Movies;
 

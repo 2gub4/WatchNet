@@ -1,12 +1,48 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using Npgsql;
 using WatchNet.Data;
 using WatchNet.Data.Enums;
+using WatchNet.Models.Media;
 using WatchNet.Models.Ratings;
 
-namespace WatchNet.Shared.Services;
+namespace WatchNet.Shared.Services.Queries;
 
 public static class MediaProfileQueries
 {
+    public static async Task EnsureMediaItemExistsAsync(
+        this IWatchNetDbContext dbContext,
+        MediaItemDto mediaItemDto,
+        CancellationToken cancellationToken
+    )
+    {
+        var exists = await dbContext
+            .MediaItems.AsNoTracking()
+            .AnyAsync(
+                m => m.TmdbId == mediaItemDto.TmdbId && m.MediaType == mediaItemDto.MediaType,
+                cancellationToken
+            );
+
+        if (exists)
+            return;
+
+        dbContext.MediaItems.Add(mediaItemDto.ToEntity());
+
+        try
+        {
+            await dbContext.SaveChangesAsync(cancellationToken);
+        }
+        catch (DbUpdateException ex)
+            when (
+                ex.InnerException is PostgresException
+                {
+                    SqlState: PostgresErrorCodes.UniqueViolation
+                }
+            )
+        {
+            dbContext.ChangeTracker.Clear();
+        }
+    }
+
     public static async Task<RatingDto?> GetUserRatingAsync(
         this IWatchNetDbContext dbContext,
         string? userId,
