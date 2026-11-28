@@ -1,8 +1,7 @@
 using WatchNet.Data.Entities;
 using WatchNet.Data.Enums;
-using WatchNet.Shared.Utilities;
 
-namespace WatchNet.Shared.Services;
+namespace WatchNet.Models.Lists;
 
 public static class DefaultUserListsFactory
 {
@@ -44,8 +43,8 @@ public static class DefaultUserListsFactory
             new UserList
             {
                 UserId = userId,
-                Name = "Rated Movies",
-                Type = ListType.RatedMovies,
+                Name = "Rated",
+                Type = ListType.Rated,
                 Color = ListColors.Default, //lub ustalony odcień żółtego
                 Description = "Movies and tv shows you've shared your opinion about!",
                 CreationTime = now,

@@ -1,5 +1,5 @@
 using WatchNet.Data.Enums;
-using WatchNet.Shared.Utilities;
+using WatchNet.Models.Lists;
 
 namespace WatchNet.Data.Entities;
 

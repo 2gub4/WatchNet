@@ -1,9 +1,9 @@
-﻿namespace WatchNet.Shared.Utilities;
+namespace WatchNet.Models.Lists;
 
 public static class ListColors
 {
     public const string Default = "0xFF7F52FF";
-    public const string WatchNetPurple = ListColors.Default;
+    public const string WatchNetPurple = Default;
 
     public const string Red = "0xFFF44336";
     public const string Pink = "0xFFE91E63";

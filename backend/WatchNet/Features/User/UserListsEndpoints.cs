@@ -1,34 +1,13 @@
-using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using WatchNet.Data;
+using WatchNet.Data.Queries;
+using WatchNet.Models.Lists;
 using WatchNet.Shared.Auth;
-using WatchNet.Shared.Services;
-using WatchNet.Shared.Services.Queries;
 
 namespace WatchNet.Features.User;
 
 public static class UserListsEndpoints
 {
-    public record CreateUserListRequest(
-        [Required, StringLength(100, MinimumLength = 2)] string Name,
-        [StringLength(512)] string? Description,
-        [RegularExpression(
-            @"^0x[0-9A-Fa-f]{8}$",
-            ErrorMessage = "Color must be in '0xAARRGGBB' hex format."
-        )]
-            string? Color
-    );
-
-    public record UpdateUserListRequest(
-        [StringLength(100)] string? Name = null,
-        [StringLength(512)] string? Description = null,
-        [RegularExpression(
-            @"^0x[0-9A-Fa-f]{8}$",
-            ErrorMessage = "Color must be in '0xAARRGGBB' hex format."
-        )]
-            string? Color = null
-    );
-
     //możliwe że będzie konieczna zmiana na list view/profile z wszystkimi overview do produkcji, jako gotowe do wyświetlenia
     public static void MapUserListsEndpoints(this IEndpointRouteBuilder app)
     {
@@ -73,87 +52,73 @@ public static class UserListsEndpoints
             }
         );
 
-        lists
-            .MapPost(
-                "",
-                async (
-                    CreateUserListRequest request,
-                    ClaimsPrincipal principal,
-                    IWatchNetDbContext dbContext,
-                    CancellationToken cancellationToken
-                ) =>
+        lists.MapPost(
+            "",
+            async (
+                CreateUserListDto listDto,
+                ClaimsPrincipal principal,
+                IWatchNetDbContext dbContext,
+                CancellationToken cancellationToken
+            ) =>
+            {
+                var userId = principal.GetUserId();
+                if (userId is null)
+                    return Results.Unauthorized();
+
+                var status = await dbContext.CreateUserListAsync(
+                    userId,
+                    listDto,
+                    cancellationToken
+                );
+
+                return status switch
                 {
-                    var userId = principal.GetUserId();
-                    if (userId is null)
-                        return Results.Unauthorized();
+                    UserListStatus.Created => Results.Created(),
+                    UserListStatus.NameAlreadyExists => Results.Conflict(
+                        "A list with this name already exists."
+                    ),
+                    _ => Results.BadRequest(),
+                };
+            }
+        );
 
-                    var (name, errorMessage) = UserListNamePolicy.ValidateInput(request.Name);
-                    if (errorMessage is not null || name is null)
-                        return Results.BadRequest(errorMessage ?? "Invalid list name.");
+        lists.MapPut(
+            "/{id:int}",
+            async (
+                int id,
+                UpdateUserListDto listDto,
+                ClaimsPrincipal principal,
+                IWatchNetDbContext dbContext,
+                CancellationToken cancellationToken
+            ) =>
+            {
+                var userId = principal.GetUserId();
+                if (userId is null)
+                    return Results.Unauthorized();
 
-                    var dto = await dbContext.CreateUserListAsync(
-                        userId,
-                        name,
-                        request.Description,
-                        request.Color,
-                        cancellationToken
-                    );
+                var status = await dbContext.UpdateUserListAsync(
+                    userId,
+                    id,
+                    listDto,
+                    cancellationToken
+                );
 
-                    return Results.Created($"/user/lists/{dto.Id}", dto);
-                }
-            )
-            .AddEndpointFilter<ValidationFilter<CreateUserListRequest>>();
-
-        lists
-            .MapPut(
-                "/{id:int}",
-                async (
-                    int id,
-                    UpdateUserListRequest request,
-                    ClaimsPrincipal principal,
-                    IWatchNetDbContext dbContext,
-                    CancellationToken cancellationToken
-                ) =>
+                return status switch
                 {
-                    var userId = principal.GetUserId();
-                    if (userId is null)
-                        return Results.Unauthorized();
-
-                    string? validatedName = null;
-                    if (!string.IsNullOrWhiteSpace(request.Name))
-                    {
-                        var (name, errorMessage) = UserListNamePolicy.ValidateInput(request.Name);
-                        if (errorMessage is not null || name is null)
-                            return Results.BadRequest(errorMessage ?? "Invalid list name.");
-
-                        validatedName = name;
-                    }
-
-                    var result = await dbContext.UpdateUserListAsync(
-                        userId,
-                        id,
-                        validatedName,
-                        request.Description,
-                        request.Color,
-                        cancellationToken
-                    );
-
-                    return result.Status switch
-                    {
-                        UpdateUserListStatus.NotFound => Results.NotFound(
-                            "List not found or does not belong to the user."
-                        ),
-                        UpdateUserListStatus.CannotModify => Results.BadRequest(
-                            "This list cannot be modified."
-                        ),
-                        UpdateUserListStatus.NameAlreadyExists => Results.BadRequest(
-                            "A list with this name already exists."
-                        ),
-                        _ => Results.Ok(result.List),
-                    };
-                }
-            )
-            .AddEndpointFilter<ValidationFilter<UpdateUserListRequest>>();
+                    UserListStatus.Updated => Results.Ok(),
+                    UserListStatus.NotFound => Results.NotFound(
+                        "List not found or does not belong to the user."
+                    ),
+                    UserListStatus.CannotModify => Results.BadRequest(
+                        "This list cannot be modified."
+                    ),
+                    UserListStatus.NameAlreadyExists => Results.Conflict(
+                        "A list with this name already exists."
+                    ),
+                    _ => Results.BadRequest(),
+                };
+            }
+        );
 
         lists.MapDelete(
             "/{id:int}",
@@ -172,52 +137,16 @@ public static class UserListsEndpoints
 
                 return status switch
                 {
-                    DeleteUserListStatus.NotFound => Results.NotFound(
+                    UserListStatus.Deleted => Results.NoContent(),
+                    UserListStatus.NotFound => Results.NotFound(
                         "List not found or does not belong to the user."
                     ),
-                    DeleteUserListStatus.CannotDelete => Results.BadRequest(
+                    UserListStatus.CannotDelete => Results.BadRequest(
                         "This list cannot be deleted."
                     ),
-                    _ => Results.NoContent(),
+                    _ => Results.BadRequest(),
                 };
             }
         );
-    }
-
-    private class ValidationFilter<T> : IEndpointFilter
-        where T : class
-    {
-        public async ValueTask<object?> InvokeAsync(
-            EndpointFilterInvocationContext context,
-            EndpointFilterDelegate next
-        )
-        {
-            var argument = context.Arguments.OfType<T>().FirstOrDefault();
-
-            if (argument is null)
-                return Results.BadRequest("Request body is required.");
-
-            var validationResults = new List<ValidationResult>();
-            var validationContext = new ValidationContext(argument);
-
-            if (
-                !Validator.TryValidateObject(
-                    argument,
-                    validationContext,
-                    validationResults,
-                    validateAllProperties: true
-                )
-            )
-            {
-                var errors = validationResults
-                    .Where(r => r.ErrorMessage is not null)
-                    .GroupBy(r => r.MemberNames.FirstOrDefault() ?? "General")
-                    .ToDictionary(g => g.Key, g => g.Select(r => r.ErrorMessage!).ToArray());
-
-                return Results.ValidationProblem(errors);
-            }
-
-            return await next(context);
-        }
     }
 }

@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using WatchNet.Data;
 using WatchNet.Data.Entities;
 using WatchNet.Data.Enums;
-using WatchNet.Shared.Services;
+using WatchNet.Models.Lists;
 
 namespace WatchNet.Features.Auth;
 
