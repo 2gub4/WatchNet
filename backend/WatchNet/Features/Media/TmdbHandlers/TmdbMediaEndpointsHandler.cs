@@ -1,11 +1,10 @@
-﻿using WatchNet.Data;
 using WatchNet.Models.Dtos;
 using WatchNet.Models.Dtos.Tmdb;
 using WatchNet.Shared.ApiClients.OmdbApi;
 using WatchNet.Shared.ApiClients.TmdbApi;
 using WatchNet.Shared.Utilities;
 
-namespace WatchNet.Shared.Services.TmdbHandlers;
+namespace WatchNet.Features.Media.TmdbHandlers;
 
 public static class TmdbMediaEndpointsHandler
 {

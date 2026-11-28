@@ -1,7 +1,7 @@
-﻿using WatchNet.Shared.ApiClients.TmdbApi;
+using WatchNet.Shared.ApiClients.TmdbApi;
 using WatchNet.Shared.Utilities;
 
-namespace WatchNet.Shared.Services.TmdbHandlers;
+namespace WatchNet.Features.Media.TmdbHandlers;
 
 public static class TmdbListsEndpointsHandler
 {

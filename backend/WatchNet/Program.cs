@@ -13,7 +13,7 @@ using WatchNet.Shared.ApiClients.TmdbApi;
 using WatchNet.Shared.Auth;
 using WatchNet.Shared.Cors;
 using WatchNet.Shared.Services.Email;
-using WatchNet.Shared.Utilities.StreamingUrlParser;
+using WatchNet.Shared.Services.StreamingUrlParser;
 
 var builder = WebApplication.CreateBuilder(args);
 

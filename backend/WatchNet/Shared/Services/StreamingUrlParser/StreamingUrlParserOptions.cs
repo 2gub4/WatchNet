@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 
-namespace WatchNet.Shared.Utilities.StreamingUrlParser;
+namespace WatchNet.Shared.Services.StreamingUrlParser;
 
 public class StreamingUrlParserOptions
 {

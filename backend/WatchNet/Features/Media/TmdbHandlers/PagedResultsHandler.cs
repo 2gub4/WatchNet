@@ -1,6 +1,6 @@
-﻿using WatchNet.Models.Dtos.Tmdb;
+using WatchNet.Models.Dtos.Tmdb;
 
-namespace WatchNet.Shared.Services.TmdbHandlers;
+namespace WatchNet.Features.Media.TmdbHandlers;
 
 public static class PagedResultsHandler
 {

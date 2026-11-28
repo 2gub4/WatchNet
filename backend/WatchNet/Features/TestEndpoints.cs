@@ -5,12 +5,12 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using WatchNet.Data;
 using WatchNet.Data.Entities;
+using WatchNet.Features.Media.TmdbHandlers;
 using WatchNet.Models;
 using WatchNet.Models.Dtos.Tmdb;
 using WatchNet.Shared.ApiClients.OmdbApi;
 using WatchNet.Shared.ApiClients.TmdbApi;
 using WatchNet.Shared.Services.Email;
-using WatchNet.Shared.Services.TmdbHandlers;
 using WatchNet.Shared.Utilities;
 
 namespace WatchNet.Features;

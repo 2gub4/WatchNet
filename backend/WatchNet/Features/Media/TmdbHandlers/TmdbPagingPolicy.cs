@@ -1,6 +1,4 @@
-﻿namespace WatchNet.Shared.Services.TmdbHandlers;
-
-using Microsoft.AspNetCore.Http;
+namespace WatchNet.Features.Media.TmdbHandlers;
 
 public static class TmdbPagingPolicy
 {

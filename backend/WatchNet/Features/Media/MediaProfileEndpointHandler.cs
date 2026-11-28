@@ -7,8 +7,8 @@ using WatchNet.Shared.ApiClients.OmdbApi;
 using WatchNet.Shared.ApiClients.TmdbApi;
 using WatchNet.Shared.Auth;
 using WatchNet.Shared.Services.Queries;
+using WatchNet.Shared.Services.StreamingUrlParser;
 using WatchNet.Shared.Utilities;
-using WatchNet.Shared.Utilities.StreamingUrlParser;
 
 namespace WatchNet.Features.Media;
 
