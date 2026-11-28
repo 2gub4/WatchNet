@@ -4,7 +4,7 @@ using WatchNet.Data.Enums;
 using WatchNet.Models.Dtos.Tmdb;
 using WatchNet.Models.Media;
 using WatchNet.Shared.ApiClients.TmdbApi;
-using WatchNet.Shared.Helpers;
+using WatchNet.Shared.Auth;
 using WatchNet.Shared.Services.Queries;
 using WatchNet.Shared.Services.TmdbHandlers;
 using WatchNet.Shared.Utilities;
@@ -41,7 +41,7 @@ public static class PeopleEndpoints
 
                     //opracować wynik przynależności do tabeli ulubionych twórców/aktorów, które będą implementowane wiele później (jeśli w ogóle)
                     var containingLists = await dbContext.GetContainingListsAsync(
-                        UidExtractor.GetUserId(principal),
+                        principal.GetUserId(),
                         person.TmdbId,
                         MediaType.Person,
                         cancellationToken

@@ -1,12 +1,11 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using System.Text;
 using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using WatchNet.Data.Entities;
-using WatchNet.Shared.Auth;
 
-namespace WatchNet.Shared.Services;
+namespace WatchNet.Shared.Auth;
 
 public sealed class TokenService : ITokenService
 {

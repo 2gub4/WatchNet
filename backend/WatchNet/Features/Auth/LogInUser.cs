@@ -1,9 +1,8 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using WatchNet.Data.Entities;
 using WatchNet.Shared.Auth;
-using WatchNet.Shared.Services;
 using WatchNet.Shared.Utilities;
 
 namespace WatchNet.Features.Auth;

@@ -5,7 +5,7 @@ using WatchNet.Models.Dtos;
 using WatchNet.Models.Media;
 using WatchNet.Shared.ApiClients.OmdbApi;
 using WatchNet.Shared.ApiClients.TmdbApi;
-using WatchNet.Shared.Helpers;
+using WatchNet.Shared.Auth;
 using WatchNet.Shared.Services.Queries;
 using WatchNet.Shared.Utilities;
 using WatchNet.Shared.Utilities.StreamingUrlParser;
@@ -59,7 +59,7 @@ public static class MediaProfileEndpointHandler
 
             var externalRatings = await omdbClient.GetRatingsAsync(media.ImdbId ?? string.Empty);
 
-            var userId = UidExtractor.GetUserId(principal);
+            var userId = principal.GetUserId();
 
             var userRating = await dbContext.GetUserRatingAsync(
                 userId,

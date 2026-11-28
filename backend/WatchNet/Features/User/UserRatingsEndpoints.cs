@@ -4,7 +4,7 @@ using WatchNet.Data;
 using WatchNet.Data.Enums;
 using WatchNet.Models.Media;
 using WatchNet.Models.Ratings;
-using WatchNet.Shared.Helpers;
+using WatchNet.Shared.Auth;
 using WatchNet.Shared.Services.Queries;
 
 namespace WatchNet.Features.User;
@@ -83,7 +83,7 @@ public static class UserRatingsEndpoints
                     CancellationToken cancellationToken
                 ) =>
                 {
-                    var userId = UidExtractor.GetUserId(principal);
+                    var userId = principal.GetUserId();
                     if (userId is null)
                         return Results.Unauthorized();
 
@@ -140,7 +140,7 @@ public static class UserRatingsEndpoints
                     CancellationToken cancellationToken
                 ) =>
                 {
-                    var userId = UidExtractor.GetUserId(principal);
+                    var userId = principal.GetUserId();
                     if (userId is null)
                         return Results.Unauthorized();
 
@@ -177,7 +177,7 @@ public static class UserRatingsEndpoints
                     CancellationToken cancellationToken
                 ) =>
                 {
-                    var userId = UidExtractor.GetUserId(principal);
+                    var userId = principal.GetUserId();
                     if (userId is null)
                         return Results.Unauthorized();
 

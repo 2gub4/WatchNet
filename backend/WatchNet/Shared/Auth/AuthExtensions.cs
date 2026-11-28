@@ -1,5 +1,4 @@
 ﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
-using WatchNet.Shared.Services;
 
 namespace WatchNet.Shared.Auth;
 

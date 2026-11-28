@@ -1,6 +1,6 @@
-﻿using WatchNet.Data.Entities;
+using WatchNet.Data.Entities;
 
-namespace WatchNet.Shared.Services;
+namespace WatchNet.Shared.Auth;
 
 public sealed record JwtToken(
     string TokenValue,

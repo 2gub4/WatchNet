@@ -1,7 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using WatchNet.Data;
-using WatchNet.Shared.Helpers;
+using WatchNet.Shared.Auth;
 using WatchNet.Shared.Services;
 using WatchNet.Shared.Services.Queries;
 
@@ -42,7 +42,7 @@ public static class UserListsEndpoints
                 CancellationToken cancellationToken
             ) =>
             {
-                var userId = UidExtractor.GetUserId(principal);
+                var userId = principal.GetUserId();
                 if (userId is null)
                     return Results.Unauthorized();
 
@@ -61,7 +61,7 @@ public static class UserListsEndpoints
                 CancellationToken cancellationToken
             ) =>
             {
-                var userId = UidExtractor.GetUserId(principal);
+                var userId = principal.GetUserId();
                 if (userId is null)
                     return Results.Unauthorized();
 
@@ -83,7 +83,7 @@ public static class UserListsEndpoints
                     CancellationToken cancellationToken
                 ) =>
                 {
-                    var userId = UidExtractor.GetUserId(principal);
+                    var userId = principal.GetUserId();
                     if (userId is null)
                         return Results.Unauthorized();
 
@@ -115,7 +115,7 @@ public static class UserListsEndpoints
                     CancellationToken cancellationToken
                 ) =>
                 {
-                    var userId = UidExtractor.GetUserId(principal);
+                    var userId = principal.GetUserId();
                     if (userId is null)
                         return Results.Unauthorized();
 
@@ -164,7 +164,7 @@ public static class UserListsEndpoints
                 CancellationToken cancellationToken
             ) =>
             {
-                var userId = UidExtractor.GetUserId(principal);
+                var userId = principal.GetUserId();
                 if (userId is null)
                     return Results.Unauthorized();
 
