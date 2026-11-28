@@ -1,11 +1,11 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using WatchNet.Data;
-using WatchNet.Data.Enums;
 using WatchNet.Models.Media;
 using WatchNet.Models.Ratings;
 using WatchNet.Shared.Auth;
 using WatchNet.Shared.Services.Queries;
+using WatchNet.Shared.Utilities;
 
 namespace WatchNet.Features.User;
 
@@ -30,7 +30,7 @@ public static class UserRatingsEndpoints
                     CancellationToken cancellationToken
                 ) =>
                 {
-                    if (!TryParseMediaType(mediaType, out var parsedMediaType))
+                    if (!MediaTypeParser.TryParse(mediaType, out var parsedMediaType))
                         return Results.BadRequest(UnsupportedMediaTypeMessage);
 
                     var ratings = await dbContext.GetMediaRatingsAsync(
@@ -87,7 +87,7 @@ public static class UserRatingsEndpoints
                     if (userId is null)
                         return Results.Unauthorized();
 
-                    if (!TryParseMediaType(mediaType, out var parsedMediaType))
+                    if (!MediaTypeParser.TryParse(mediaType, out var parsedMediaType))
                         return Results.BadRequest(UnsupportedMediaTypeMessage);
 
                     if (request?.Rating is null)
@@ -144,7 +144,7 @@ public static class UserRatingsEndpoints
                     if (userId is null)
                         return Results.Unauthorized();
 
-                    if (!TryParseMediaType(mediaType, out var parsedMediaType))
+                    if (!MediaTypeParser.TryParse(mediaType, out var parsedMediaType))
                         return Results.BadRequest(UnsupportedMediaTypeMessage);
 
                     if (request is null)
@@ -181,7 +181,7 @@ public static class UserRatingsEndpoints
                     if (userId is null)
                         return Results.Unauthorized();
 
-                    if (!TryParseMediaType(mediaType, out var parsedMediaType))
+                    if (!MediaTypeParser.TryParse(mediaType, out var parsedMediaType))
                         return Results.BadRequest(UnsupportedMediaTypeMessage);
 
                     var deleted = await dbContext.DeleteRatingAsync(
@@ -200,21 +200,4 @@ public static class UserRatingsEndpoints
             .WithName("DeleteUserRating");
     }
 
-    private static bool TryParseMediaType(string value, out MediaType mediaType)
-    {
-        switch (value.Trim().ToLowerInvariant())
-        {
-            case "movie":
-                mediaType = MediaType.Movie;
-                return true;
-            case "tv":
-            case "tvseries":
-            case "tv-series":
-                mediaType = MediaType.TvSeries;
-                return true;
-            default:
-                mediaType = default;
-                return false;
-        }
-    }
 }

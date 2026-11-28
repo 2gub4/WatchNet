@@ -40,16 +40,18 @@ public sealed partial class EmailMessageBuilder(IOptions<TemplateOptions> option
         EmailTemplate template
     )
     {
-        return RegexConstants.PlaceholderRegex.Replace(content, match =>
-        {
-            var key = match.Groups["key"].Value;
+        return RegexPatterns
+            .Placeholder()
+            .Replace(content, match =>
+            {
+                var key = match.Groups["key"].Value;
 
-            return values.TryGetValue(key, out var value)
-                ? selector(value)
-                : throw new InvalidOperationException(
-                    $"No value provided for placeholder '{key}' in e-mail template '{template}'."
-                );
-        });
+                return values.TryGetValue(key, out var value)
+                    ? selector(value)
+                    : throw new InvalidOperationException(
+                        $"No value provided for placeholder '{key}' in e-mail template '{template}'."
+                    );
+            });
     }
 
     private async Task<string> LoadAsync(string fileName, CancellationToken ct)

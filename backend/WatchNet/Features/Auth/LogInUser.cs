@@ -1,4 +1,4 @@
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using WatchNet.Data.Entities;
@@ -27,7 +27,7 @@ public class LoginUser
             {
                 var login = request.Identifier;
 
-                var user = RegexConstants.EmailRegex.IsMatch(request.Identifier)
+                var user = RegexPatterns.Email().IsMatch(request.Identifier)
                     ? await userManager.FindByEmailAsync(login)
                     : await userManager.FindByNameAsync(login);
 
