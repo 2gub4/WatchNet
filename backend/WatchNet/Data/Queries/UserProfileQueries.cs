@@ -1,20 +1,28 @@
 using Microsoft.EntityFrameworkCore;
-using WatchNet.Data;
 using WatchNet.Models.Lists;
 using WatchNet.Models.Ratings;
 
-namespace WatchNet.Shared.Services.Queries;
+namespace WatchNet.Data.Queries;
 
 public static class UserProfileQueries
 {
-    // public static async Task<List<UserListSummaryDto>?> GetUserProfilePublicListsAsync(
-    //   this IWatchNetDbContext dbContext,
-    //   string? username,
-    //   CancellationToken cancellationToken
-    // )
-    // {
+    public static async Task<List<UserListSummaryDto>?> GetUserPublicListsAsync(
+        this IWatchNetDbContext dbContext,
+        string? username,
+        CancellationToken cancellationToken
+    )
+    {
+        if (string.IsNullOrWhiteSpace(username))
+            return null;
 
-    // }
+        var lists = await dbContext.GetUserListsAsync(
+            l => l.User.UserName == username,
+            cancellationToken,
+            onlyPublic: true
+        );
+
+        return lists.Count == 0 ? null : lists;
+    }
 
     public static async Task<List<RatingDto>?> GetUserProfileRatingsAsync(
         this IWatchNetDbContext dbContext,
