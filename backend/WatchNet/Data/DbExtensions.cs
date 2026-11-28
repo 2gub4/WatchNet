@@ -1,10 +1,14 @@
 using Microsoft.EntityFrameworkCore;
-using WatchNet.Data;
+using Npgsql;
 
-namespace WatchNet.Shared.Services;
+namespace WatchNet.Data;
 
 public static class DbExtensions
 {
+    public static bool IsUniqueViolation(this DbUpdateException exception) =>
+        exception.InnerException
+            is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation };
+
     public static Task<TResult> ExecuteInTransactionAsync<TResult>(
         this IWatchNetDbContext dbContext,
         Func<CancellationToken, Task<TResult>> operation,
@@ -19,13 +23,24 @@ public static class DbExtensions
             {
                 dbContext.ChangeTracker.Clear();
 
-                await using var transaction = await dbContext.Database.BeginTransactionAsync(ct);
+                try
+                {
+                    await using var transaction = await dbContext.Database.BeginTransactionAsync(
+                        ct
+                    );
 
-                var result = await op(ct);
+                    var result = await op(ct);
 
-                await transaction.CommitAsync(ct);
+                    if (dbContext.Database.CurrentTransaction is not null)
+                        await transaction.CommitAsync(ct);
 
-                return result;
+                    return result;
+                }
+                catch
+                {
+                    dbContext.ChangeTracker.Clear();
+                    throw;
+                }
             },
             verifySucceeded: null,
             cancellationToken: cancellationToken

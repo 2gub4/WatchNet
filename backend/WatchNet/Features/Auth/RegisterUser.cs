@@ -1,6 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.EntityFrameworkCore;
 using WatchNet.Data;
 using WatchNet.Data.Entities;
 using WatchNet.Data.Enums;
@@ -27,7 +26,7 @@ public static class RegisterUser
             async (
                 RegistrationRequest request,
                 UserManager<WatchNetUser> userManager,
-                WatchNetDbContext dbContext,
+                IWatchNetDbContext dbContext,
                 CancellationToken cancellationToken
             ) =>
             {
@@ -41,47 +40,52 @@ public static class RegisterUser
                 if (existingEmail is not null)
                     return Results.BadRequest("E-mail address already in use");
 
-                var strategy = dbContext.Database.CreateExecutionStrategy();
-
-                return await strategy.ExecuteAsync(async () =>
-                {
-                    await using var transaction = await dbContext.Database.BeginTransactionAsync();
-
-                    var requester = new WatchNetUser
+                return await dbContext.ExecuteInTransactionAsync(
+                    async ct =>
                     {
-                        UserName = request.Username,
-                        FullName = request.FullName,
-                        Email = request.Email,
-                        Gender = request.Gender,
-                        BirthYear = request.BirthYear,
-                        SubscribesNewsletter = request.SubscribesNewsletter,
-                    };
+                        var requester = new WatchNetUser
+                        {
+                            UserName = request.Username,
+                            FullName = request.FullName,
+                            Email = request.Email,
+                            Gender = request.Gender,
+                            BirthYear = request.BirthYear,
+                            SubscribesNewsletter = request.SubscribesNewsletter,
+                        };
 
-                    var identityResult = await userManager.CreateAsync(requester, request.Password);
+                        var identityResult = await userManager.CreateAsync(
+                            requester,
+                            request.Password
+                        );
 
-                    if (!identityResult.Succeeded)
-                    {
-                        return Results.BadRequest(identityResult.Errors);
-                    }
+                        if (!identityResult.Succeeded)
+                        {
+                            await dbContext.Database.RollbackTransactionAsync(ct);
+                            dbContext.ChangeTracker.Clear();
+                            return Results.BadRequest(identityResult.Errors);
+                        }
 
-                    var roleAdditionResult = await userManager.AddToRoleAsync(requester, "User");
+                        var roleAdditionResult = await userManager.AddToRoleAsync(
+                            requester,
+                            Roles.User
+                        );
 
-                    if (!roleAdditionResult.Succeeded)
-                    {
-                        await transaction.RollbackAsync();
-                        return Results.BadRequest(roleAdditionResult.Errors);
-                    }
+                        if (!roleAdditionResult.Succeeded)
+                        {
+                            await dbContext.Database.RollbackTransactionAsync(ct);
+                            dbContext.ChangeTracker.Clear();
+                            return Results.BadRequest(roleAdditionResult.Errors);
+                        }
 
-                    var defaultLists = DefaultUserListsFactory.CreateForUser(requester.Id);
+                        var defaultLists = DefaultUserListsFactory.CreateForUser(requester.Id);
 
-                    await dbContext.UserLists.AddRangeAsync(defaultLists, cancellationToken);
+                        await dbContext.UserLists.AddRangeAsync(defaultLists, ct);
+                        await dbContext.SaveChangesAsync(ct);
 
-                    await dbContext.SaveChangesAsync(cancellationToken);
-
-                    await transaction.CommitAsync(cancellationToken);
-
-                    return Results.Ok("User successfully registered");
-                });
+                        return Results.Ok("User successfully registered");
+                    },
+                    cancellationToken
+                );
             }
         );
     }
