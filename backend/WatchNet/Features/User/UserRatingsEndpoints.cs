@@ -1,6 +1,7 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using WatchNet.Data;
+using WatchNet.Data.Queries;
 using WatchNet.Models.Media;
 using WatchNet.Models.Ratings;
 using WatchNet.Shared.Auth;

@@ -1,12 +1,12 @@
 using System.Security.Claims;
 using WatchNet.Data;
 using WatchNet.Data.Enums;
+using WatchNet.Data.Queries;
 using WatchNet.Models.Dtos;
 using WatchNet.Models.Media;
 using WatchNet.Shared.ApiClients.OmdbApi;
 using WatchNet.Shared.ApiClients.TmdbApi;
 using WatchNet.Shared.Auth;
-using WatchNet.Shared.Services.Queries;
 using WatchNet.Shared.Services.StreamingUrlParser;
 using WatchNet.Shared.Utilities;
 

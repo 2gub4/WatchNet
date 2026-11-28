@@ -7,38 +7,38 @@ using WatchNet.Models.Dtos;
 namespace WatchNet.Models.Media;
 
 public record MediaItemDto(
-    [Range(1, int.MaxValue)] int TmdbId,
-    string? ImdbId,
+    [Required] [Range(1, int.MaxValue)] int TmdbId,
     [Required] string Title,
-    string? OriginalTitle,
-    string? PosterPath,
-    string? BackdropPath,
-    DateOnly? ReleaseDate,
-    [EnumDataType(typeof(MediaType))] MediaType MediaType
+    [Required] [EnumDataType(typeof(MediaType))] MediaType MediaType,
+    string? ImdbId = null,
+    string? OriginalTitle = null,
+    string? PosterPath = null,
+    string? BackdropPath = null,
+    DateOnly? ReleaseDate = null
 )
 {
     public static readonly Expression<Func<MediaItem, MediaItemDto>> Projection =
         m => new MediaItemDto(
             m.TmdbId,
+            m.Title,
+            m.MediaType,
             m.ImdbId,
-            m.Title ?? string.Empty,
             m.OriginalTitle,
             m.PosterPath,
             m.BackdropPath,
-            m.ReleaseDate,
-            m.MediaType
+            m.ReleaseDate
         );
 
     public static MediaItemDto FromTmdb(ITmdbWatchableDto media, MediaType mediaType) =>
         new(
             media.TmdbId,
-            string.IsNullOrWhiteSpace(media.ImdbId) ? null : media.ImdbId,
             media.Title ?? string.Empty,
+            mediaType,
+            string.IsNullOrWhiteSpace(media.ImdbId) ? null : media.ImdbId,
             media.OriginalTitle,
             media.PosterPath,
             media.BackdropPath,
-            media.ReleaseDate,
-            mediaType
+            media.ReleaseDate
         );
 
     public MediaItem ToEntity() =>
