@@ -319,7 +319,9 @@ namespace WatchNet.Data.Migrations
                         .HasColumnType("character varying(256)");
 
                     b.Property<bool>("IsPublic")
-                        .HasColumnType("boolean");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -407,7 +409,9 @@ namespace WatchNet.Data.Migrations
                         .HasColumnType("integer");
 
                     b.Property<bool>("IsProfilePublic")
-                        .HasColumnType("boolean");
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
 
                     b.Property<bool>("LockoutEnabled")
                         .HasColumnType("boolean");
@@ -431,6 +435,11 @@ namespace WatchNet.Data.Migrations
 
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("boolean");
+
+                    b.Property<int>("PreferredLanguage")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
 
                     b.Property<string>("ProfilePicturePath")
                         .HasMaxLength(256)
@@ -463,7 +472,10 @@ namespace WatchNet.Data.Migrations
                         .IsUnique()
                         .HasDatabaseName("UserNameIndex");
 
-                    b.ToTable("AspNetUsers", "identity");
+                    b.ToTable("AspNetUsers", "identity", t =>
+                        {
+                            t.HasCheckConstraint("CK_AspNetUsers_PreferredLanguage_Valid", "\"PreferredLanguage\" IN (0, 1)");
+                        });
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

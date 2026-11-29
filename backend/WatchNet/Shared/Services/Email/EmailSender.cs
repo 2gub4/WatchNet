@@ -91,12 +91,14 @@ public sealed class EmailSender(IEmailMessageBuilder renderer, IOptions<SmtpOpti
         CancellationToken ct
     )
     {
+        var templateLanguage = NormalizeTemplateLanguage(language);
+
         values.TryAdd(
             "UserName",
             string.IsNullOrWhiteSpace(recipient.Name) ? "there" : recipient.Name
         );
 
-        var email = await renderer.BuildAsync(template, values, language, ct);
+        var email = await renderer.BuildAsync(template, values, templateLanguage, ct);
 
         var message = new MimeMessage();
 
@@ -123,4 +125,9 @@ public sealed class EmailSender(IEmailMessageBuilder renderer, IOptions<SmtpOpti
 
         await client.DisconnectAsync(true, ct);
     }
+
+    private static string NormalizeTemplateLanguage(string language) =>
+        string.IsNullOrWhiteSpace(language) || language.Trim().Length < 2
+            ? "en"
+            : language.Trim()[..2].ToLowerInvariant();
 }

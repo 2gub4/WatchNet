@@ -198,8 +198,7 @@ public static class TestEndpoints
                     watchNetUser.FullName?.Split()[0] ?? watchNetUser.UserName ?? "User: "
                 );
 
-                var fullLang = context.Request.GetLanguageFromRequest();
-                var lang = fullLang[..2];
+                var lang = context.Request.GetLanguageFromRequest();
 
                 try
                 {
@@ -227,7 +226,7 @@ public static class TestEndpoints
                                 "movie",
                                 fromDate,
                                 toDate,
-                                fullLang,
+                                lang,
                                 maxCount: 8,
                                 ct
                             );
@@ -235,7 +234,7 @@ public static class TestEndpoints
                                 "tv",
                                 fromDate,
                                 toDate,
-                                fullLang,
+                                lang,
                                 maxCount: 8,
                                 ct
                             );

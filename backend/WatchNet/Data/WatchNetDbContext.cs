@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using WatchNet.Data.Entities;
+using WatchNet.Data.Enums;
 
 namespace WatchNet.Data;
 
@@ -34,6 +35,14 @@ public class WatchNetDbContext(DbContextOptions<WatchNetDbContext> options)
     {
         builder.Entity<WatchNetUser>(entity =>
         {
+            entity.ToTable(table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_AspNetUsers_PreferredLanguage_Valid",
+                    "\"PreferredLanguage\" IN (0, 1)" // na razie obsługa tylko dwóch języków
+                );
+            });
+
             entity.Property(u => u.FullName);
 
             entity.Property(u => u.BirthYear).IsRequired();
@@ -50,7 +59,13 @@ public class WatchNetDbContext(DbContextOptions<WatchNetDbContext> options)
 
             entity.Property(u => u.SubscribesNewsletter).IsRequired();
 
-            entity.Property(u => u.IsProfilePublic).IsRequired();
+            entity.Property(u => u.IsProfilePublic).HasDefaultValue(false).IsRequired();
+
+            entity
+                .Property(u => u.PreferredLanguage)
+                .HasConversion<int>()
+                .HasDefaultValue(Language.Polish)
+                .IsRequired();
         });
     }
 
@@ -89,7 +104,7 @@ public class WatchNetDbContext(DbContextOptions<WatchNetDbContext> options)
                 .HasDefaultValueSql("CURRENT_TIMESTAMP")
                 .IsRequired();
 
-            entity.Property(l => l.IsPublic).IsRequired();
+            entity.Property(l => l.IsPublic).HasDefaultValue(false).IsRequired();
 
             entity.HasIndex(l => new { l.UserId, l.Name }).IsUnique();
 
