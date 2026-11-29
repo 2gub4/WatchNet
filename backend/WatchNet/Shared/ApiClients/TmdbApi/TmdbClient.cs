@@ -142,16 +142,18 @@ public class TmdbClient(HttpClient httpClient) : ITmdbClient
         if (page?.Results is null || page.Results.Count == 0)
             return [];
 
-        return page
-            .Results.OfType<TmdbMediaPreviewDto>()
-            .Where(item =>
-                !string.IsNullOrWhiteSpace(mediaType == "movie" ? item.Title : item.Name)
-                && item.ParsedReleaseDate is { } releaseDate
-                && releaseDate >= fromDate
-                && releaseDate <= toDate
-            )
-            .OrderByDescending(item => item.Popularity)
-            .Take(limit)
-            .ToList();
+        return
+        [
+            .. page
+                .Results.OfType<TmdbMediaPreviewDto>()
+                .Where(item =>
+                    !string.IsNullOrWhiteSpace(mediaType == "movie" ? item.Title : item.Name)
+                    && item.ParsedReleaseDate is { } releaseDate
+                    && releaseDate >= fromDate
+                    && releaseDate <= toDate
+                )
+                .OrderByDescending(item => item.Popularity)
+                .Take(limit),
+        ];
     }
 }
