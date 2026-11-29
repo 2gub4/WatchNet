@@ -1,7 +1,9 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
+using WatchNet.Data;
 using WatchNet.Data.Entities;
+using WatchNet.Data.Queries;
 using WatchNet.Shared.Auth;
 using WatchNet.Shared.Utilities;
 
@@ -22,7 +24,9 @@ public class LoginUser
                 LoginRequest request,
                 UserManager<WatchNetUser> userManager,
                 IOptions<JwtOptions> jwtOptions,
-                ITokenService tokenService
+                ITokenService tokenService,
+                IWatchNetDbContext dbContext,
+                CancellationToken cancellationToken
             ) =>
             {
                 var login = request.Identifier;
@@ -35,6 +39,8 @@ public class LoginUser
                 {
                     return Results.Unauthorized();
                 }
+
+                await dbContext.CreateUserLoginEventAsync(user.Id, cancellationToken);
 
                 var roles = await userManager.GetRolesAsync(user);
 
