@@ -5,9 +5,11 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using WatchNet.Data;
 using WatchNet.Data.Entities;
+using WatchNet.Data.Queries;
 using WatchNet.Features.Media.TmdbHandlers;
 using WatchNet.Models;
 using WatchNet.Models.Dtos.Tmdb;
+using WatchNet.Models.Newsletters;
 using WatchNet.Shared.ApiClients.OmdbApi;
 using WatchNet.Shared.ApiClients.TmdbApi;
 using WatchNet.Shared.Services.Email;
@@ -169,6 +171,8 @@ public static class TestEndpoints
                 EmailTemplate template,
                 [Description("E-mail address or user name of a registered user")] string toAddress,
                 IEmailSender emailSender,
+                ITmdbClient tmdbClient,
+                IWatchNetDbContext dbContext,
                 UserManager<WatchNetUser> userManager,
                 CancellationToken ct
             ) =>
@@ -181,39 +185,93 @@ public static class TestEndpoints
                 if (watchNetUser is null || string.IsNullOrEmpty(watchNetUser.Email))
                     return Results.NotFound($"No user with e-mail '{toAddress}' found.");
 
+                if (
+                    template is (EmailTemplate.MonthlyReleases or EmailTemplate.MonthlySummary)
+                    && !watchNetUser.SubscribesNewsletter
+                )
+                    return Results.BadRequest(
+                        $"User '{toAddress}' is not subscribed to newsletters."
+                    );
+
                 var recipient = new EmailRecipient(
                     watchNetUser.Email,
                     watchNetUser.FullName?.Split()[0] ?? watchNetUser.UserName ?? "User: "
                 );
 
-                var lang = context.Request.GetLanguageFromRequest()[..2];
+                var fullLang = context.Request.GetLanguageFromRequest();
+                var lang = fullLang[..2];
 
                 try
                 {
-                    await (
-                        template switch
-                        {
-                            EmailTemplate.Test => emailSender.SendTestAsync(recipient, lang, ct),
-                            EmailTemplate.EmailConfirmation =>
-                                emailSender.SendEmailConfirmationAsync(
-                                    recipient,
-                                    "482913",
-                                    lang,
-                                    ct
-                                ),
-                            EmailTemplate.PasswordReset => emailSender.SendPasswordResetAsync(
+                    switch (template)
+                    {
+                        case EmailTemplate.Test:
+                            await emailSender.SendTestAsync(recipient, lang, ct);
+                            break;
+                        case EmailTemplate.EmailConfirmation:
+                            await emailSender.SendEmailConfirmationAsync(
                                 recipient,
-                                "730145",
+                                "482913",
                                 lang,
                                 ct
-                            ),
-                            EmailTemplate.MonthlyReleases when watchNetUser.SubscribesNewsletter =>
-                                /*emailSender function*/LogNewsletterPlaceholder(recipient),
-                            EmailTemplate.MonthlySummary when watchNetUser.SubscribesNewsletter =>
-                                /*emailSender function*/LogNewsletterPlaceholder(recipient),
-                            _ => throw new ArgumentOutOfRangeException(nameof(template)),
+                            );
+                            break;
+                        case EmailTemplate.PasswordReset:
+                            await emailSender.SendPasswordResetAsync(recipient, "730145", lang, ct);
+                            break;
+                        case EmailTemplate.MonthlyReleases:
+                        {
+                            var fromDate = DateOnly.FromDateTime(DateTime.UtcNow);
+                            var toDate = fromDate.AddMonths(1);
+                            var upcomingMovies = await tmdbClient.GetUpcomingMediaAsync(
+                                "movie",
+                                fromDate,
+                                toDate,
+                                fullLang,
+                                maxCount: 8,
+                                ct
+                            );
+                            var upcomingTv = await tmdbClient.GetUpcomingMediaAsync(
+                                "tv",
+                                fromDate,
+                                toDate,
+                                fullLang,
+                                maxCount: 8,
+                                ct
+                            );
+                            var releasesDto = new UpcomingReleasesDto(
+                                new UpcomingTv(upcomingTv),
+                                new UpcomingMovies(upcomingMovies),
+                                fromDate
+                            );
+                            await emailSender.SendMonthlyReleasesAsync(
+                                recipient,
+                                releasesDto,
+                                lang,
+                                ct
+                            );
+                            break;
                         }
-                    );
+                        case EmailTemplate.MonthlySummary:
+                        {
+                            var now = DateTime.UtcNow;
+                            var logins = await dbContext.GetUserLoginEventsAsync(
+                                watchNetUser.Id,
+                                now.AddMonths(-1),
+                                now,
+                                ct
+                            );
+                            await emailSender.SendMonthlySummaryAsync(
+                                recipient,
+                                new MonthlySummaryDto(logins),
+                                lang,
+                                ct
+                            );
+                            break;
+                        }
+                        default:
+                            throw new ArgumentOutOfRangeException(nameof(template));
+                    }
                 }
                 catch (Exception e)
                 {
@@ -223,13 +281,5 @@ public static class TestEndpoints
                 return Results.Ok($"e-mail '{template}' sent to {recipient.Address}");
             }
         );
-    }
-
-    //TEMPORARY
-    private static Task LogNewsletterPlaceholder(EmailRecipient recipient)
-    {
-        Console.WriteLine($"User ({recipient.Name}, {recipient.Address}) received newsletter!");
-
-        return Task.CompletedTask;
     }
 }

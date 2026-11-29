@@ -1,0 +1,13 @@
+Hi {{UserName}},
+
+Check out the most popular upcoming movie and TV series releases ({{Period}}):
+
+Movies:
+{{Movies}}
+
+TV Series:
+{{TvSeries}}
+
+Add the titles you're excited about to your Watchlist on WatchNet!
+
+WatchNet

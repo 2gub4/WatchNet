@@ -1,0 +1,12 @@
+Cześć {{UserName}},
+
+Oto podsumowanie Twojej aktywności w serwisie WatchNet w ostatnim miesiącu.
+
+Ilość zalogowań: {{LoginCount}}
+
+Historia logowań:
+{{Activity}}
+
+Do zobaczenia w WatchNet!
+
+WatchNet

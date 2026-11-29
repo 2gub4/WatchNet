@@ -1,0 +1,13 @@
+Cześć {{UserName}},
+
+Sprawdź najpopularniejsze nadchodzące premiery filmów i seriali ({{Period}}):
+
+Filmy:
+{{Movies}}
+
+Seriale:
+{{TvSeries}}
+
+Dodaj interesujące Cię tytuły do listy „Do obejrzenia” w WatchNet!
+
+WatchNet

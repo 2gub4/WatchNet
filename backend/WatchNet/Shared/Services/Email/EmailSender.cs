@@ -3,6 +3,7 @@ using MailKit.Net.Smtp;
 using Microsoft.Extensions.Options;
 using MimeKit;
 using WatchNet.Models;
+using WatchNet.Models.Newsletters;
 
 namespace WatchNet.Shared.Services.Email;
 
@@ -41,6 +42,43 @@ public sealed class EmailSender(IEmailMessageBuilder renderer, IOptions<SmtpOpti
             EmailTemplate.PasswordReset,
             recipient,
             new() { ["Code"] = resetCode },
+            language,
+            ct
+        );
+
+    public Task SendMonthlyReleasesAsync(
+        EmailRecipient recipient,
+        UpcomingReleasesDto releasesDto,
+        string language,
+        CancellationToken ct = default
+    ) =>
+        SendAsync(
+            EmailTemplate.MonthlyReleases,
+            recipient,
+            new()
+            {
+                ["Period"] = releasesDto.GetPeriodLabel(language),
+                ["Movies"] = releasesDto.Movies.ToTemplateValue(language),
+                ["TvSeries"] = releasesDto.Tv.ToTemplateValue(language),
+            },
+            language,
+            ct
+        );
+
+    public Task SendMonthlySummaryAsync(
+        EmailRecipient recipient,
+        MonthlySummaryDto summaryDto,
+        string language,
+        CancellationToken ct = default
+    ) =>
+        SendAsync(
+            EmailTemplate.MonthlySummary,
+            recipient,
+            new()
+            {
+                ["LoginCount"] = summaryDto.LoginCount.ToString(),
+                ["Activity"] = summaryDto.ToTemplateValue(language),
+            },
             language,
             ct
         );

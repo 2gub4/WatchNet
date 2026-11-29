@@ -1,4 +1,5 @@
 using WatchNet.Models;
+using WatchNet.Models.Newsletters;
 
 namespace WatchNet.Shared.Services.Email;
 
@@ -20,9 +21,19 @@ public interface IEmailSender
         CancellationToken ct = default
     );
 
-    //Task SendMonthlyReleasesAsync(EmailRecipient recipient, CancellationToken ct = default); + UpcomingReleasesDto -> To be added
+    Task SendMonthlyReleasesAsync(
+        EmailRecipient recipient,
+        UpcomingReleasesDto releasesDto,
+        string language,
+        CancellationToken ct = default
+    );
 
-    //Task SendMonthlySummaryAsync(EmailRecipient recipient, CancellationToken ct = default); + SummaryDto -> To be added
+    Task SendMonthlySummaryAsync(
+        EmailRecipient recipient,
+        MonthlySummaryDto summaryDto,
+        string language,
+        CancellationToken ct = default
+    );
 
     Task SendAsync(
         EmailTemplate template,

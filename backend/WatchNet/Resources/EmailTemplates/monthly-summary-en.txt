@@ -1,0 +1,12 @@
+Hi {{UserName}},
+
+Here is a summary of your WatchNet activity over the past month.
+
+Login count: {{LoginCount}}
+
+Login history:
+{{Activity}}
+
+See you on WatchNet!
+
+WatchNet
