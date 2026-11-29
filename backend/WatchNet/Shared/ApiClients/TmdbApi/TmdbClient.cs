@@ -1,9 +1,4 @@
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Net.Http;
-using System.Net.Http.Json;
-using System.Threading.Tasks;
+using System.Globalization;
 using Microsoft.AspNetCore.WebUtilities;
 using WatchNet.Models.Dtos;
 using WatchNet.Models.Dtos.Tmdb;
@@ -16,7 +11,7 @@ public class TmdbClient(HttpClient httpClient) : ITmdbClient
 
     private readonly Dictionary<string, string?> _basicDiscoverFilters = new()
     {
-        ["adult"] = "false",
+        ["include_adult"] = "false",
         ["vote_count.gte"] = "200",
         ["sort_by"] = "popularity.desc",
     };
@@ -24,23 +19,24 @@ public class TmdbClient(HttpClient httpClient) : ITmdbClient
     private async Task<TmdbResultsPageDto?> FetchPagedResultAsync(
         string baseUrl,
         int pageNumber,
-        string lang
+        string lang,
+        CancellationToken ct = default
     )
     {
         var queryParams = new Dictionary<string, string?>
         {
-            ["page"] = pageNumber.ToString(),
+            ["page"] = pageNumber.ToString(CultureInfo.InvariantCulture),
             ["language"] = lang,
         };
 
         var finalUrl = QueryHelpers.AddQueryString(baseUrl, queryParams);
 
-        var response = await _httpClient.GetAsync(finalUrl);
+        var response = await _httpClient.GetAsync(finalUrl, ct);
 
         if (!response.IsSuccessStatusCode)
             return null;
 
-        return await response.Content.ReadFromJsonAsync<TmdbResultsPageDto>();
+        return await response.Content.ReadFromJsonAsync<TmdbResultsPageDto>(cancellationToken: ct);
     }
 
     public async Task<TDto?> GetMediaDetailsAsync<TDto>(int tmdbId, string lang)
@@ -73,9 +69,12 @@ public class TmdbClient(HttpClient httpClient) : ITmdbClient
         Dictionary<string, string?> additionalFilters
     )
     {
-        var filters = additionalFilters
-            .Concat(_basicDiscoverFilters)
-            .ToDictionary(pair => pair.Key, pair => pair.Value);
+        var filters = new Dictionary<string, string?>(_basicDiscoverFilters);
+
+        foreach (var (key, value) in additionalFilters)
+        {
+            filters[key] = value;
+        }
 
         var url = QueryHelpers.AddQueryString($"discover/{mediaType}", filters);
         return FetchPagedResultAsync(url, pageNumber, lang);
@@ -105,5 +104,54 @@ public class TmdbClient(HttpClient httpClient) : ITmdbClient
     {
         var url = $"trending/{mediaType}/{timeWindow}";
         return FetchPagedResultAsync(url, pageNumber, lang);
+    }
+
+    public async Task<List<TmdbMediaPreviewDto>> GetUpcomingMediaAsync(
+        string mediaType,
+        DateOnly fromDate,
+        DateOnly toDate,
+        string lang = "en-US",
+        int maxCount = 8,
+        CancellationToken ct = default
+    )
+    {
+        var (gteKey, lteKey) = mediaType switch
+        {
+            "movie" => ("primary_release_date.gte", "primary_release_date.lte"),
+            "tv" => ("first_air_date.gte", "first_air_date.lte"),
+            _ => throw new ArgumentOutOfRangeException(
+                nameof(mediaType),
+                mediaType,
+                "Supported media types for upcoming releases are 'movie' and 'tv'."
+            ),
+        };
+
+        var limit = Math.Clamp(maxCount, 2, 8);
+
+        var filters = new Dictionary<string, string?>(_basicDiscoverFilters)
+        {
+            ["vote_count.gte"] = "0",
+            ["sort_by"] = "popularity.desc",
+            [gteKey] = fromDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            [lteKey] = toDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+        };
+
+        var url = QueryHelpers.AddQueryString($"discover/{mediaType}", filters);
+        var page = await FetchPagedResultAsync(url, pageNumber: 1, lang, ct);
+
+        if (page?.Results is null || page.Results.Count == 0)
+            return [];
+
+        return page
+            .Results.OfType<TmdbMediaPreviewDto>()
+            .Where(item =>
+                !string.IsNullOrWhiteSpace(mediaType == "movie" ? item.Title : item.Name)
+                && item.ParsedReleaseDate is { } releaseDate
+                && releaseDate >= fromDate
+                && releaseDate <= toDate
+            )
+            .OrderByDescending(item => item.Popularity)
+            .Take(limit)
+            .ToList();
     }
 }

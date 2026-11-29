@@ -32,4 +32,13 @@ public interface ITmdbClient
         int pageNumber,
         string lang
     );
+
+    Task<List<TmdbMediaPreviewDto>> GetUpcomingMediaAsync(
+        string mediaType,
+        DateOnly fromDate,
+        DateOnly toDate,
+        string lang = "en-US",
+        int maxCount = 8,
+        CancellationToken ct = default
+    );
 }
