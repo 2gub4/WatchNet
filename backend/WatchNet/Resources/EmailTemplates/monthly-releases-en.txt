@@ -8,7 +8,9 @@ Movies:
 TV Series:
 {{TvSeries}}
 
+Local releases:
+{{LocalReleases}}
+
 Add the titles you're excited about to your Watchlist on WatchNet!
 
 WatchNet
-

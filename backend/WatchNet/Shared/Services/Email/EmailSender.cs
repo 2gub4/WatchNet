@@ -60,6 +60,7 @@ public sealed class EmailSender(IEmailMessageBuilder renderer, IOptions<SmtpOpti
                 ["Period"] = releasesDto.GetPeriodLabel(language),
                 ["Movies"] = releasesDto.Movies.ToTemplateValue(language),
                 ["TvSeries"] = releasesDto.Tv.ToTemplateValue(language),
+                ["LocalReleases"] = releasesDto.Local.ToTemplateValue(language),
             },
             language,
             ct

@@ -8,7 +8,9 @@ Filmy:
 Seriale:
 {{TvSeries}}
 
+Premiery lokalne:
+{{LocalReleases}}
+
 Dodaj interesujące Cię tytuły do listy „Do obejrzenia” w WatchNet!
 
 WatchNet
-
