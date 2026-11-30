@@ -28,7 +28,7 @@ public static class MoviesEndpoints
         movies.MapGet(
             "/now_playing",
             TmdbListsEndpointsHandler.CreateTmdbListsEndpointsHandler(
-                "movie",
+                MediaType.Movie,
                 TmdbMoviesLists.NowPlaying
             )
         );
@@ -36,21 +36,21 @@ public static class MoviesEndpoints
         movies.MapGet(
             "/popular",
             TmdbListsEndpointsHandler.CreateTmdbListsEndpointsHandler(
-                "movie",
+                MediaType.Movie,
                 TmdbMoviesLists.Popular
             )
         );
         movies.MapGet(
             "/top_rated",
             TmdbListsEndpointsHandler.CreateTmdbListsEndpointsHandler(
-                "movie",
+                MediaType.Movie,
                 TmdbMoviesLists.TopRated
             )
         );
         movies.MapGet(
             "/upcoming",
             TmdbListsEndpointsHandler.CreateTmdbListsEndpointsHandler(
-                "movie",
+                MediaType.Movie,
                 TmdbMoviesLists.Upcoming
             )
         );

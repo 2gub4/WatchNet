@@ -148,13 +148,16 @@ public static class TestEndpoints
             "/discover/{mediaType}",
             async (string mediaType, int? page, HttpContext context, ITmdbClient tmdbClient) =>
             {
+                if (!MediaTypeParser.TryParse(mediaType, out var parsedMediaType))
+                    return Results.BadRequest("Wrong media type provided");
+
                 var (pageNumber, error) = TmdbPagingPolicy.ParsePageNumber(page);
 
                 if (error is not null)
                     return error;
 
                 var discoverResults = await tmdbClient.GetDiscoverResultsPage(
-                    mediaType,
+                    parsedMediaType,
                     pageNumber,
                     context.Request.GetLanguageFromRequest(),
                     []
@@ -223,24 +226,43 @@ public static class TestEndpoints
                             var fromDate = DateOnly.FromDateTime(DateTime.UtcNow);
                             var toDate = fromDate.AddMonths(1);
                             var upcomingMovies = await tmdbClient.GetUpcomingMediaAsync(
-                                "movie",
+                                Data.Enums.MediaType.Movie,
                                 fromDate,
                                 toDate,
+                                ct,
                                 lang,
-                                maxCount: 8,
-                                ct
+                                maxCount: 8
                             );
                             var upcomingTv = await tmdbClient.GetUpcomingMediaAsync(
-                                "tv",
+                                Data.Enums.MediaType.TvSeries,
                                 fromDate,
                                 toDate,
+                                ct,
                                 lang,
-                                maxCount: 8,
-                                ct
+                                maxCount: 8
+                            );
+                            var localMovies = await tmdbClient.GetUpcomingLocalMediaAsync(
+                                Data.Enums.MediaType.Movie,
+                                fromDate,
+                                toDate,
+                                ct,
+                                lang,
+                                maxCount: 2,
+                                upcomingMovies.Select(m => m.TmdbId).ToHashSet()
+                            );
+                            var localTv = await tmdbClient.GetUpcomingLocalMediaAsync(
+                                Data.Enums.MediaType.TvSeries,
+                                fromDate,
+                                toDate,
+                                ct,
+                                lang,
+                                maxCount: 2,
+                                upcomingTv.Select(tv => tv.TmdbId).ToHashSet()
                             );
                             var releasesDto = new UpcomingReleasesDto(
                                 new UpcomingTv(upcomingTv),
                                 new UpcomingMovies(upcomingMovies),
+                                new UpcomingLocal(localMovies, localTv),
                                 fromDate
                             );
                             await emailSender.SendMonthlyReleasesAsync(

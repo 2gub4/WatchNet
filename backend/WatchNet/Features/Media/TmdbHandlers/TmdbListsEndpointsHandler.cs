@@ -1,3 +1,4 @@
+using WatchNet.Data.Enums;
 using WatchNet.Shared.ApiClients.TmdbApi;
 using WatchNet.Shared.Utilities;
 
@@ -10,7 +11,7 @@ public static class TmdbListsEndpointsHandler
         HttpContext,
         ITmdbClient,
         Task<IResult>
-    > CreateTmdbListsEndpointsHandler(string mediaType, string listType)
+    > CreateTmdbListsEndpointsHandler(MediaType mediaType, string listType)
     {
         return async (page, context, tmdbClient) =>
         {

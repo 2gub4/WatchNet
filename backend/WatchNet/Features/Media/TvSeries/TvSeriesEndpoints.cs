@@ -23,34 +23,34 @@ public static class TvSeriesEndpoints
             )
             .WithName("GetTvSeriesProfile");
 
-        var movies = app.MapGroup("/tv-series");
+        var tvSeries = app.MapGroup("/tv-series");
 
-        movies.MapGet(
+        tvSeries.MapGet(
             "/airing_today",
             TmdbListsEndpointsHandler.CreateTmdbListsEndpointsHandler(
-                "tv",
+                MediaType.TvSeries,
                 TmdbTvSeriesLists.AiringToday
             )
         );
 
-        movies.MapGet(
+        tvSeries.MapGet(
             "/popular",
             TmdbListsEndpointsHandler.CreateTmdbListsEndpointsHandler(
-                "tv",
+                MediaType.TvSeries,
                 TmdbTvSeriesLists.Popular
             )
         );
-        movies.MapGet(
+        tvSeries.MapGet(
             "/top_rated",
             TmdbListsEndpointsHandler.CreateTmdbListsEndpointsHandler(
-                "tv",
+                MediaType.TvSeries,
                 TmdbTvSeriesLists.TopRated
             )
         );
-        movies.MapGet(
+        tvSeries.MapGet(
             "/on_the_air",
             TmdbListsEndpointsHandler.CreateTmdbListsEndpointsHandler(
-                "tv",
+                MediaType.TvSeries,
                 TmdbTvSeriesLists.OnTheAir
             )
         );

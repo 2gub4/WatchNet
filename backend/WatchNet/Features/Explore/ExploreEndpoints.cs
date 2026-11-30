@@ -12,9 +12,16 @@ public static class ExploreEndpoints
         app.MapGet(
             "/discover/{mediaType}",
             (string mediaType, int? page, HttpContext context, ITmdbClient tmdbClient) =>
-                ExecutePagedRequestAsync(page, context, (p, lang) =>
-                    tmdbClient.GetDiscoverResultsPage(mediaType, p, lang, [])
-                )
+            {
+                if (!MediaTypeParser.TryParse(mediaType, out var parsedMediaType))
+                    return Task.FromResult(Results.BadRequest("Wrong media type provided"));
+
+                return ExecutePagedRequestAsync(
+                    page,
+                    context,
+                    (p, lang) => tmdbClient.GetDiscoverResultsPage(parsedMediaType, p, lang, [])
+                );
+            }
         );
 
         var search = app.MapGroup("/search");
@@ -26,8 +33,10 @@ public static class ExploreEndpoints
                 if (string.IsNullOrWhiteSpace(searchQuery))
                     return Task.FromResult(Results.BadRequest("No query input provided"));
 
-                return ExecutePagedRequestAsync(page, context, (p, lang) =>
-                    tmdbClient.GetSearchResultsPage(searchQuery, p, lang)
+                return ExecutePagedRequestAsync(
+                    page,
+                    context,
+                    (p, lang) => tmdbClient.GetSearchResultsPage(searchQuery, p, lang)
                 );
             }
         );
@@ -42,14 +51,18 @@ public static class ExploreEndpoints
                 ITmdbClient tmdbClient
             ) =>
             {
-                if (mediaType is not ("tv" or "movie"))
+                if (!MediaTypeParser.TryParse(mediaType, out var parsedMediaType))
                     return Task.FromResult(Results.BadRequest("Wrong media type provided"));
 
-                if (timeWindow is not ("day" or "week"))
+                var normalizedWindow = timeWindow.Trim().ToLowerInvariant();
+                if (normalizedWindow is not ("day" or "week"))
                     return Task.FromResult(Results.BadRequest("Wrong time window provided"));
 
-                return ExecutePagedRequestAsync(page, context, (p, lang) =>
-                    tmdbClient.GetTrendingResultsPage(mediaType, timeWindow, p, lang)
+                return ExecutePagedRequestAsync(
+                    page,
+                    context,
+                    (p, lang) =>
+                        tmdbClient.GetTrendingResultsPage(parsedMediaType, normalizedWindow, p, lang)
                 );
             }
         );
