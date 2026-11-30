@@ -4,11 +4,7 @@ namespace WatchNet.Shared.Utilities;
 
 public static class MediaTypeParser
 {
-    public static bool TryParse(
-        string? value,
-        out MediaType mediaType,
-        bool allowPerson = false
-    )
+    public static bool TryParse(string? value, out MediaType mediaType, bool allowPerson = false)
     {
         if (string.IsNullOrWhiteSpace(value))
         {

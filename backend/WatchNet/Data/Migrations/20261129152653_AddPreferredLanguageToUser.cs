@@ -18,7 +18,8 @@ namespace WatchNet.Data.Migrations
                 nullable: false,
                 defaultValue: false,
                 oldClrType: typeof(bool),
-                oldType: "boolean");
+                oldType: "boolean"
+            );
 
             migrationBuilder.AlterColumn<bool>(
                 name: "IsProfilePublic",
@@ -28,7 +29,8 @@ namespace WatchNet.Data.Migrations
                 nullable: false,
                 defaultValue: false,
                 oldClrType: typeof(bool),
-                oldType: "boolean");
+                oldType: "boolean"
+            );
 
             migrationBuilder.AddColumn<int>(
                 name: "PreferredLanguage",
@@ -36,13 +38,15 @@ namespace WatchNet.Data.Migrations
                 table: "AspNetUsers",
                 type: "integer",
                 nullable: false,
-                defaultValue: 0);
+                defaultValue: 0
+            );
 
             migrationBuilder.AddCheckConstraint(
                 name: "CK_AspNetUsers_PreferredLanguage_Valid",
                 schema: "identity",
                 table: "AspNetUsers",
-                sql: "\"PreferredLanguage\" IN (0, 1)");
+                sql: "\"PreferredLanguage\" IN (0, 1)"
+            );
         }
 
         /// <inheritdoc />
@@ -51,12 +55,14 @@ namespace WatchNet.Data.Migrations
             migrationBuilder.DropCheckConstraint(
                 name: "CK_AspNetUsers_PreferredLanguage_Valid",
                 schema: "identity",
-                table: "AspNetUsers");
+                table: "AspNetUsers"
+            );
 
             migrationBuilder.DropColumn(
                 name: "PreferredLanguage",
                 schema: "identity",
-                table: "AspNetUsers");
+                table: "AspNetUsers"
+            );
 
             migrationBuilder.AlterColumn<bool>(
                 name: "IsPublic",
@@ -66,7 +72,8 @@ namespace WatchNet.Data.Migrations
                 nullable: false,
                 oldClrType: typeof(bool),
                 oldType: "boolean",
-                oldDefaultValue: false);
+                oldDefaultValue: false
+            );
 
             migrationBuilder.AlterColumn<bool>(
                 name: "IsProfilePublic",
@@ -76,7 +83,8 @@ namespace WatchNet.Data.Migrations
                 nullable: false,
                 oldClrType: typeof(bool),
                 oldType: "boolean",
-                oldDefaultValue: false);
+                oldDefaultValue: false
+            );
         }
     }
 }
