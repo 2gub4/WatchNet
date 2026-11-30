@@ -13,6 +13,7 @@ using WatchNet.Shared.ApiClients.TmdbApi;
 using WatchNet.Shared.Auth;
 using WatchNet.Shared.Cors;
 using WatchNet.Shared.Services.Email;
+using WatchNet.Shared.Services.Newsletters;
 using WatchNet.Shared.Services.StreamingUrlParser;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -40,6 +41,8 @@ builder.Services.AddEmailServices(builder.Configuration);
 
 builder.AddHangfire();
 
+builder.Services.AddNewsletterService();
+
 builder.AddStreamingUrlParser();
 
 var app = builder.Build();
@@ -56,9 +59,10 @@ app.UseAuthorization();
 if (app.Environment.IsDevelopment())
 {
     app.MapTestEndpoints();
+    app.UseHangfireDashboard("/hangfire");
 }
 
-app.UseHangfireDashboard("/dashboard");
+app.ScheduleRecurringJobs();
 
 RegisterUser.MapRegisterEndpoint(app);
 LoginUser.MapLoginEndpoint(app);
