@@ -77,7 +77,7 @@ public sealed class EmailSender(IEmailMessageBuilder renderer, IOptions<SmtpOpti
             new()
             {
                 ["LoginCount"] = summaryDto.LoginCount.ToString(),
-                ["Activity"] = summaryDto.ToTemplateValue(language),
+                ["Activity"] = summaryDto.ToTemplateValue(),
             },
             language,
             ct

@@ -1,6 +1,6 @@
 namespace WatchNet.Models;
 
-public sealed record EmailRecipient(string Address, string? Name = null);
+public sealed record EmailRecipient(string Address, string Name);
 
 public sealed record MessageContent(string Subject, string HtmlBody, string TextBody);
 

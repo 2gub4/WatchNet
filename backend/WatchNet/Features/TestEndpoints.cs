@@ -260,6 +260,11 @@ public static class TestEndpoints
                                 now,
                                 ct
                             );
+                            if (logins.Count == 0)
+                                return Results.Ok(
+                                    $"Skipped e-mail '{template}' for {recipient.Address}: no login activity in the last month."
+                                );
+
                             await emailSender.SendMonthlySummaryAsync(
                                 recipient,
                                 new MonthlySummaryDto(logins),

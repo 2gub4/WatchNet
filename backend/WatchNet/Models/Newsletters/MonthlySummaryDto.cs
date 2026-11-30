@@ -1,5 +1,4 @@
-﻿using System.Net;
-using System.Text;
+﻿using System.Text;
 using WatchNet.Shared.Services.Email;
 
 namespace WatchNet.Models.Newsletters;
@@ -8,16 +7,10 @@ public record MonthlySummaryDto(List<UserLoginDto> Activity)
 {
     public int LoginCount => Activity.Count;
 
-    public TemplateValue ToTemplateValue(string language = "en")
+    public TemplateValue ToTemplateValue()
     {
         if (Activity.Count == 0)
-        {
-            var emptyMessage = GetEmptyMessage(language);
-            return TemplateValue.FromFragments(
-                $"<p>{WebUtility.HtmlEncode(emptyMessage)}</p>",
-                emptyMessage
-            );
-        }
+            return TemplateValue.FromText(string.Empty);
 
         var htmlBuilder = new StringBuilder("<ul>");
         var textBuilder = new StringBuilder();
@@ -39,9 +32,4 @@ public record MonthlySummaryDto(List<UserLoginDto> Activity)
     }
 
     public override string ToString() => ToTemplateValue().Text;
-
-    private static string GetEmptyMessage(string language) =>
-        language.StartsWith("pl", StringComparison.OrdinalIgnoreCase)
-            ? "Brak zarejestrowanych logowań w ostatnim miesiącu."
-            : "No recorded logins in the past month.";
 }
