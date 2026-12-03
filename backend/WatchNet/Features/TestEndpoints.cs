@@ -213,13 +213,18 @@ public static class TestEndpoints
                         case EmailTemplate.EmailConfirmation:
                             await emailSender.SendEmailConfirmationAsync(
                                 recipient,
-                                "482913",
+                                $"{context.Request.Scheme}://{context.Request.Host}/auth/email-confirmation?userId={watchNetUser.Id}&token=sample-confirmation-token",
                                 lang,
                                 ct
                             );
                             break;
                         case EmailTemplate.PasswordReset:
-                            await emailSender.SendPasswordResetAsync(recipient, "730145", lang, ct);
+                            await emailSender.SendPasswordResetAsync(
+                                recipient,
+                                $"{context.Request.Scheme}://{context.Request.Host}/auth/password-reset?userId={watchNetUser.Id}&token=sample-reset-token",
+                                lang,
+                                ct
+                            );
                             break;
                         case EmailTemplate.MonthlyReleases:
                         {

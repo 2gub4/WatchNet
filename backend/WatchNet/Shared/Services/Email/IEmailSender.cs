@@ -9,14 +9,14 @@ public interface IEmailSender
 
     Task SendEmailConfirmationAsync(
         EmailRecipient recipient,
-        string confirmationCode,
+        string confirmationUrl,
         string language,
         CancellationToken ct = default
     );
 
     Task SendPasswordResetAsync(
         EmailRecipient recipient,
-        string resetCode,
+        string resetUrl,
         string language,
         CancellationToken ct = default
     );

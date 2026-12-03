@@ -20,28 +20,28 @@ public sealed class EmailSender(IEmailMessageBuilder renderer, IOptions<SmtpOpti
 
     public Task SendEmailConfirmationAsync(
         EmailRecipient recipient,
-        string confirmationCode,
+        string confirmationUrl,
         string language,
         CancellationToken ct = default
     ) =>
         SendAsync(
             EmailTemplate.EmailConfirmation,
             recipient,
-            new() { ["Code"] = confirmationCode },
+            new() { ["Url"] = confirmationUrl },
             language,
             ct
         );
 
     public Task SendPasswordResetAsync(
         EmailRecipient recipient,
-        string resetCode,
+        string resetUrl,
         string language,
         CancellationToken ct = default
     ) =>
         SendAsync(
             EmailTemplate.PasswordReset,
             recipient,
-            new() { ["Code"] = resetCode },
+            new() { ["Url"] = resetUrl },
             language,
             ct
         );
