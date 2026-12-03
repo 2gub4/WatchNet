@@ -16,7 +16,7 @@ public static class UserListsEndpoints
     //możliwe że będzie konieczna zmiana na list view/profile z wszystkimi overview do produkcji, jako gotowe do wyświetlenia
     public static void MapUserListsEndpoints(this IEndpointRouteBuilder app)
     {
-        var lists = app.MapGroup("/user/lists").RequireAuthorization();
+        var lists = app.MapGroup("/user/lists").RequireAuthorization(AuthPolicies.ConfirmedEmail);
 
         lists.MapGet(
             "",

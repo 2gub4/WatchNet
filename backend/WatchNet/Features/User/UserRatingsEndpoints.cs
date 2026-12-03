@@ -61,7 +61,7 @@ public static class UserRatingsEndpoints
             .AllowAnonymous()
             .WithName("GetUserProfileRatings");
 
-        var rating = app.MapGroup("user/rating").RequireAuthorization();
+        var rating = app.MapGroup("user/rating").RequireAuthorization(AuthPolicies.ConfirmedEmail);
 
         rating
             .MapPost(
