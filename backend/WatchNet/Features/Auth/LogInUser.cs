@@ -1,6 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Extensions.Options;
 using WatchNet.Data;
 using WatchNet.Data.Entities;
 using WatchNet.Data.Queries;
@@ -22,8 +21,8 @@ public class LoginUser
             "/auth/login",
             async (
                 LoginRequest request,
+                SignInManager<WatchNetUser> signInManager,
                 UserManager<WatchNetUser> userManager,
-                IOptions<JwtOptions> jwtOptions,
                 ITokenService tokenService,
                 IWatchNetDbContext dbContext,
                 CancellationToken cancellationToken
@@ -31,14 +30,30 @@ public class LoginUser
             {
                 var login = request.Identifier;
 
-                var user = RegexPatterns.Email().IsMatch(request.Identifier)
+                var user = RegexPatterns.Email().IsMatch(login)
                     ? await userManager.FindByEmailAsync(login)
                     : await userManager.FindByNameAsync(login);
 
-                if (user is null || !await userManager.CheckPasswordAsync(user, request.Password))
-                {
+                if (user is null)
                     return Results.Unauthorized();
+
+                var signInResult = await signInManager.CheckPasswordSignInAsync(
+                    user,
+                    request.Password,
+                    lockoutOnFailure: true
+                );
+
+                if (signInResult.IsLockedOut)
+                {
+                    return Results.Problem(
+                        title: "Account temporarily locked",
+                        detail: "Too many failed login attempts. Please try again later.",
+                        statusCode: StatusCodes.Status423Locked
+                    );
                 }
+
+                if (!signInResult.Succeeded)
+                    return Results.Unauthorized();
 
                 await dbContext.CreateUserLoginEventAsync(user.Id, cancellationToken);
 
