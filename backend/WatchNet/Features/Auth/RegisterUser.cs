@@ -1,14 +1,10 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using Hangfire;
 using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.WebUtilities;
-using Microsoft.EntityFrameworkCore.ChangeTracking.Internal;
 using WatchNet.Data;
 using WatchNet.Data.Entities;
 using WatchNet.Data.Enums;
-using WatchNet.Models;
 using WatchNet.Models.Lists;
-using WatchNet.Shared.Services.Email;
 
 namespace WatchNet.Features.Auth;
 
@@ -105,27 +101,12 @@ public static class RegisterUser
                 if (registrationError is not null)
                     return registrationError;
 
-                var confirmationToken = await userManager.GenerateEmailConfirmationTokenAsync(
-                    requester!
-                );
-                var encodedToken = WebEncoders.Base64UrlEncode(
-                    System.Text.Encoding.UTF8.GetBytes(confirmationToken)
-                );
-                var confirmationUrl = linkGenerator.GetUriByName(
+                await AuthEmailDispatcher.EnqueueEmailConfirmationAsync(
                     context,
-                    "ConfirmEmail",
-                    values: new { uid = requester!.Id, token = encodedToken }
-                );
-
-                var recipient = new EmailRecipient(request.Email, request.Username);
-
-                backgroundJobClient.Enqueue<IEmailSender>(sender =>
-                    sender.SendEmailConfirmationAsync(
-                        recipient,
-                        confirmationUrl!,
-                        requester.PreferredLanguage.ToLangString(),
-                        CancellationToken.None
-                    )
+                    requester!,
+                    userManager,
+                    linkGenerator,
+                    backgroundJobClient
                 );
 
                 return Results.Ok("User successfully registered");

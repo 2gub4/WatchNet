@@ -66,7 +66,7 @@ app.ScheduleRecurringJobs();
 
 RegisterUser.MapRegisterEndpoint(app);
 LoginUser.MapLoginEndpoint(app);
-AuthEmailEndpoints.MapAuthEmailEndpoints(app);
+app.MapEmailConfirmationEndpoints();
 
 app.MapUserEndpoints();
 app.MapUserListsEndpoints();
