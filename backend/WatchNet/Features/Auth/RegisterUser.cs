@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using Hangfire;
 using Microsoft.AspNetCore.Identity;
 using WatchNet.Data;
 using WatchNet.Data.Entities;
@@ -15,8 +16,10 @@ public static class RegisterUser
         string? FullName,
         [Required] string Password,
         Gender Gender,
+        Language PreferredLanguage,
         int? BirthYear,
-        bool SubscribesNewsletter = false
+        bool SubscribesNewsletter = false,
+        bool IsProfilePublic = true
     );
 
     public static void MapRegisterEndpoint(IEndpointRouteBuilder app)
@@ -24,9 +27,12 @@ public static class RegisterUser
         app.MapPost(
             "/auth/register",
             async (
+                HttpContext context,
                 RegistrationRequest request,
                 UserManager<WatchNetUser> userManager,
+                LinkGenerator linkGenerator,
                 IWatchNetDbContext dbContext,
+                IBackgroundJobClient backgroundJobClient,
                 CancellationToken cancellationToken
             ) =>
             {
@@ -38,19 +44,24 @@ public static class RegisterUser
                 var existingEmail = await userManager.FindByEmailAsync(request.Email);
 
                 if (existingEmail is not null)
-                    return Results.BadRequest("E-mail address already in use");
+                    return Results.BadRequest("An account bound to this email already exists");
 
-                return await dbContext.ExecuteInTransactionAsync(
+                var (requester, registrationError) = await dbContext.ExecuteInTransactionAsync<(
+                    WatchNetUser? User,
+                    IResult? Error
+                )>(
                     async ct =>
                     {
                         var requester = new WatchNetUser
                         {
+                            Email = request.Email,
                             UserName = request.Username,
                             FullName = request.FullName,
-                            Email = request.Email,
                             Gender = request.Gender,
+                            PreferredLanguage = request.PreferredLanguage,
                             BirthYear = request.BirthYear,
                             SubscribesNewsletter = request.SubscribesNewsletter,
+                            IsProfilePublic = request.IsProfilePublic,
                         };
 
                         var identityResult = await userManager.CreateAsync(
@@ -62,7 +73,7 @@ public static class RegisterUser
                         {
                             await dbContext.Database.RollbackTransactionAsync(ct);
                             dbContext.ChangeTracker.Clear();
-                            return Results.BadRequest(identityResult.Errors);
+                            return (null, Results.BadRequest(identityResult.Errors));
                         }
 
                         var roleAdditionResult = await userManager.AddToRoleAsync(
@@ -74,7 +85,7 @@ public static class RegisterUser
                         {
                             await dbContext.Database.RollbackTransactionAsync(ct);
                             dbContext.ChangeTracker.Clear();
-                            return Results.BadRequest(roleAdditionResult.Errors);
+                            return (null, Results.BadRequest(roleAdditionResult.Errors));
                         }
 
                         var defaultLists = DefaultUserListsFactory.CreateForUser(requester.Id);
@@ -82,10 +93,23 @@ public static class RegisterUser
                         await dbContext.UserLists.AddRangeAsync(defaultLists, ct);
                         await dbContext.SaveChangesAsync(ct);
 
-                        return Results.Ok("User successfully registered");
+                        return (requester, null);
                     },
                     cancellationToken
                 );
+
+                if (registrationError is not null)
+                    return registrationError;
+
+                await AuthEmailDispatcher.EnqueueEmailConfirmationAsync(
+                    context,
+                    requester!,
+                    userManager,
+                    linkGenerator,
+                    backgroundJobClient
+                );
+
+                return Results.Ok("User successfully registered");
             }
         );
     }

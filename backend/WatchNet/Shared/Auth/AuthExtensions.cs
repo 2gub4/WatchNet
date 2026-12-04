@@ -1,4 +1,6 @@
 ﻿using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using WatchNet.Shared.Auth.AuthorizationHandlers;
 
 namespace WatchNet.Shared.Auth;
 
@@ -36,6 +38,11 @@ public static class AuthExtensions
                 options.AppSecret = config[$"{oAuth2Section}Facebook:AppSecret"]!;
             });
 
-        services.AddAuthorization();
+        services.AddScoped<IAuthorizationHandler, ConfirmedEmailAuthHandler>();
+        services
+            .AddAuthorizationBuilder()
+            .AddPolicy(AuthPolicies.ConfirmedEmail, policy =>
+                policy.RequireAuthenticatedUser().AddRequirements(new ConfirmedEmailRequirement())
+            );
     }
 }

@@ -1,0 +1,8 @@
+Cześć {{UserName}},
+
+Twój adres e-mail został potwierdzony, a konto w serwisie WatchNet jest już w pełni aktywne.
+
+Możesz teraz oceniać filmy i seriale oraz zarządzać swoimi listami.
+
+WatchNet
+

@@ -1,8 +1,9 @@
 Cześć {{UserName}},
 
-Użyj poniższego kodu, aby potwierdzić swój adres e-mail:
+Otwórz poniższy link, aby potwierdzić swój adres e-mail:
 
-    {{Code}}
+    {{Url}}
 
+Jeśli nie zakładałeś konta w serwisie WatchNet, zignoruj tę wiadomość.
 
 WatchNet
