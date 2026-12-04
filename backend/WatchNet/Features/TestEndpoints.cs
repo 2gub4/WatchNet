@@ -213,7 +213,7 @@ public static class TestEndpoints
                         case EmailTemplate.EmailConfirmation:
                             await emailSender.SendEmailConfirmationAsync(
                                 recipient,
-                                $"{context.Request.Scheme}://{context.Request.Host}/auth/email-confirmation?userId={watchNetUser.Id}&token=sample-confirmation-token",
+                                $"{context.Request.Scheme}://{context.Request.Host}/auth/email-confirmation?uid={watchNetUser.Id}&token=sample-confirmation-token",
                                 lang,
                                 ct
                             );
@@ -221,10 +221,16 @@ public static class TestEndpoints
                         case EmailTemplate.PasswordReset:
                             await emailSender.SendPasswordResetAsync(
                                 recipient,
-                                $"{context.Request.Scheme}://{context.Request.Host}/auth/password-reset?userId={watchNetUser.Id}&token=sample-reset-token",
+                                $"{context.Request.Scheme}://{context.Request.Host}/auth/password/reset?uid={watchNetUser.Id}&token=sample-reset-token",
                                 lang,
                                 ct
                             );
+                            break;
+                        case EmailTemplate.AccountActivated:
+                            await emailSender.SendAccountActivatedAsync(recipient, lang, ct);
+                            break;
+                        case EmailTemplate.PasswordChanged:
+                            await emailSender.SendPasswordChangedAsync(recipient, lang, ct);
                             break;
                         case EmailTemplate.MonthlyReleases:
                         {

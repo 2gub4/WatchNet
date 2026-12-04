@@ -7,6 +7,8 @@ public enum EmailTemplate
     PasswordReset = 2,
     MonthlyReleases = 3,
     MonthlySummary = 4,
+    AccountActivated = 5,
+    PasswordChanged = 6,
 }
 
 public sealed record EmailTemplateDefinition(string Subject, string FileName);
@@ -55,6 +57,22 @@ public static class EmailTemplateCatalog
                     pl: "WatchNet - Twoja aktywność w ostatnim miesiącu"
                 ),
                 "monthly-summary"
+            ),
+            EmailTemplate.AccountActivated => new(
+                GetSubject(
+                    language,
+                    en: "WatchNet - Your account is now active",
+                    pl: "WatchNet - Twoje konto zostało aktywowane"
+                ),
+                "account-activated"
+            ),
+            EmailTemplate.PasswordChanged => new(
+                GetSubject(
+                    language,
+                    en: "WatchNet - Your password has been changed",
+                    pl: "WatchNet - Twoje hasło zostało zmienione"
+                ),
+                "password-changed"
             ),
             _ => throw new ArgumentOutOfRangeException(
                 nameof(template),

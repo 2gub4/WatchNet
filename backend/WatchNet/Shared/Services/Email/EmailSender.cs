@@ -46,6 +46,18 @@ public sealed class EmailSender(IEmailMessageBuilder renderer, IOptions<SmtpOpti
             ct
         );
 
+    public Task SendAccountActivatedAsync(
+        EmailRecipient recipient,
+        string language,
+        CancellationToken ct = default
+    ) => SendAsync(EmailTemplate.AccountActivated, recipient, [], language, ct);
+
+    public Task SendPasswordChangedAsync(
+        EmailRecipient recipient,
+        string language,
+        CancellationToken ct = default
+    ) => SendAsync(EmailTemplate.PasswordChanged, recipient, [], language, ct);
+
     public Task SendMonthlyReleasesAsync(
         EmailRecipient recipient,
         UpcomingReleasesDto releasesDto,

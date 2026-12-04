@@ -21,6 +21,18 @@ public interface IEmailSender
         CancellationToken ct = default
     );
 
+    Task SendAccountActivatedAsync(
+        EmailRecipient recipient,
+        string language,
+        CancellationToken ct = default
+    );
+
+    Task SendPasswordChangedAsync(
+        EmailRecipient recipient,
+        string language,
+        CancellationToken ct = default
+    );
+
     Task SendMonthlyReleasesAsync(
         EmailRecipient recipient,
         UpcomingReleasesDto releasesDto,

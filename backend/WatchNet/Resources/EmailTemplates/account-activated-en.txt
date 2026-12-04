@@ -1,0 +1,8 @@
+Hi {{UserName}},
+
+Your e-mail address has been confirmed and your WatchNet account is now fully active.
+
+You can now rate movies and TV series and manage your personal lists.
+
+WatchNet
+
