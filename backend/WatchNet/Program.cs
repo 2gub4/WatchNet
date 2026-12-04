@@ -8,10 +8,11 @@ using WatchNet.Features.Media.Movies;
 using WatchNet.Features.Media.People;
 using WatchNet.Features.Media.TvSeries;
 using WatchNet.Features.User;
-using WatchNet.Shared.ApiClients.OmdbApi;
-using WatchNet.Shared.ApiClients.TmdbApi;
+using WatchNet.Shared;
 using WatchNet.Shared.Auth;
 using WatchNet.Shared.Cors;
+using WatchNet.Shared.ApiClients.OmdbApi;
+using WatchNet.Shared.ApiClients.TmdbApi;
 using WatchNet.Shared.Services.Email;
 using WatchNet.Shared.Services.Newsletters;
 using WatchNet.Shared.Services.StreamingUrlParser;
@@ -35,6 +36,8 @@ builder.SetupCors();
 
 builder.Services.AddValidation();
 
+builder.Services.AddRateLimitting();
+
 builder.Services.AddAuth(builder.Configuration);
 
 builder.Services.AddEmailServices(builder.Configuration);
@@ -50,6 +53,8 @@ var app = builder.Build();
 app.UseHttpsRedirection();
 
 app.UseCors();
+
+app.UseRateLimiter();
 
 app.AddSwagger();
 
