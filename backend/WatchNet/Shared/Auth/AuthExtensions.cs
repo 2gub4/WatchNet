@@ -41,12 +41,8 @@ public static class AuthExtensions
         services.AddScoped<IAuthorizationHandler, ConfirmedEmailAuthHandler>();
         services
             .AddAuthorizationBuilder()
-            .AddPolicy(
-                AuthPolicies.ConfirmedEmail,
-                policy =>
-                    policy
-                        .RequireAuthenticatedUser()
-                        .AddRequirements(new ConfirmedEmailRequirement())
+            .AddPolicy(AuthPolicies.ConfirmedEmail, policy =>
+                policy.RequireAuthenticatedUser().AddRequirements(new ConfirmedEmailRequirement())
             );
     }
 }

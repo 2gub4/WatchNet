@@ -50,11 +50,12 @@ public static class RegisterUser
                 if (existingEmail is not null)
                     return Results.BadRequest("An account bound to this email already exists");
 
-
-                var (requester, registrationError) = await dbContext.ExecuteInTransactionAsync<(WatchNetUser? User, IResult? Error)>(
+                var (requester, registrationError) = await dbContext.ExecuteInTransactionAsync<(
+                    WatchNetUser? User,
+                    IResult? Error
+                )>(
                     async ct =>
                     {
-
                         var requester = new WatchNetUser
                         {
                             Email = request.Email,
@@ -97,7 +98,6 @@ public static class RegisterUser
                         await dbContext.SaveChangesAsync(ct);
 
                         return (requester, null);
-
                     },
                     cancellationToken
                 );
@@ -105,31 +105,31 @@ public static class RegisterUser
                 if (registrationError is not null)
                     return registrationError;
 
-                var confirmationToken = await userManager.GenerateEmailConfirmationTokenAsync(requester!);
-                var encodedToken = WebEncoders.Base64UrlEncode(System.Text.Encoding.UTF8.GetBytes(confirmationToken));
+                var confirmationToken = await userManager.GenerateEmailConfirmationTokenAsync(
+                    requester!
+                );
+                var encodedToken = WebEncoders.Base64UrlEncode(
+                    System.Text.Encoding.UTF8.GetBytes(confirmationToken)
+                );
                 var confirmationUrl = linkGenerator.GetUriByName(
                     context,
                     "ConfirmEmail",
                     values: new { uid = requester!.Id, token = encodedToken }
                 );
-                
+
                 var recipient = new EmailRecipient(request.Email, request.Username);
 
                 backgroundJobClient.Enqueue<IEmailSender>(sender =>
                     sender.SendEmailConfirmationAsync(
                         recipient,
                         confirmationUrl!,
-                        requester.PreferredLanguage
-                            .ToLangString(),
+                        requester.PreferredLanguage.ToLangString(),
                         CancellationToken.None
                     )
                 );
 
                 return Results.Ok("User successfully registered");
             }
-
-            
         );
-        
     }
 }

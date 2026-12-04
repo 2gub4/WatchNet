@@ -4,9 +4,9 @@ using WatchNet.Data;
 
 namespace WatchNet.Shared.Auth.AuthorizationHandlers;
 
-public sealed class ConfirmedEmailAuthHandler(WatchNetDbContext dbContext) : AuthorizationHandler<ConfirmedEmailRequirement>
+public sealed class ConfirmedEmailAuthHandler(WatchNetDbContext dbContext)
+    : AuthorizationHandler<ConfirmedEmailRequirement>
 {
-    
     private readonly WatchNetDbContext _dbContext = dbContext;
 
     protected override async Task HandleRequirementAsync(
@@ -19,17 +19,16 @@ public sealed class ConfirmedEmailAuthHandler(WatchNetDbContext dbContext) : Aut
         if (uid is null)
             return;
 
-        var cancellationToken = (context.Resource as HttpContext)?.RequestAborted ?? 
-            CancellationToken.None;
+        var cancellationToken = (context.Resource as HttpContext)?.RequestAborted
+            ?? CancellationToken.None;
 
-        var isEmailConfirmed = await _dbContext.Users
-            .AsNoTracking()
+        var isEmailConfirmed = await _dbContext
+            .Users.AsNoTracking()
             .Where(u => u.Id == uid)
             .Select(u => u.EmailConfirmed)
             .FirstOrDefaultAsync(cancellationToken);
 
-        if (isEmailConfirmed) 
+        if (isEmailConfirmed)
             context.Succeed(requirement);
-        
     }
 }
