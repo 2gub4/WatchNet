@@ -1,9 +1,14 @@
 ﻿using System.Text.Json.Serialization;
+using WatchNet.Models.Dtos.Tmdb.Converters;
 
 namespace WatchNet.Models.Dtos.Tmdb;
 
 public record TmdbTvSeasonDto
 {
+    public const int MaxEpisodes = 25;
+
+    private List<TmdbTvEpisodeDto> _episodes = [];
+
     [JsonPropertyName("id")]
     public int TmdbId { get; init; }
 
@@ -17,6 +22,7 @@ public record TmdbTvSeasonDto
     public string? Overview { get; init; }
 
     [JsonPropertyName("air_date")]
+    [JsonConverter(typeof(NullableDateOnlyJsonConverter))]
     public DateOnly? AirDate { get; init; }
 
     [JsonPropertyName("poster_path")]
@@ -26,7 +32,15 @@ public record TmdbTvSeasonDto
     public double VoteAverage { get; init; }
 
     [JsonPropertyName("episodes")]
-    public List<TmdbTvEpisodeDto> Episodes { get; init; } = [];
+    public List<TmdbTvEpisodeDto> Episodes
+    {
+        get => _episodes;
+        init =>
+            _episodes = (value ?? [])
+                .OrderBy(e => e.EpisodeNumber)
+                .Take(MaxEpisodes)
+                .ToList();
+    }
 
     [JsonPropertyName("credits")]
     public TmdbCreditsDto? Credits { get; init; }

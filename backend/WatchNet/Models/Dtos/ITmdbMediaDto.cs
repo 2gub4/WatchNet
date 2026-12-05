@@ -1,5 +1,3 @@
-using WatchNet.Data.Enums;
-
 namespace WatchNet.Models.Dtos;
 
 public interface ITmdbMediaDto

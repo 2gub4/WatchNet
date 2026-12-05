@@ -10,6 +10,32 @@ public record TmdbReleaseDatesResponseDto
 
     [JsonPropertyName("results")]
     public List<TmdbReleaseDateDto> Results { get; init; } = [];
+
+    public DateOnly? ExtractPolishReleaseDate()
+    {
+        var plReleases = Results.FirstOrDefault(r => r.CountryCode == "PL")?.ReleaseDates;
+        if (plReleases is null || plReleases.Count == 0)
+            return null;
+
+        var validReleases = plReleases.Where(rd => rd.ReleaseDate is not null).ToList();
+        if (validReleases.Count == 0)
+            return null;
+
+        var theatricalRelease = validReleases
+            .Where(rd => rd.Type is ReleaseType.Theatrical or ReleaseType.LimitedTheatrical)
+            .MinBy(rd => rd.ReleaseDate);
+
+        if (theatricalRelease?.ReleaseDate is { } theatricalDate)
+            return DateOnly.FromDateTime(theatricalDate);
+
+        var festivalRelease = validReleases
+            .Where(rd => rd.Type is ReleaseType.Premiere)
+            .MinBy(rd => rd.ReleaseDate);
+
+        return festivalRelease?.ReleaseDate is { } premiereDate
+            ? DateOnly.FromDateTime(premiereDate)
+            : null;
+    }
 }
 
 public record TmdbReleaseDateDto
@@ -27,7 +53,7 @@ public record TmdbReleaseDateDetailsDto
     public string? AgeRestriction { get; init; }
 
     [JsonPropertyName("release_date")]
-    public DateTime ReleaseDate { get; init; }
+    public DateTime? ReleaseDate { get; init; }
 
     [JsonPropertyName("type")]
     public ReleaseType Type { get; init; }

@@ -1,28 +1,36 @@
 using System.Text.Json.Serialization;
 using WatchNet.Data.Enums;
-using WatchNet.Models.Dtos;
+using WatchNet.Models.Dtos.Tmdb.Converters;
 
 namespace WatchNet.Models.Dtos.Tmdb;
 
 public record TmdbPersonDto : ITmdbMediaDto
 {
+    private string? _imdbId;
+
     [JsonPropertyName("id")]
     public int TmdbId { get; init; }
 
     [JsonPropertyName("imdb_id")]
-    public string? ImdbId { get; init; }
+    public string? ImdbId
+    {
+        get => _imdbId;
+        init => _imdbId = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+    }
 
     [JsonPropertyName("name")]
     public string? Name { get; init; }
 
     [JsonPropertyName("gender")]
-    public Gender? Gender { get; init; } = null;
+    public Gender? Gender { get; init; }
 
     [JsonPropertyName("birthday")]
-    public string? Birthday { get; init; }
+    [JsonConverter(typeof(NullableDateOnlyJsonConverter))]
+    public DateOnly? Birthday { get; init; }
 
     [JsonPropertyName("deathday")]
-    public string? Deathday { get; init; }
+    [JsonConverter(typeof(NullableDateOnlyJsonConverter))]
+    public DateOnly? Deathday { get; init; }
 
     [JsonPropertyName("profile_path")]
     public string? ProfilePath { get; init; }

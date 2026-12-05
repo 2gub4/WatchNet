@@ -1,4 +1,5 @@
 ﻿using System.Text.Json.Serialization;
+using WatchNet.Models.Dtos.Tmdb.Converters;
 
 namespace WatchNet.Models.Dtos.Tmdb;
 
@@ -17,6 +18,7 @@ public record TmdbTvSeasonSummaryDto
     public string? Overview { get; init; }
 
     [JsonPropertyName("air_date")]
+    [JsonConverter(typeof(NullableDateOnlyJsonConverter))]
     public DateOnly? AirDate { get; init; }
 
     [JsonPropertyName("episode_count")]
