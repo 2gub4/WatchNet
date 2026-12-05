@@ -22,8 +22,9 @@ public static class HangfireExtensions
                     .GetRequiredService<IOptions<DatabaseOptions>>()
                     .Value;
 
-                config.UsePostgreSqlStorage(options =>
-                    options.UseNpgsqlConnection(dbOptions.DbConnectionString)
+                config.UsePostgreSqlStorage(
+                    options => options.UseNpgsqlConnection(dbOptions.DbConnectionString),
+                    new PostgreSqlStorageOptions { SchemaName = DbSchemas.Hangfire }
                 );
             }
         );
