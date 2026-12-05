@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using WatchNet.Data.Enums;
+using WatchNet.Models.Lists;
+using WatchNet.Shared.Validation;
 
 namespace WatchNet.Data.Entities.Configurations;
 
@@ -8,30 +10,37 @@ public sealed class UserListConfiguration : IEntityTypeConfiguration<UserList>
 {
     public void Configure(EntityTypeBuilder<UserList> builder)
     {
-        builder.ToTable("UserLists", DbSchemas.Public, table =>
-        {
-            table.HasCheckConstraint("CK_UserLists_Name_NotBlank", "length(btrim(\"Name\")) > 0");
+        builder.ToTable(
+            "UserLists",
+            DbSchemas.Public,
+            table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_UserLists_Name_NotBlank",
+                    $"length(btrim(\"Name\")) >= {UserListConstraints.NameMinLength}"
+                );
 
-            table.HasCheckConstraint(
-                "CK_UserLists_CustomName_NotReserved",
-                $"\"Type\" <> {(int)ListType.Custom} OR lower(btrim(\"Name\")) NOT IN "
-                    + "('favorites', 'favourites', 'watched', 'seen', 'watchlist', 'to watch', 'rated', 'ratedmovies', 'rated movies', "
-                    + "'ulubione', 'obejrzane', 'do obejrzenia', 'ocenione')"
-            );
+                table.HasCheckConstraint(
+                    "CK_UserLists_CustomName_NotReserved",
+                    $"\"Type\" <> {(int)ListType.Custom} OR lower(btrim(\"Name\")) NOT IN ({ReservedListNames.ToSqlLowerList()})"
+                );
 
-            table.HasCheckConstraint(
-                "CK_UserLists_Type_Valid",
-                $"\"Type\" BETWEEN {(int)ListType.Custom} AND {(int)ListType.Rated}"
-            );
-        });
+                table.HasCheckConstraint(
+                    "CK_UserLists_Type_Valid",
+                    $"\"Type\" BETWEEN {(int)ListType.Custom} AND {(int)ListType.Rated}"
+                );
+            }
+        );
 
-        builder.Property(l => l.Name).HasMaxLength(100).IsRequired();
+        builder.Property(l => l.Name).HasMaxLength(UserListConstraints.NameMaxLength).IsRequired();
 
         builder.Property(l => l.Type).HasConversion<int>().IsRequired();
 
-        builder.Property(l => l.Color).HasMaxLength(10).IsRequired();
+        builder.Property(l => l.Color).HasMaxLength(UserListConstraints.ColorLength).IsRequired();
 
-        builder.Property(l => l.Description).HasMaxLength(256);
+        builder
+            .Property(l => l.Description)
+            .HasMaxLength(UserListConstraints.DescriptionMaxLength);
 
         builder
             .Property(l => l.CreationTime)

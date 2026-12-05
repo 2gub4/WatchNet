@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
+using WatchNet.Shared.Validation;
 
 namespace WatchNet.Data.Entities.Configurations;
 
@@ -7,17 +8,29 @@ public sealed class RatingConfiguration : IEntityTypeConfiguration<Rating>
 {
     public void Configure(EntityTypeBuilder<Rating> builder)
     {
-        builder.ToTable("Ratings", DbSchemas.Public, table =>
-        {
-            table.HasCheckConstraint(
-                "CK_Ratings_OverallScore_Range",
-                "\"OverallScore\" >= 1.0 AND \"OverallScore\" <= 10.0"
-            );
-        });
+        builder.ToTable(
+            "Ratings",
+            DbSchemas.Public,
+            table =>
+            {
+                table.HasCheckConstraint(
+                    "CK_Ratings_OverallScore_Range",
+                    FormattableString.Invariant(
+                        $"\"OverallScore\" >= {RatingConstraints.MinOverallScore:F1} AND \"OverallScore\" <= {RatingConstraints.MaxOverallScore:F1}"
+                    )
+                );
+            }
+        );
 
-        builder.Property(r => r.OverallScore).HasPrecision(3, 1).IsRequired();
+        builder
+            .Property(r => r.OverallScore)
+            .HasPrecision(
+                RatingConstraints.OverallScorePrecision,
+                RatingConstraints.OverallScoreScale
+            )
+            .IsRequired();
 
-        builder.Property(r => r.Comment).HasMaxLength(2000);
+        builder.Property(r => r.Comment).HasMaxLength(RatingConstraints.CommentMaxLength);
 
         builder
             .Property(r => r.CreatedAt)
