@@ -1,11 +1,13 @@
 ﻿using System.ComponentModel.DataAnnotations;
 using WatchNet.Data.Entities;
+using WatchNet.Shared.Validation;
 
 namespace WatchNet.Models.Ratings;
 
 public record CreateRatingDto(
-    [Range(1.0, 10.0)] decimal OverallScore,
-    [StringLength(2000)] string? Comment = null,
+    [Range(RatingConstraints.MinOverallScore, RatingConstraints.MaxOverallScore)]
+        decimal OverallScore,
+    [StringLength(RatingConstraints.CommentMaxLength)] string? Comment = null,
     List<RatingSubscoreDto>? Subscores = null
 ) : IValidatableObject
 {

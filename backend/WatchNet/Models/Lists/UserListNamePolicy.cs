@@ -1,29 +1,9 @@
+using WatchNet.Shared.Validation;
+
 namespace WatchNet.Models.Lists;
 
 public static class UserListNamePolicy
 {
-    private static readonly HashSet<string> ReservedNames = new(StringComparer.OrdinalIgnoreCase)
-    {
-        "Do obejrzenia",
-        "Ulubione",
-        "Obejrzane",
-        "Ocenione",
-        "Ocenione Produkcje",
-        "OcenioneProdukcje",
-        "Watchlist",
-        "To Watch",
-        "ToWatch",
-        "Favorites",
-        "Favourites",
-        "Watched",
-        "Seen",
-        "Rated",
-        "Rated Media",
-        "RatedMedia",
-        "Rated Movies",
-        "RatedMovies",
-    };
-
     public static (string?, string?) ValidateInput(string? name)
     {
         if (string.IsNullOrWhiteSpace(name))
@@ -31,13 +11,19 @@ public static class UserListNamePolicy
 
         var trimmed = name.Trim();
 
-        if (trimmed.Length < 2)
-            return (null, "Name of a list must be at least 2 characters.");
+        if (trimmed.Length < UserListConstraints.NameMinLength)
+            return (
+                null,
+                $"Name of a list must be at least {UserListConstraints.NameMinLength} characters."
+            );
 
-        if (trimmed.Length > 100)
-            return (null, "Name of a list cannot exceed 100 characters.");
+        if (trimmed.Length > UserListConstraints.NameMaxLength)
+            return (
+                null,
+                $"Name of a list cannot exceed {UserListConstraints.NameMaxLength} characters."
+            );
 
-        if (ReservedNames.Contains(trimmed))
+        if (ReservedListNames.All.Contains(trimmed))
             return (null, "Cannot assign reserved name for a list.");
 
         return (trimmed, null);
@@ -72,6 +58,13 @@ public static class UserListNamePolicy
             }
         }
 
-        return $"{incomingName} {maxSuffix + 1}";
+        var suffix = $" {maxSuffix + 1}";
+        var maxBaseLength = UserListConstraints.NameMaxLength - suffix.Length;
+        var baseName =
+            incomingName.Length > maxBaseLength
+                ? incomingName[..maxBaseLength].TrimEnd()
+                : incomingName;
+
+        return $"{baseName}{suffix}";
     }
 }

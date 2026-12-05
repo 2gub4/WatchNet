@@ -3,13 +3,14 @@ using Hangfire;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using WatchNet.Data.Entities;
+using WatchNet.Shared.Validation;
 
 namespace WatchNet.Features.Auth;
 
 public static class EmailConfirmationEndpoints
 {
     public record ResendEmailConfirmationRequest(
-        [Required] [MaxLength(128)] [EmailAddress] string Email
+        [Required] [MaxLength(UserConstraints.EmailMaxLength)] [EmailAddress] string Email
     );
 
     public static void MapEmailConfirmationEndpoints(this IEndpointRouteBuilder app)

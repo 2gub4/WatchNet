@@ -1,16 +1,30 @@
 using System.ComponentModel.DataAnnotations;
 using WatchNet.Data.Entities;
 using WatchNet.Data.Enums;
+using WatchNet.Shared.Validation;
 
 namespace WatchNet.Models.Lists;
 
 public record CreateUserListDto(
-    [Required, StringLength(100, MinimumLength = 2)] string Name,
-    [StringLength(256)] string? Description = null,
-    [RegularExpression(
-        @"^0x[0-9A-Fa-f]{8}$",
-        ErrorMessage = "Color must be in '0xAARRGGBB' hex format."
-    )]
+    [
+        Required,
+        StringLength(
+            UserListConstraints.NameMaxLength,
+            MinimumLength = UserListConstraints.NameMinLength
+        )
+    ]
+        string Name,
+    [StringLength(UserListConstraints.DescriptionMaxLength)] string? Description = null,
+    [
+        StringLength(
+            UserListConstraints.ColorLength,
+            MinimumLength = UserListConstraints.ColorLength
+        ),
+        RegularExpression(
+            UserListConstraints.ColorPattern,
+            ErrorMessage = "Color must be in '0xAARRGGBB' hex format."
+        )
+    ]
         string? Color = null,
     bool IsPublic = false
 ) : IValidatableObject

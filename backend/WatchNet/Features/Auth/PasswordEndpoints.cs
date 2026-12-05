@@ -5,20 +5,30 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using WatchNet.Data.Entities;
 using WatchNet.Shared.Auth;
+using WatchNet.Shared.Validation;
 
 namespace WatchNet.Features.Auth;
 
 public static class PasswordEndpoints
 {
     public record ForgotPasswordRequest(
-        [property: Required] [property: MaxLength(128)] [property: EmailAddress] string Email
+        [property: Required]
+        [property: MaxLength(UserConstraints.EmailMaxLength)]
+        [property: EmailAddress]
+            string Email
     );
 
     public record ResetPasswordRequest(
-        [property: Required] string UserId,
-        [property: Required] string Token,
-        [property: Required] string NewPassword,
+        [property: Required] [property: MaxLength(UserConstraints.IdMaxLength)] string UserId,
+        [property: Required] [property: MaxLength(UserConstraints.AuthTokenMaxLength)] string Token,
         [property: Required]
+        [property: StringLength(
+            UserConstraints.PasswordMaxLength,
+            MinimumLength = UserConstraints.PasswordMinLength
+        )]
+            string NewPassword,
+        [property: Required]
+        [property: MaxLength(UserConstraints.PasswordMaxLength)]
         [property: Compare(
             nameof(ResetPasswordRequest.NewPassword),
             ErrorMessage = "Passwords do not match."
@@ -27,9 +37,17 @@ public static class PasswordEndpoints
     );
 
     public record ChangePasswordRequest(
-        [property: Required] string CurrentPassword,
-        [property: Required] string NewPassword,
         [property: Required]
+        [property: MaxLength(UserConstraints.PasswordMaxLength)]
+            string CurrentPassword,
+        [property: Required]
+        [property: StringLength(
+            UserConstraints.PasswordMaxLength,
+            MinimumLength = UserConstraints.PasswordMinLength
+        )]
+            string NewPassword,
+        [property: Required]
+        [property: MaxLength(UserConstraints.PasswordMaxLength)]
         [property: Compare(
             nameof(ChangePasswordRequest.NewPassword),
             ErrorMessage = "Passwords do not match."

@@ -5,14 +5,15 @@ using WatchNet.Data.Entities;
 using WatchNet.Data.Queries;
 using WatchNet.Shared.Auth;
 using WatchNet.Shared.Utilities;
+using WatchNet.Shared.Validation;
 
 namespace WatchNet.Features.Auth;
 
 public class LoginUser
 {
     public record LoginRequest(
-        [Required] [MaxLength(256)] string Identifier,
-        [Required] string Password
+        [Required] [MaxLength(UserConstraints.EmailMaxLength)] string Identifier,
+        [Required] [MaxLength(UserConstraints.PasswordMaxLength)] string Password
     );
 
     public static void MapLoginEndpoint(IEndpointRouteBuilder app)

@@ -3,17 +3,18 @@ using System.Linq.Expressions;
 using WatchNet.Data.Entities;
 using WatchNet.Data.Enums;
 using WatchNet.Models.Dtos;
+using WatchNet.Shared.Validation;
 
 namespace WatchNet.Models.Media;
 
 public record MediaItemDto(
     [Required] [Range(1, int.MaxValue)] int TmdbId,
-    [Required] string Title,
+    [Required] [MaxLength(MediaItemConstraints.TitleMaxLength)] string Title,
     [Required] [EnumDataType(typeof(MediaType))] MediaType MediaType,
-    string? ImdbId = null,
-    string? OriginalTitle = null,
-    string? PosterPath = null,
-    string? BackdropPath = null,
+    [MaxLength(MediaItemConstraints.ImdbIdMaxLength)] string? ImdbId = null,
+    [MaxLength(MediaItemConstraints.OriginalTitleMaxLength)] string? OriginalTitle = null,
+    [MaxLength(MediaItemConstraints.ImagePathMaxLength)] string? PosterPath = null,
+    [MaxLength(MediaItemConstraints.ImagePathMaxLength)] string? BackdropPath = null,
     DateOnly? ReleaseDate = null
 )
 {
@@ -34,7 +35,7 @@ public record MediaItemDto(
             media.TmdbId,
             media.Title ?? string.Empty,
             mediaType,
-            string.IsNullOrWhiteSpace(media.ImdbId) ? null : media.ImdbId,
+            string.IsNullOrWhiteSpace(media.ImdbId) ? null : media.ImdbId.Trim(),
             media.OriginalTitle,
             media.PosterPath,
             media.BackdropPath,
@@ -50,8 +51,8 @@ public record MediaItemDto(
             OriginalTitle = string.IsNullOrWhiteSpace(OriginalTitle)
                 ? Title.Trim()
                 : OriginalTitle.Trim(),
-            PosterPath = PosterPath ?? string.Empty,
-            BackdropPath = BackdropPath ?? string.Empty,
+            PosterPath = PosterPath?.Trim() ?? string.Empty,
+            BackdropPath = BackdropPath?.Trim() ?? string.Empty,
             ReleaseDate = ReleaseDate ?? default,
             MediaType = MediaType,
         };

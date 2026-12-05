@@ -5,22 +5,50 @@ using WatchNet.Data;
 using WatchNet.Data.Entities;
 using WatchNet.Data.Enums;
 using WatchNet.Models.Lists;
+using WatchNet.Shared.Validation;
 
 namespace WatchNet.Features.Auth;
 
 public static class RegisterUser
 {
     public record RegistrationRequest(
-        [Required] [MaxLength(128)] [EmailAddress] string Email,
-        [Required] [MaxLength(128)] string Username,
-        string? FullName,
-        [Required] string Password,
-        Gender Gender,
-        Language PreferredLanguage,
-        int? BirthYear,
+        [Required] [MaxLength(UserConstraints.EmailMaxLength)] [EmailAddress] string Email,
+        [Required]
+        [StringLength(
+            UserConstraints.UserNameMaxLength,
+            MinimumLength = UserConstraints.UserNameMinLength
+        )]
+            string Username,
+        [MaxLength(UserConstraints.FullNameMaxLength)] string? FullName,
+        [Required]
+        [StringLength(
+            UserConstraints.PasswordMaxLength,
+            MinimumLength = UserConstraints.PasswordMinLength
+        )]
+            string Password,
+        [EnumDataType(typeof(Gender))] Gender Gender,
+        [EnumDataType(typeof(Language))] Language PreferredLanguage,
+        int? BirthYear = null,
         bool SubscribesNewsletter = false,
         bool IsProfilePublic = true
-    );
+    ) : IValidatableObject
+    {
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            var currentYear = DateTime.UtcNow.Year;
+
+            if (
+                BirthYear is int year
+                && (year < UserConstraints.MinBirthYear || year > currentYear)
+            )
+            {
+                yield return new ValidationResult(
+                    $"Birth year must be between {UserConstraints.MinBirthYear} and {currentYear}.",
+                    [nameof(BirthYear)]
+                );
+            }
+        }
+    }
 
     public static void MapRegisterEndpoint(IEndpointRouteBuilder app)
     {
@@ -54,9 +82,11 @@ public static class RegisterUser
                     {
                         var requester = new WatchNetUser
                         {
-                            Email = request.Email,
-                            UserName = request.Username,
-                            FullName = request.FullName,
+                            Email = request.Email.Trim(),
+                            UserName = request.Username.Trim(),
+                            FullName = string.IsNullOrWhiteSpace(request.FullName)
+                                ? null
+                                : request.FullName.Trim(),
                             Gender = request.Gender,
                             PreferredLanguage = request.PreferredLanguage,
                             BirthYear = request.BirthYear,

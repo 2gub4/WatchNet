@@ -2,12 +2,13 @@ using System.ComponentModel.DataAnnotations;
 using System.Linq.Expressions;
 using WatchNet.Data.Entities;
 using WatchNet.Data.Enums;
+using WatchNet.Shared.Validation;
 
 namespace WatchNet.Models.Ratings;
 
 public record RatingSubscoreDto(
     [EnumDataType(typeof(RatingCriterion))] RatingCriterion Criterion,
-    [Range(1, 10)] int Value
+    [Range(RatingConstraints.MinSubscoreValue, RatingConstraints.MaxSubscoreValue)] int Value
 )
 {
     public static readonly Expression<Func<RatingSubscore, RatingSubscoreDto>> Projection =

@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using WatchNet.Data;
 using WatchNet.Data.Entities;
+using WatchNet.Shared.Validation;
 
 namespace WatchNet.Shared.Auth
 {
@@ -20,7 +21,7 @@ namespace WatchNet.Shared.Auth
                     options.Password.RequireLowercase = true;
                     options.Password.RequireUppercase = true;
                     options.Password.RequireNonAlphanumeric = true;
-                    options.Password.RequiredLength = 8;
+                    options.Password.RequiredLength = UserConstraints.PasswordMinLength;
 
                     options.Lockout.AllowedForNewUsers = true;
                     options.Lockout.MaxFailedAccessAttempts = 3;
