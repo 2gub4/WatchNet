@@ -9,19 +9,15 @@ public sealed class MediaItemConfiguration : IEntityTypeConfiguration<MediaItem>
 {
     public void Configure(EntityTypeBuilder<MediaItem> builder)
     {
-        builder.ToTable(
-            "MediaItems",
-            DbSchemas.Public,
-            table =>
-            {
-                table.HasCheckConstraint("CK_MediaItems_TmdbId_Positive", "\"TmdbId\" > 0");
+        builder.ToTable("MediaItems", DbSchemas.Public, table =>
+        {
+            table.HasCheckConstraint("CK_MediaItems_TmdbId_Positive", "\"TmdbId\" > 0");
 
-                table.HasCheckConstraint(
-                    "CK_MediaItems_MediaType_Valid",
-                    $"\"MediaType\" IN ({(int)MediaType.Movie}, {(int)MediaType.TvSeries})"
-                );
-            }
-        );
+            table.HasCheckConstraint(
+                "CK_MediaItems_MediaType_Valid",
+                $"\"MediaType\" IN ({(int)MediaType.Movie}, {(int)MediaType.TvSeries})"
+            );
+        });
 
         builder.Property(m => m.TmdbId).IsRequired();
 

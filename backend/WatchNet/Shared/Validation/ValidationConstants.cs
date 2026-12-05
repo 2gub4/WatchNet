@@ -46,4 +46,3 @@ public static class RatingConstraints
     public const int MinSubscoreValue = 1;
     public const int MaxSubscoreValue = 10;
 }
-

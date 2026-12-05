@@ -8,19 +8,15 @@ public sealed class RatingConfiguration : IEntityTypeConfiguration<Rating>
 {
     public void Configure(EntityTypeBuilder<Rating> builder)
     {
-        builder.ToTable(
-            "Ratings",
-            DbSchemas.Public,
-            table =>
-            {
-                table.HasCheckConstraint(
-                    "CK_Ratings_OverallScore_Range",
-                    FormattableString.Invariant(
-                        $"\"OverallScore\" >= {RatingConstraints.MinOverallScore:F1} AND \"OverallScore\" <= {RatingConstraints.MaxOverallScore:F1}"
-                    )
-                );
-            }
-        );
+        builder.ToTable("Ratings", DbSchemas.Public, table =>
+        {
+            table.HasCheckConstraint(
+                "CK_Ratings_OverallScore_Range",
+                FormattableString.Invariant(
+                    $"\"OverallScore\" >= {RatingConstraints.MinOverallScore:F1} AND \"OverallScore\" <= {RatingConstraints.MaxOverallScore:F1}"
+                )
+            );
+        });
 
         builder
             .Property(r => r.OverallScore)

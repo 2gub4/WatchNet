@@ -62,12 +62,7 @@ public static class AuthEmailDispatcher
         var language = user.PreferredLanguage.ToLangString();
 
         backgroundJobClient.Enqueue<IEmailSender>(sender =>
-            sender.SendPasswordResetAsync(
-                recipient,
-                callbackUrl,
-                language,
-                CancellationToken.None
-            )
+            sender.SendPasswordResetAsync(recipient, callbackUrl, language, CancellationToken.None)
         );
     }
 
