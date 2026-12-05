@@ -194,28 +194,33 @@ namespace WatchNet.Data.Migrations
 
                     b.Property<string>("BackdropPath")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.Property<string>("ImdbId")
-                        .HasColumnType("text");
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)");
 
                     b.Property<int>("MediaType")
                         .HasColumnType("integer");
 
                     b.Property<string>("OriginalTitle")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
 
                     b.Property<string>("PosterPath")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
 
                     b.Property<DateOnly>("ReleaseDate")
                         .HasColumnType("date");
 
                     b.Property<string>("Title")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
 
                     b.Property<int>("TmdbId")
                         .HasColumnType("integer");
@@ -292,6 +297,8 @@ namespace WatchNet.Data.Migrations
 
                     b.ToTable("RatingSubscores", "public", t =>
                         {
+                            t.HasCheckConstraint("CK_RatingSubscores_Criterion_Valid", "\"Criterion\" BETWEEN 1 AND 5");
+
                             t.HasCheckConstraint("CK_RatingSubscores_Value_Range", "\"Value\" BETWEEN 1 AND 10");
                         });
                 });
@@ -348,9 +355,9 @@ namespace WatchNet.Data.Migrations
 
                     b.ToTable("UserLists", "public", t =>
                         {
-                            t.HasCheckConstraint("CK_UserLists_CustomName_NotReserved", "\"Type\" <> 0 OR lower(btrim(\"Name\")) NOT IN ('favorites', 'favourites', 'watched', 'seen', 'watchlist', 'to watch', 'rated', 'ratedmovies', 'rated movies', 'ulubione', 'obejrzane', 'do obejrzenia', 'ocenione')");
+                            t.HasCheckConstraint("CK_UserLists_CustomName_NotReserved", "\"Type\" <> 0 OR lower(btrim(\"Name\")) NOT IN ('do obejrzenia', 'favorites', 'favourites', 'obejrzane', 'ocenione produkcje', 'ocenione', 'ocenioneprodukcje', 'rated media', 'rated movies', 'rated', 'ratedmedia', 'ratedmovies', 'seen', 'to watch', 'towatch', 'ulubione', 'watched', 'watchlist')");
 
-                            t.HasCheckConstraint("CK_UserLists_Name_NotBlank", "length(btrim(\"Name\")) > 0");
+                            t.HasCheckConstraint("CK_UserLists_Name_NotBlank", "length(btrim(\"Name\")) >= 2");
 
                             t.HasCheckConstraint("CK_UserLists_Type_Valid", "\"Type\" BETWEEN 0 AND 4");
                         });
@@ -388,7 +395,7 @@ namespace WatchNet.Data.Migrations
                     b.Property<int>("AccessFailedCount")
                         .HasColumnType("integer");
 
-                    b.Property<int>("BirthYear")
+                    b.Property<int?>("BirthYear")
                         .HasColumnType("integer");
 
                     b.Property<string>("ConcurrencyStamp")
@@ -403,7 +410,8 @@ namespace WatchNet.Data.Migrations
                         .HasColumnType("boolean");
 
                     b.Property<string>("FullName")
-                        .HasColumnType("text");
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
 
                     b.Property<int>("Gender")
                         .HasColumnType("integer");
@@ -424,14 +432,15 @@ namespace WatchNet.Data.Migrations
                         .HasColumnType("character varying(256)");
 
                     b.Property<string>("NormalizedUserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.Property<string>("PasswordHash")
                         .HasColumnType("text");
 
                     b.Property<string>("PhoneNumber")
-                        .HasColumnType("text");
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
 
                     b.Property<bool>("PhoneNumberConfirmed")
                         .HasColumnType("boolean");
@@ -460,8 +469,8 @@ namespace WatchNet.Data.Migrations
                         .HasColumnType("boolean");
 
                     b.Property<string>("UserName")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.HasKey("Id");
 
@@ -474,6 +483,10 @@ namespace WatchNet.Data.Migrations
 
                     b.ToTable("AspNetUsers", "identity", t =>
                         {
+                            t.HasCheckConstraint("CK_AspNetUsers_BirthYear_Range", "\"BirthYear\" IS NULL OR (\"BirthYear\" BETWEEN 1900 AND EXTRACT(YEAR FROM TIMEZONE('UTC', CURRENT_TIMESTAMP))::int)");
+
+                            t.HasCheckConstraint("CK_AspNetUsers_Gender_Valid", "\"Gender\" BETWEEN 0 AND 3");
+
                             t.HasCheckConstraint("CK_AspNetUsers_PreferredLanguage_Valid", "\"PreferredLanguage\" IN (0, 1)");
                         });
                 });
