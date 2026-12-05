@@ -61,7 +61,6 @@ public static class MediaProfileEndpointHandler
                 media.TmdbId
             );
 
-
             var userId = principal.GetUserId();
 
             var userRating = await dbContext.GetUserRatingAsync(

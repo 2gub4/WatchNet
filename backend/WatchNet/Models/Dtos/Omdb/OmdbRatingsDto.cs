@@ -5,7 +5,11 @@ namespace WatchNet.Models.Dtos.Omdb;
 public record OmdbRatingsDto
 {
     [JsonPropertyName("Response")]
-    public string? ResponseStatus { init => IsValidResponse = !string.Equals(value, "False", StringComparison.OrdinalIgnoreCase); }
+    public string? ResponseStatus
+    {
+        init =>
+            IsValidResponse = !string.Equals(value, "False", StringComparison.OrdinalIgnoreCase);
+    }
 
     [JsonIgnore]
     public bool IsValidResponse { get; private init; } = true;

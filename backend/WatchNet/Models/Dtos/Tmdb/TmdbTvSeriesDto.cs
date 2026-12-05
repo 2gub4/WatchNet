@@ -64,11 +64,7 @@ public record TmdbTvSeriesDto : ITmdbWatchableDto
     public List<TmdbTvSeasonSummaryDto> Seasons
     {
         get => _seasons;
-        init =>
-            _seasons = (value ?? [])
-                .OrderBy(s => s.SeasonNumber)
-                .Take(MaxSeasons)
-                .ToList();
+        init => _seasons = (value ?? []).OrderBy(s => s.SeasonNumber).Take(MaxSeasons).ToList();
     }
 
     [JsonPropertyName("overview")]

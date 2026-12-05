@@ -115,15 +115,14 @@ public record TmdbCastMemberDto
     public List<TmdbCreditRolesDto?>? Roles
     {
         init =>
-            _rolesCharacter =
-                value is { Count: > 0 }
-                    ? string.Join(
-                        " / ",
-                        value
-                            .Where(r => !string.IsNullOrWhiteSpace(r?.Character))
-                            .Select(r => r!.Character)
-                    )
-                    : null;
+            _rolesCharacter = value is { Count: > 0 }
+                ? string.Join(
+                    " / ",
+                    value
+                        .Where(r => !string.IsNullOrWhiteSpace(r?.Character))
+                        .Select(r => r!.Character)
+                )
+                : null;
     }
 
     [JsonPropertyName("total_episode_count")]
@@ -178,13 +177,12 @@ public record TmdbCrewMemberDto
     public List<TmdbCreditJobsDto?>? Jobs
     {
         init =>
-            _jobsSummary =
-                value is { Count: > 0 }
-                    ? string.Join(
-                        " / ",
-                        value.Where(j => !string.IsNullOrWhiteSpace(j?.Job)).Select(j => j!.Job)
-                    )
-                    : null;
+            _jobsSummary = value is { Count: > 0 }
+                ? string.Join(
+                    " / ",
+                    value.Where(j => !string.IsNullOrWhiteSpace(j?.Job)).Select(j => j!.Job)
+                )
+                : null;
     }
 
     [JsonPropertyName("total_episode_count")]

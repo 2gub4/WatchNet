@@ -65,4 +65,3 @@ public sealed class NullableDateOnlyJsonConverter : JsonConverter<DateOnly?>
         writer.WriteStringValue(value.Value.ToString(DateFormat, CultureInfo.InvariantCulture));
     }
 }
-

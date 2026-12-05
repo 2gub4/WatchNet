@@ -13,7 +13,9 @@ public class OmdbClient(HttpClient httpClient, IOptions<OmdbClientOptions> optio
         if (string.IsNullOrWhiteSpace(imdbId))
             return null;
 
-        var response = await _httpClient.GetAsync($"?i={Uri.EscapeDataString(imdbId)}&apikey={_apiKey}");
+        var response = await _httpClient.GetAsync(
+            $"?i={Uri.EscapeDataString(imdbId)}&apikey={_apiKey}"
+        );
 
         if (!response.IsSuccessStatusCode)
             return null;
