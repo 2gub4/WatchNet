@@ -51,4 +51,11 @@ public interface ITmdbClient
         int maxCount = 2,
         IReadOnlySet<int>? excludeTmdbIds = null
     );
+
+    Task<TmdbTvSeasonDto?> GetTvSeasonDetailsAsync(
+        int seriesId,
+        int seasonNumber,
+        string lang = "en-US",
+        CancellationToken ct = default
+    );
 }

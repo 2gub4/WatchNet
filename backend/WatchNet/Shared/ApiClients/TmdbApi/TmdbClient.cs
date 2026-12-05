@@ -242,4 +242,22 @@ public class TmdbClient(HttpClient httpClient) : ITmdbClient
                 .Take(limit),
         ];
     }
+
+    public async Task<TmdbTvSeasonDto?> GetTvSeasonDetailsAsync(
+        int seriesId,
+        int seasonNumber,
+        string lang = "en-US",
+        CancellationToken ct = default
+    )
+    {
+        var response = await _httpClient.GetAsync(
+            $"tv/{seriesId}/season/{seasonNumber}?append_to_response=credits&language={lang}",
+            ct
+        );
+
+        if (!response.IsSuccessStatusCode)
+            return null;
+
+        return await response.Content.ReadFromJsonAsync<TmdbTvSeasonDto>(cancellationToken: ct);
+    }
 }
