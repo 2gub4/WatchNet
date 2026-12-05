@@ -13,6 +13,7 @@ using WatchNet.Shared.ApiClients.OmdbApi;
 using WatchNet.Shared.ApiClients.TmdbApi;
 using WatchNet.Shared.Auth;
 using WatchNet.Shared.Cors;
+using WatchNet.Shared.Services;
 using WatchNet.Shared.Services.Email;
 using WatchNet.Shared.Services.Newsletters;
 using WatchNet.Shared.Services.StreamingUrlParser;
@@ -29,7 +30,10 @@ builder.Services.AddOpenApi(options =>
 builder.AddTmdbClient();
 builder.AddOmdbClient();
 
+builder.Services.AddHybridCaching();
+
 builder.AddWatchNetIdentity();
+
 builder.AddWatchNetDb();
 
 builder.SetupCors();
