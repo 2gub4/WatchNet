@@ -46,6 +46,10 @@ public static class MediaProfileEndpointHandler
             if (media is null)
                 return Results.NotFound();
 
+            var externalRatings = !string.IsNullOrWhiteSpace(media.ImdbId)
+                ? await omdbClient.GetRatingsAsync(media.ImdbId)
+                : null;
+
             await dbContext.EnsureMediaItemExistsAsync(
                 MediaItemDto.FromTmdb(media, mediaType),
                 cancellationToken
@@ -57,7 +61,6 @@ public static class MediaProfileEndpointHandler
                 media.TmdbId
             );
 
-            var externalRatings = await omdbClient.GetRatingsAsync(media.ImdbId ?? string.Empty);
 
             var userId = principal.GetUserId();
 
