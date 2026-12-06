@@ -1,6 +1,7 @@
-﻿using static WatchNet.Features.Auth.RegisterUser;
+﻿using Microsoft.AspNetCore.Identity;
+using WatchNet.Data.Entities;
 using static WatchNet.Features.Auth.LoginUser;
-using Microsoft.AspNetCore.Identity;
+using static WatchNet.Features.Auth.RegisterUser;
 
 namespace WatchNet.Shared.Auth;
 
@@ -21,6 +22,11 @@ public interface IAuthService
         ExternalLoginInfo loginInfo,
         string? returnUrl,
         CancellationToken ct
+    );
+
+    Task<string> GenerateUniqueUsernameAsync(
+        string email,
+        UserManager<WatchNetUser> userManager
     );
 
     //Task GenerateRefreshTokenAsync();

@@ -1,8 +1,10 @@
 ﻿using Hangfire;
 using Microsoft.AspNetCore.Identity;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using WatchNet.Data;
 using WatchNet.Data.Entities;
+using WatchNet.Shared.Validation;
 using static WatchNet.Features.Auth.LoginUser;
 using static WatchNet.Features.Auth.RegisterUser;
 
@@ -37,5 +39,40 @@ public sealed class AuthService(
     public Task LoginWithExternalProvider(ExternalLoginInfo loginInfo, string? returnUrl, CancellationToken ct)
     {
         throw new NotImplementedException();
+    }
+
+    public async Task<string> GenerateUniqueUsernameAsync(
+        string email,
+        UserManager<WatchNetUser> userManager
+    )
+    {
+        var localPart = email.Split('@')[0];
+        var sanitizedChars = localPart
+            .Select(ch => ch is '.' or ' ' ? '_' : ch)
+            .Where(ch => char.IsAsciiLetterOrDigit(ch) || ch is '-' or '_')
+            .ToArray();
+
+        var baseUsername = new string(sanitizedChars).Trim('_', '-');
+
+        const int suffixReserve = 9;
+        var maxBaseLength = UserConstraints.UserNameMaxLength - suffixReserve;
+
+        if (baseUsername.Length > maxBaseLength)
+            baseUsername = baseUsername[..maxBaseLength].TrimEnd('_', '-');
+
+        if (baseUsername.Length < UserConstraints.UserNameMinLength)
+            baseUsername = "watchnet_user";
+
+        if (await userManager.FindByNameAsync(baseUsername) is null)
+            return baseUsername;
+
+        while (true)
+        {
+            var suffix = RandomNumberGenerator.GetHexString(8, lowercase: true);
+            var candidate = $"{baseUsername}_{suffix}";
+
+            if (await userManager.FindByNameAsync(candidate) is null)
+                return candidate;
+        }
     }
 }

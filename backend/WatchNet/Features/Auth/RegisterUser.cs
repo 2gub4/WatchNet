@@ -5,6 +5,7 @@ using WatchNet.Data;
 using WatchNet.Data.Entities;
 using WatchNet.Data.Enums;
 using WatchNet.Models.Lists;
+using WatchNet.Shared.Auth;
 using WatchNet.Shared.Validation;
 
 namespace WatchNet.Features.Auth;
@@ -61,6 +62,7 @@ public static class RegisterUser
                 LinkGenerator linkGenerator,
                 IWatchNetDbContext dbContext,
                 IBackgroundJobClient backgroundJobClient,
+                IAuthService authService,
                 CancellationToken ct
             ) =>
             {
@@ -91,7 +93,7 @@ public static class RegisterUser
                             PreferredLanguage = request.PreferredLanguage,
                             BirthYear = request.BirthYear,
                             SubscribesNewsletter = request.SubscribesNewsletter,
-                            IsProfilePublic = request.IsProfilePublic,
+                            IsProfilePublic = false,
                         };
 
                         var identityResult = await userManager.CreateAsync(

@@ -1,7 +1,7 @@
-﻿using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using WatchNet.Shared.Auth.AuthorizationHandlers;
 
 namespace WatchNet.Shared.Auth;
@@ -56,6 +56,9 @@ public static class AuthExtensions
             });
 
         services.AddScoped<IAuthorizationHandler, ConfirmedEmailAuthHandler>();
+
+        services.AddScoped<IAuthService, AuthService>();
+
         services
             .AddAuthorizationBuilder()
             .AddPolicy(AuthPolicies.ConfirmedEmail, policy =>

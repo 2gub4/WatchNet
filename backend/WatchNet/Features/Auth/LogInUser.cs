@@ -117,6 +117,7 @@ public class LoginUser
                     ITokenService tokenService,
                     IWatchNetDbContext dbContext,
                     IBackgroundJobClient backgroundJobClient,
+                    IAuthService authService,
                     CancellationToken ct
                 ) =>
                 {
@@ -264,7 +265,7 @@ public class LoginUser
                                 )>(
                                     async innerCt =>
                                     {
-                                        var generatedUsername = await GenerateUniqueUsernameAsync(
+                                        var generatedUsername = await authService.GenerateUniqueUsernameAsync(
                                             email,
                                             userManager
                                         );
@@ -395,40 +396,5 @@ public class LoginUser
             )
             .AllowAnonymous()
             .WithName(AuthEndpointsNames.GoogleLoginCallback);
-    }
-
-    private static async Task<string> GenerateUniqueUsernameAsync(
-        string email,
-        UserManager<WatchNetUser> userManager
-    )
-    {
-        var localPart = email.Split('@')[0];
-        var sanitizedChars = localPart
-            .Select(ch => ch is '.' or ' ' ? '_' : ch)
-            .Where(ch => char.IsAsciiLetterOrDigit(ch) || ch is '-' or '_')
-            .ToArray();
-
-        var baseUsername = new string(sanitizedChars).Trim('_', '-');
-
-        const int suffixReserve = 9; // '_' + 8 znaków hex
-        var maxBaseLength = UserConstraints.UserNameMaxLength - suffixReserve;
-
-        if (baseUsername.Length > maxBaseLength)
-            baseUsername = baseUsername[..maxBaseLength].TrimEnd('_', '-');
-
-        if (baseUsername.Length < UserConstraints.UserNameMinLength)
-            baseUsername = "watchnet_user";
-
-        if (await userManager.FindByNameAsync(baseUsername) is null)
-            return baseUsername;
-
-        while (true)
-        {
-            var suffix = RandomNumberGenerator.GetHexString(8, lowercase: true);
-            var candidate = $"{baseUsername}_{suffix}";
-
-            if (await userManager.FindByNameAsync(candidate) is null)
-                return candidate;
-        }
     }
 }
