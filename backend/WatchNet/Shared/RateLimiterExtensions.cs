@@ -22,6 +22,8 @@ public static class RateLimiterExtensions
                         }
                     )
             );
+
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
         });
     }
 }

@@ -58,9 +58,10 @@ app.UseHttpsRedirection();
 
 app.UseCors();
 
+app.AddSwagger();
+
 app.UseRateLimiter();
 
-app.AddSwagger();
 
 app.UseAuthentication();
 app.UseAuthorization();
