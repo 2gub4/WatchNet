@@ -2,6 +2,8 @@ using WatchNet.Data.Enums;
 using WatchNet.Features.Media.TmdbHandlers;
 using WatchNet.Models.Dtos.Tmdb;
 using WatchNet.Models.Media;
+using WatchNet.Shared.ApiClients.TmdbApi;
+using WatchNet.Shared.Utilities;
 
 namespace WatchNet.Features.Media.TvSeries;
 
@@ -24,6 +26,28 @@ public static class TvSeriesEndpoints
             .WithName("GetTvSeriesProfile");
 
         var tvSeries = app.MapGroup("/tv-series");
+
+        tvSeries
+            .MapGet(
+                "/{id:int}/seasons/{seasonNumber:int}",
+                async (int id, int seasonNumber, HttpContext context, ITmdbClient tmdbClient) =>
+                {
+                    if (id <= 0)
+                        return Results.BadRequest("Series ID must be greater than zero.");
+
+                    if (seasonNumber < 0)
+                        return Results.BadRequest("Season number cannot be negative.");
+
+                    var season = await tmdbClient.GetTvSeasonDetailsAsync(
+                        id,
+                        seasonNumber,
+                        context.Request.GetLanguageFromRequest()
+                    );
+
+                    return season is null ? Results.NotFound() : Results.Ok(season);
+                }
+            )
+            .WithName("GetTvSeasonDetails");
 
         tvSeries.MapGet(
             "/airing_today",

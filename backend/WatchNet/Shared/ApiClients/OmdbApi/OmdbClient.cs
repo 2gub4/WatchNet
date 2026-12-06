@@ -1,3 +1,4 @@
+using System.Net;
 using Microsoft.Extensions.Options;
 using WatchNet.Models.Dtos.Omdb;
 
@@ -10,10 +11,17 @@ public class OmdbClient(HttpClient httpClient, IOptions<OmdbClientOptions> optio
 
     public async Task<OmdbRatingsDto?> GetRatingsAsync(string imdbId)
     {
-        var response = await _httpClient.GetAsync($"?i={imdbId}&apikey={_apiKey}");
-
-        if (!response.IsSuccessStatusCode)
+        if (string.IsNullOrWhiteSpace(imdbId))
             return null;
+
+        var response = await _httpClient.GetAsync(
+            $"?i={Uri.EscapeDataString(imdbId)}&apikey={_apiKey}"
+        );
+
+        if (response.StatusCode == HttpStatusCode.NotFound)
+            return null;
+
+        response.EnsureSuccessStatusCode();
 
         return await response.Content.ReadFromJsonAsync<OmdbRatingsDto>();
     }

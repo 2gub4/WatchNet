@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Net;
 using Microsoft.AspNetCore.WebUtilities;
 using WatchNet.Data.Enums;
 using WatchNet.Models.Dtos;
@@ -39,23 +40,45 @@ public class TmdbClient(HttpClient httpClient) : ITmdbClient
 
         var response = await _httpClient.GetAsync(finalUrl, ct);
 
-        if (!response.IsSuccessStatusCode)
+        if (response.StatusCode == HttpStatusCode.NotFound)
             return null;
+
+        response.EnsureSuccessStatusCode();
 
         return await response.Content.ReadFromJsonAsync<TmdbResultsPageDto>(cancellationToken: ct);
     }
 
-    public async Task<TDto?> GetMediaDetailsAsync<TDto>(int tmdbId, string lang)
+    public async Task<TDto?> GetMediaDetailsAsync<TDto>(int tmdbId, string lang = "en-US")
         where TDto : class, ITmdbMediaDto
     {
         var response = await _httpClient.GetAsync(
             $"{TDto.MediaTypeString}/{tmdbId}?append_to_response={TDto.AppendToResponseOptions}&language={lang}"
         );
 
-        if (!response.IsSuccessStatusCode)
+        if (response.StatusCode == HttpStatusCode.NotFound)
             return null;
 
+        response.EnsureSuccessStatusCode();
+
         return await response.Content.ReadFromJsonAsync<TDto>();
+    }
+
+    public async Task<TmdbTvSeasonDto?> GetTvSeasonDetailsAsync(
+        int seriesId,
+        int seasonNumber,
+        string lang = "en-US"
+    )
+    {
+        var response = await _httpClient.GetAsync(
+            $"tv/{seriesId}/season/{seasonNumber}?append_to_response=credits&language={lang}"
+        );
+
+        if (response.StatusCode == HttpStatusCode.NotFound)
+            return null;
+
+        response.EnsureSuccessStatusCode();
+
+        return await response.Content.ReadFromJsonAsync<TmdbTvSeasonDto>();
     }
 
     public Task<TmdbResultsPageDto?> GetSearchResultsPage(
