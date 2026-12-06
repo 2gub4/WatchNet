@@ -11,13 +11,22 @@ public static class ExploreEndpoints
     {
         app.MapGet(
             "/discover/{mediaType}",
-            (string mediaType, int? page, HttpContext context, ITmdbClient tmdbClient) =>
+            (
+                string mediaType,
+                int? page,
+                HttpContext context,
+                ITmdbClient tmdbClient,
+                CancellationToken ct
+            ) =>
             {
                 if (!MediaTypeParser.TryParse(mediaType, out var parsedMediaType))
                     return Task.FromResult(Results.BadRequest("Wrong media type provided"));
 
-                return ExecutePagedRequestAsync(page, context, (p, lang) =>
-                    tmdbClient.GetDiscoverResultsPage(parsedMediaType, p, lang, [])
+                return ExecutePagedRequestAsync(
+                    page,
+                    context,
+                    (p, lang) =>
+                        tmdbClient.GetDiscoverResultsPage(parsedMediaType, p, lang, [], ct)
                 );
             }
         );
@@ -26,13 +35,21 @@ public static class ExploreEndpoints
 
         search.MapGet(
             "/multi",
-            (string searchQuery, int? page, HttpContext context, ITmdbClient tmdbClient) =>
+            (
+                string searchQuery,
+                int? page,
+                HttpContext context,
+                ITmdbClient tmdbClient,
+                CancellationToken ct
+            ) =>
             {
                 if (string.IsNullOrWhiteSpace(searchQuery))
                     return Task.FromResult(Results.BadRequest("No query input provided"));
 
-                return ExecutePagedRequestAsync(page, context, (p, lang) =>
-                    tmdbClient.GetSearchResultsPage(searchQuery, p, lang)
+                return ExecutePagedRequestAsync(
+                    page,
+                    context,
+                    (p, lang) => tmdbClient.GetSearchResultsPage(searchQuery, p, lang, ct)
                 );
             }
         );
@@ -44,7 +61,8 @@ public static class ExploreEndpoints
                 string timeWindow,
                 int? page,
                 HttpContext context,
-                ITmdbClient tmdbClient
+                ITmdbClient tmdbClient,
+                CancellationToken ct
             ) =>
             {
                 if (!MediaTypeParser.TryParse(mediaType, out var parsedMediaType))
@@ -54,8 +72,17 @@ public static class ExploreEndpoints
                 if (normalizedWindow is not ("day" or "week"))
                     return Task.FromResult(Results.BadRequest("Wrong time window provided"));
 
-                return ExecutePagedRequestAsync(page, context, (p, lang) =>
-                    tmdbClient.GetTrendingResultsPage(parsedMediaType, normalizedWindow, p, lang)
+                return ExecutePagedRequestAsync(
+                    page,
+                    context,
+                    (p, lang) =>
+                        tmdbClient.GetTrendingResultsPage(
+                            parsedMediaType,
+                            normalizedWindow,
+                            p,
+                            lang,
+                            ct
+                        )
                 );
             }
         );

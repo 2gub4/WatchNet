@@ -13,15 +13,17 @@ public static class TmdbMediaEndpointsHandler
         HttpContext,
         ITmdbClient,
         IOmdbClient,
+        CancellationToken,
         Task<IResult>
     > CreateMediaDetailsHandler<TDto>()
         where TDto : class, ITmdbMediaDto
     {
-        return async (id, context, tmdbClient, omdbClient) =>
+        return async (id, context, tmdbClient, omdbClient, ct) =>
         {
             var media = await tmdbClient.GetMediaDetailsAsync<TDto>(
                 id,
-                context.Request.GetLanguageFromRequest()
+                context.Request.GetLanguageFromRequest(),
+                ct
             );
 
             if (media is null)
@@ -29,13 +31,13 @@ public static class TmdbMediaEndpointsHandler
 
             if (media is TmdbMovieDto movie)
             {
-                var ratings = await omdbClient.GetRatingsAsync(movie.ImdbId);
+                var ratings = await omdbClient.GetRatingsAsync(movie.ImdbId, ct);
                 return Results.Ok(new { Movie = movie, Ratings = ratings });
             }
 
             if (media is TmdbTvSeriesDto tvShow)
             {
-                var ratings = await omdbClient.GetRatingsAsync(tvShow.ImdbId);
+                var ratings = await omdbClient.GetRatingsAsync(tvShow.ImdbId, ct);
                 return Results.Ok(new { TvShow = tvShow, Ratings = ratings });
             }
 

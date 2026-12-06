@@ -9,13 +9,17 @@ public class OmdbClient(HttpClient httpClient, IOptions<OmdbClientOptions> optio
     private readonly HttpClient _httpClient = httpClient;
     private readonly string _apiKey = options.Value.ApiKey;
 
-    public async Task<OmdbRatingsDto?> GetRatingsAsync(string imdbId)
+    public async Task<OmdbRatingsDto?> GetRatingsAsync(
+        string? imdbId,
+        CancellationToken ct = default
+    )
     {
         if (string.IsNullOrWhiteSpace(imdbId))
             return null;
 
         var response = await _httpClient.GetAsync(
-            $"?i={Uri.EscapeDataString(imdbId)}&apikey={_apiKey}"
+            $"?i={Uri.EscapeDataString(imdbId)}&apikey={_apiKey}",
+            ct
         );
 
         if (response.StatusCode == HttpStatusCode.NotFound)
@@ -23,6 +27,6 @@ public class OmdbClient(HttpClient httpClient, IOptions<OmdbClientOptions> optio
 
         response.EnsureSuccessStatusCode();
 
-        return await response.Content.ReadFromJsonAsync<OmdbRatingsDto>();
+        return await response.Content.ReadFromJsonAsync<OmdbRatingsDto>(ct);
     }
 }

@@ -30,7 +30,13 @@ public static class TvSeriesEndpoints
         tvSeries
             .MapGet(
                 "/{id:int}/seasons/{seasonNumber:int}",
-                async (int id, int seasonNumber, HttpContext context, ITmdbClient tmdbClient) =>
+                async (
+                    int id,
+                    int seasonNumber,
+                    HttpContext context,
+                    ITmdbClient tmdbClient,
+                    CancellationToken ct
+                ) =>
                 {
                     if (id <= 0)
                         return Results.BadRequest("Series ID must be greater than zero.");
@@ -41,7 +47,8 @@ public static class TvSeriesEndpoints
                     var season = await tmdbClient.GetTvSeasonDetailsAsync(
                         id,
                         seasonNumber,
-                        context.Request.GetLanguageFromRequest()
+                        context.Request.GetLanguageFromRequest(),
+                        ct
                     );
 
                     return season is null ? Results.NotFound() : Results.Ok(season);

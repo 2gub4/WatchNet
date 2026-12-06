@@ -20,7 +20,7 @@ public static class UserRatingsEndpoints
                     string mediaType,
                     int tmdbId,
                     IWatchNetDbContext dbContext,
-                    CancellationToken cancellationToken
+                    CancellationToken ct
                 ) =>
                 {
                     if (!MediaTypeParser.TryParse(mediaType, out var parsedMediaType))
@@ -30,7 +30,7 @@ public static class UserRatingsEndpoints
                         tmdbId,
                         parsedMediaType,
                         excludeUserId: null,
-                        cancellationToken
+                        ct
                     );
 
                     return Results.Ok(ratings);
@@ -42,16 +42,9 @@ public static class UserRatingsEndpoints
         //możliwe że ten endpoint trzeba będzie przenieśc do Features/User/Profile, póki co zostaje
         app.MapGet(
                 "user/{username}/profile/ratings",
-                async (
-                    string username,
-                    IWatchNetDbContext dbContext,
-                    CancellationToken cancellationToken
-                ) =>
+                async (string username, IWatchNetDbContext dbContext, CancellationToken ct) =>
                 {
-                    var ratings = await dbContext.GetUserProfileRatingsAsync(
-                        username,
-                        cancellationToken
-                    );
+                    var ratings = await dbContext.GetUserProfileRatingsAsync(username, ct);
 
                     return ratings is null
                         ? Results.NotFound("No ratings posted by user.")
@@ -72,7 +65,7 @@ public static class UserRatingsEndpoints
                     CreateRatingDto ratingDto,
                     ClaimsPrincipal principal,
                     IWatchNetDbContext dbContext,
-                    CancellationToken cancellationToken
+                    CancellationToken ct
                 ) =>
                 {
                     var userId = principal.GetUserId();
@@ -87,7 +80,7 @@ public static class UserRatingsEndpoints
                         tmdbId,
                         parsedMediaType,
                         ratingDto,
-                        cancellationToken
+                        ct
                     );
 
                     return status switch
@@ -112,7 +105,7 @@ public static class UserRatingsEndpoints
                     UpdateRatingDto ratingDto,
                     ClaimsPrincipal principal,
                     IWatchNetDbContext dbContext,
-                    CancellationToken cancellationToken
+                    CancellationToken ct
                 ) =>
                 {
                     var userId = principal.GetUserId();
@@ -127,7 +120,7 @@ public static class UserRatingsEndpoints
                         tmdbId,
                         parsedMediaType,
                         ratingDto,
-                        cancellationToken
+                        ct
                     );
 
                     return status switch
@@ -148,7 +141,7 @@ public static class UserRatingsEndpoints
                     int tmdbId,
                     ClaimsPrincipal principal,
                     IWatchNetDbContext dbContext,
-                    CancellationToken cancellationToken
+                    CancellationToken ct
                 ) =>
                 {
                     var userId = principal.GetUserId();
@@ -162,7 +155,7 @@ public static class UserRatingsEndpoints
                         userId,
                         tmdbId,
                         parsedMediaType,
-                        cancellationToken
+                        ct
                     );
 
                     return status switch

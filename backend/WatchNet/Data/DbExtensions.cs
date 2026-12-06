@@ -12,27 +12,27 @@ public static class DbExtensions
     public static Task<TResult> ExecuteInTransactionAsync<TResult>(
         this IWatchNetDbContext dbContext,
         Func<CancellationToken, Task<TResult>> operation,
-        CancellationToken cancellationToken = default
+        CancellationToken ct = default
     )
     {
         var strategy = dbContext.Database.CreateExecutionStrategy();
 
         return strategy.ExecuteAsync(
             operation,
-            async (op, ct) =>
+            async (op, innerCt) =>
             {
                 dbContext.ChangeTracker.Clear();
 
                 try
                 {
                     await using var transaction = await dbContext.Database.BeginTransactionAsync(
-                        ct
+                        innerCt
                     );
 
-                    var result = await op(ct);
+                    var result = await op(innerCt);
 
                     if (dbContext.Database.CurrentTransaction is not null)
-                        await transaction.CommitAsync(ct);
+                        await transaction.CommitAsync(innerCt);
 
                     return result;
                 }
@@ -43,21 +43,21 @@ public static class DbExtensions
                 }
             },
             verifySucceeded: null,
-            cancellationToken: cancellationToken
+            cancellationToken: ct
         );
     }
 
     public static Task ExecuteInTransactionAsync(
         this IWatchNetDbContext dbContext,
         Func<CancellationToken, Task> operation,
-        CancellationToken cancellationToken = default
+        CancellationToken ct = default
     ) =>
         dbContext.ExecuteInTransactionAsync<object?>(
-            async ct =>
+            async innerCt =>
             {
-                await operation(ct);
+                await operation(innerCt);
                 return null;
             },
-            cancellationToken
+            ct
         );
 }

@@ -20,17 +20,13 @@ public static class UserListsEndpoints
 
         lists.MapGet(
             "",
-            async (
-                ClaimsPrincipal principal,
-                IWatchNetDbContext dbContext,
-                CancellationToken cancellationToken
-            ) =>
+            async (ClaimsPrincipal principal, IWatchNetDbContext dbContext, CancellationToken ct) =>
             {
                 var userId = principal.GetUserId();
                 if (userId is null)
                     return Results.Unauthorized();
 
-                var result = await dbContext.GetUserListsAsync(userId, cancellationToken);
+                var result = await dbContext.GetUserListsAsync(userId, ct);
 
                 return Results.Ok(result);
             }
@@ -42,14 +38,14 @@ public static class UserListsEndpoints
                 int id,
                 ClaimsPrincipal principal,
                 IWatchNetDbContext dbContext,
-                CancellationToken cancellationToken
+                CancellationToken ct
             ) =>
             {
                 var userId = principal.GetUserId();
                 if (userId is null)
                     return Results.Unauthorized();
 
-                var list = await dbContext.GetUserListDetailsAsync(userId, id, cancellationToken);
+                var list = await dbContext.GetUserListDetailsAsync(userId, id, ct);
 
                 return list is null
                     ? Results.NotFound("List not found or does not belong to the user.")
@@ -63,18 +59,14 @@ public static class UserListsEndpoints
                 CreateUserListDto listDto,
                 ClaimsPrincipal principal,
                 IWatchNetDbContext dbContext,
-                CancellationToken cancellationToken
+                CancellationToken ct
             ) =>
             {
                 var userId = principal.GetUserId();
                 if (userId is null)
                     return Results.Unauthorized();
 
-                var status = await dbContext.CreateUserListAsync(
-                    userId,
-                    listDto,
-                    cancellationToken
-                );
+                var status = await dbContext.CreateUserListAsync(userId, listDto, ct);
 
                 return status switch
                 {
@@ -94,19 +86,14 @@ public static class UserListsEndpoints
                 UpdateUserListDto listDto,
                 ClaimsPrincipal principal,
                 IWatchNetDbContext dbContext,
-                CancellationToken cancellationToken
+                CancellationToken ct
             ) =>
             {
                 var userId = principal.GetUserId();
                 if (userId is null)
                     return Results.Unauthorized();
 
-                var status = await dbContext.UpdateUserListAsync(
-                    userId,
-                    id,
-                    listDto,
-                    cancellationToken
-                );
+                var status = await dbContext.UpdateUserListAsync(userId, id, listDto, ct);
 
                 return status switch
                 {
@@ -131,14 +118,14 @@ public static class UserListsEndpoints
                 int id,
                 ClaimsPrincipal principal,
                 IWatchNetDbContext dbContext,
-                CancellationToken cancellationToken
+                CancellationToken ct
             ) =>
             {
                 var userId = principal.GetUserId();
                 if (userId is null)
                     return Results.Unauthorized();
 
-                var status = await dbContext.DeleteUserListAsync(userId, id, cancellationToken);
+                var status = await dbContext.DeleteUserListAsync(userId, id, ct);
 
                 return status switch
                 {
@@ -162,7 +149,7 @@ public static class UserListsEndpoints
                 int tmdbId,
                 ClaimsPrincipal principal,
                 IWatchNetDbContext dbContext,
-                CancellationToken cancellationToken,
+                CancellationToken ct,
                 MediaItemDto? mediaItem = null
             ) =>
             {
@@ -186,7 +173,7 @@ public static class UserListsEndpoints
                     id,
                     parsedMediaType,
                     tmdbId,
-                    cancellationToken,
+                    ct,
                     mediaItem
                 );
 
@@ -219,7 +206,7 @@ public static class UserListsEndpoints
                 int tmdbId,
                 ClaimsPrincipal principal,
                 IWatchNetDbContext dbContext,
-                CancellationToken cancellationToken
+                CancellationToken ct
             ) =>
             {
                 var userId = principal.GetUserId();
@@ -234,7 +221,7 @@ public static class UserListsEndpoints
                     id,
                     parsedMediaType,
                     tmdbId,
-                    cancellationToken
+                    ct
                 );
 
                 return status switch

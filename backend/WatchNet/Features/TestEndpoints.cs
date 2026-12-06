@@ -39,33 +39,47 @@ public static class TestEndpoints
 
         group.MapGet(
             "/movies/details/{id:int}",
-            async (int id, HttpContext context, ITmdbClient tmdb, IOmdbClient omdb) =>
+            async (
+                int id,
+                HttpContext context,
+                ITmdbClient tmdb,
+                IOmdbClient omdb,
+                CancellationToken ct
+            ) =>
             {
                 var movie = await tmdb.GetMediaDetailsAsync<TmdbMovieDto>(
                     id,
-                    context.Request.GetLanguageFromRequest()
+                    context.Request.GetLanguageFromRequest(),
+                    ct
                 );
 
                 if (movie is null)
                     return Results.NotFound();
 
-                var ratings = await omdb.GetRatingsAsync(movie.ImdbId);
+                var ratings = await omdb.GetRatingsAsync(movie.ImdbId, ct);
                 return Results.Ok(new { Movie = movie, Ratings = ratings });
             }
         );
 
         group.MapGet(
             "/tv-series/details/{id:int}",
-            async (int id, HttpContext context, ITmdbClient tmdb, IOmdbClient omdb) =>
+            async (
+                int id,
+                HttpContext context,
+                ITmdbClient tmdb,
+                IOmdbClient omdb,
+                CancellationToken ct
+            ) =>
             {
                 var tvShow = await tmdb.GetMediaDetailsAsync<TmdbTvSeriesDto>(
                     id,
-                    context.Request.GetLanguageFromRequest()
+                    context.Request.GetLanguageFromRequest(),
+                    ct
                 );
                 if (tvShow is null)
                     return Results.NotFound();
 
-                var ratings = await omdb.GetRatingsAsync(tvShow.ImdbId);
+                var ratings = await omdb.GetRatingsAsync(tvShow.ImdbId, ct);
 
                 return Results.Ok(new { TvShow = tvShow, Ratings = ratings });
             }
@@ -73,11 +87,12 @@ public static class TestEndpoints
 
         group.MapGet(
             "/people/details/{id:int}",
-            async (int id, HttpContext context, ITmdbClient tmdb) =>
+            async (int id, HttpContext context, ITmdbClient tmdb, CancellationToken ct) =>
             {
                 var person = await tmdb.GetMediaDetailsAsync<TmdbPersonDto>(
                     id,
-                    context.Request.GetLanguageFromRequest()
+                    context.Request.GetLanguageFromRequest(),
+                    ct
                 );
 
                 if (person is null)
@@ -118,7 +133,13 @@ public static class TestEndpoints
 
         group.MapGet(
             "/search/multi/",
-            async (string searchQuery, int? page, HttpContext context, ITmdbClient tmdbClient) =>
+            async (
+                string searchQuery,
+                int? page,
+                HttpContext context,
+                ITmdbClient tmdbClient,
+                CancellationToken ct
+            ) =>
             {
                 if (string.IsNullOrWhiteSpace(searchQuery))
                     return Results.BadRequest("No query input provided");
@@ -131,7 +152,8 @@ public static class TestEndpoints
                 var searchResults = await tmdbClient.GetSearchResultsPage(
                     searchQuery,
                     pageNumber,
-                    context.Request.GetLanguageFromRequest()
+                    context.Request.GetLanguageFromRequest(),
+                    ct
                 );
 
                 if (searchResults is null)
@@ -146,7 +168,13 @@ public static class TestEndpoints
 
         group.MapGet(
             "/discover/{mediaType}",
-            async (string mediaType, int? page, HttpContext context, ITmdbClient tmdbClient) =>
+            async (
+                string mediaType,
+                int? page,
+                HttpContext context,
+                ITmdbClient tmdbClient,
+                CancellationToken ct
+            ) =>
             {
                 if (!MediaTypeParser.TryParse(mediaType, out var parsedMediaType))
                     return Results.BadRequest("Wrong media type provided");
@@ -160,7 +188,8 @@ public static class TestEndpoints
                     parsedMediaType,
                     pageNumber,
                     context.Request.GetLanguageFromRequest(),
-                    []
+                    [],
+                    ct
                 );
 
                 return PagedResultsHandler.GetPagedHttpResult(discoverResults);
@@ -240,35 +269,35 @@ public static class TestEndpoints
                                 Data.Enums.MediaType.Movie,
                                 fromDate,
                                 toDate,
-                                ct,
                                 lang,
-                                maxCount: 8
+                                maxCount: 8,
+                                ct
                             );
                             var upcomingTv = await tmdbClient.GetUpcomingMediaAsync(
                                 Data.Enums.MediaType.TvSeries,
                                 fromDate,
                                 toDate,
-                                ct,
                                 lang,
-                                maxCount: 8
+                                maxCount: 8,
+                                ct
                             );
                             var localMovies = await tmdbClient.GetUpcomingLocalMediaAsync(
                                 Data.Enums.MediaType.Movie,
                                 fromDate,
                                 toDate,
-                                ct,
                                 lang,
                                 maxCount: 2,
-                                upcomingMovies.Select(m => m.TmdbId).ToHashSet()
+                                upcomingMovies.Select(m => m.TmdbId).ToHashSet(),
+                                ct
                             );
                             var localTv = await tmdbClient.GetUpcomingLocalMediaAsync(
                                 Data.Enums.MediaType.TvSeries,
                                 fromDate,
                                 toDate,
-                                ct,
                                 lang,
                                 maxCount: 2,
-                                upcomingTv.Select(tv => tv.TmdbId).ToHashSet()
+                                upcomingTv.Select(tv => tv.TmdbId).ToHashSet(),
+                                ct
                             );
                             var releasesDto = new UpcomingReleasesDto(
                                 new UpcomingTv(upcomingTv),

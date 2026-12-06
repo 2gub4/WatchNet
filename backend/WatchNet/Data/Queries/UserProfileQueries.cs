@@ -9,7 +9,7 @@ public static class UserProfileQueries
     public static async Task<List<UserListSummaryDto>?> GetUserPublicListsAsync(
         this IWatchNetDbContext dbContext,
         string? username,
-        CancellationToken cancellationToken
+        CancellationToken ct
     )
     {
         if (string.IsNullOrWhiteSpace(username))
@@ -17,7 +17,7 @@ public static class UserProfileQueries
 
         var lists = await dbContext.GetUserListsAsync(
             l => l.User.UserName == username,
-            cancellationToken,
+            ct,
             onlyPublic: true
         );
 
@@ -27,7 +27,7 @@ public static class UserProfileQueries
     public static async Task<List<RatingDto>?> GetUserProfileRatingsAsync(
         this IWatchNetDbContext dbContext,
         string? username,
-        CancellationToken cancellationToken
+        CancellationToken ct
     )
     {
         if (string.IsNullOrWhiteSpace(username))
@@ -38,7 +38,7 @@ public static class UserProfileQueries
             .Where(r => r.User.UserName == username)
             .OrderByDescending(r => r.CreatedAt)
             .Select(RatingDto.Projection)
-            .ToListAsync(cancellationToken);
+            .ToListAsync(ct);
 
         return ratings.Count == 0 ? null : ratings;
     }

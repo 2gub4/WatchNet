@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 using WatchNet.Data;
 
@@ -19,14 +19,13 @@ public sealed class ConfirmedEmailAuthHandler(WatchNetDbContext dbContext)
         if (uid is null)
             return;
 
-        var cancellationToken = (context.Resource as HttpContext)?.RequestAborted
-            ?? CancellationToken.None;
+        var ct = (context.Resource as HttpContext)?.RequestAborted ?? CancellationToken.None;
 
         var isEmailConfirmed = await _dbContext
             .Users.AsNoTracking()
             .Where(u => u.Id == uid)
             .Select(u => u.EmailConfirmed)
-            .FirstOrDefaultAsync(cancellationToken);
+            .FirstOrDefaultAsync(ct);
 
         if (isEmailConfirmed)
             context.Succeed(requirement);

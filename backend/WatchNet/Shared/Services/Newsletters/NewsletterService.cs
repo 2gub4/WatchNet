@@ -45,16 +45,18 @@ public class NewsletterService(
                 MediaType.Movie,
                 startDate,
                 endDate,
-                ct,
-                langCode
+                langCode,
+                maxCount: 8,
+                ct
             );
 
             var upcomingTvTask = _tmdbClient.GetUpcomingMediaAsync(
                 MediaType.TvSeries,
                 startDate,
                 endDate,
-                ct,
-                langCode
+                langCode,
+                maxCount: 8,
+                ct
             );
 
             await Task.WhenAll(upcomingMoviesTask, upcomingTvTask);
@@ -69,20 +71,20 @@ public class NewsletterService(
                 MediaType.Movie,
                 startDate,
                 endDate,
-                ct,
                 langCode,
                 maxCount: 2,
-                excludeTmdbIds: excludedMovieIds
+                excludeTmdbIds: excludedMovieIds,
+                ct
             );
 
             var localTvTask = _tmdbClient.GetUpcomingLocalMediaAsync(
                 MediaType.TvSeries,
                 startDate,
                 endDate,
-                ct,
                 langCode,
                 maxCount: 2,
-                excludeTmdbIds: excludedTvIds
+                excludeTmdbIds: excludedTvIds,
+                ct
             );
 
             await Task.WhenAll(localMoviesTask, localTvTask);

@@ -10,10 +10,11 @@ public static class TmdbListsEndpointsHandler
         int?,
         HttpContext,
         ITmdbClient,
+        CancellationToken,
         Task<IResult>
     > CreateTmdbListsEndpointsHandler(MediaType mediaType, string listType)
     {
-        return async (page, context, tmdbClient) =>
+        return async (page, context, tmdbClient, ct) =>
         {
             var (pageNumber, error) = TmdbPagingPolicy.ParsePageNumber(page);
 
@@ -25,7 +26,8 @@ public static class TmdbListsEndpointsHandler
                 listType,
                 pageNumber,
                 context.Request.GetLanguageFromRequest(),
-                null
+                null,
+                ct
             );
 
             return PagedResultsHandler.GetPagedHttpResult(results, pageNumber);

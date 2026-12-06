@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Infrastructure;
 using WatchNet.Data.Entities;
@@ -17,6 +17,6 @@ namespace WatchNet.Data
         DatabaseFacade Database { get; }
         ChangeTracker ChangeTracker { get; }
 
-        Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
+        Task<int> SaveChangesAsync(CancellationToken ct = default);
     }
 }

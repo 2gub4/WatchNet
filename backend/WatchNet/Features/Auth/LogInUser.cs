@@ -1,4 +1,4 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 using WatchNet.Data;
 using WatchNet.Data.Entities;
@@ -26,7 +26,7 @@ public class LoginUser
                 UserManager<WatchNetUser> userManager,
                 ITokenService tokenService,
                 IWatchNetDbContext dbContext,
-                CancellationToken cancellationToken
+                CancellationToken ct
             ) =>
             {
                 var login = request.Identifier;
@@ -56,7 +56,7 @@ public class LoginUser
                 if (!signInResult.Succeeded)
                     return Results.Unauthorized();
 
-                await dbContext.CreateUserLoginEventAsync(user.Id, cancellationToken);
+                await dbContext.CreateUserLoginEventAsync(user.Id, ct);
 
                 var roles = await userManager.GetRolesAsync(user);
 

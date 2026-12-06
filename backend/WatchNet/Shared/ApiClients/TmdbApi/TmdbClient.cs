@@ -45,14 +45,19 @@ public class TmdbClient(HttpClient httpClient) : ITmdbClient
 
         response.EnsureSuccessStatusCode();
 
-        return await response.Content.ReadFromJsonAsync<TmdbResultsPageDto>(cancellationToken: ct);
+        return await response.Content.ReadFromJsonAsync<TmdbResultsPageDto>(ct);
     }
 
-    public async Task<TDto?> GetMediaDetailsAsync<TDto>(int tmdbId, string lang = "en-US")
+    public async Task<TDto?> GetMediaDetailsAsync<TDto>(
+        int tmdbId,
+        string lang = "en-US",
+        CancellationToken ct = default
+    )
         where TDto : class, ITmdbMediaDto
     {
         var response = await _httpClient.GetAsync(
-            $"{TDto.MediaTypeString}/{tmdbId}?append_to_response={TDto.AppendToResponseOptions}&language={lang}"
+            $"{TDto.MediaTypeString}/{tmdbId}?append_to_response={TDto.AppendToResponseOptions}&language={lang}",
+            ct
         );
 
         if (response.StatusCode == HttpStatusCode.NotFound)
@@ -60,17 +65,19 @@ public class TmdbClient(HttpClient httpClient) : ITmdbClient
 
         response.EnsureSuccessStatusCode();
 
-        return await response.Content.ReadFromJsonAsync<TDto>();
+        return await response.Content.ReadFromJsonAsync<TDto>(ct);
     }
 
     public async Task<TmdbTvSeasonDto?> GetTvSeasonDetailsAsync(
         int seriesId,
         int seasonNumber,
-        string lang = "en-US"
+        string lang = "en-US",
+        CancellationToken ct = default
     )
     {
         var response = await _httpClient.GetAsync(
-            $"tv/{seriesId}/season/{seasonNumber}?append_to_response=credits&language={lang}"
+            $"tv/{seriesId}/season/{seasonNumber}?append_to_response=credits&language={lang}",
+            ct
         );
 
         if (response.StatusCode == HttpStatusCode.NotFound)
@@ -78,24 +85,26 @@ public class TmdbClient(HttpClient httpClient) : ITmdbClient
 
         response.EnsureSuccessStatusCode();
 
-        return await response.Content.ReadFromJsonAsync<TmdbTvSeasonDto>();
+        return await response.Content.ReadFromJsonAsync<TmdbTvSeasonDto>(ct);
     }
 
     public Task<TmdbResultsPageDto?> GetSearchResultsPage(
         string searchQuery,
         int pageNumber,
-        string lang
+        string lang,
+        CancellationToken ct = default
     )
     {
         var url = $"search/multi?query={Uri.EscapeDataString(searchQuery)}&include_adult=false";
-        return FetchPagedResultAsync(url, pageNumber, lang);
+        return FetchPagedResultAsync(url, pageNumber, lang, ct);
     }
 
     public Task<TmdbResultsPageDto?> GetDiscoverResultsPage(
         MediaType mediaType,
         int pageNumber,
         string lang,
-        Dictionary<string, string?> additionalFilters
+        Dictionary<string, string?> additionalFilters,
+        CancellationToken ct = default
     )
     {
         var filters = new Dictionary<string, string?>(_basicDiscoverFilters);
@@ -106,7 +115,7 @@ public class TmdbClient(HttpClient httpClient) : ITmdbClient
         }
 
         var url = QueryHelpers.AddQueryString($"discover/{mediaType.ToTmdbPath()}", filters);
-        return FetchPagedResultAsync(url, pageNumber, lang);
+        return FetchPagedResultAsync(url, pageNumber, lang, ct);
     }
 
     public Task<TmdbResultsPageDto?> GetListResultPage(
@@ -114,34 +123,36 @@ public class TmdbClient(HttpClient httpClient) : ITmdbClient
         string listType,
         int pageNumber,
         string lang,
-        string? regionFilter
+        string? regionFilter,
+        CancellationToken ct = default
     )
     {
         var url = QueryHelpers.AddQueryString(
             $"{mediaType.ToTmdbPath()}/{listType}",
             new Dictionary<string, string?> { ["region"] = regionFilter }
         );
-        return FetchPagedResultAsync(url, pageNumber, lang);
+        return FetchPagedResultAsync(url, pageNumber, lang, ct);
     }
 
     public Task<TmdbResultsPageDto?> GetTrendingResultsPage(
         MediaType mediaType,
         string timeWindow,
         int pageNumber,
-        string lang
+        string lang,
+        CancellationToken ct = default
     )
     {
         var url = $"trending/{mediaType.ToTmdbPath()}/{timeWindow.ToLowerInvariant()}";
-        return FetchPagedResultAsync(url, pageNumber, lang);
+        return FetchPagedResultAsync(url, pageNumber, lang, ct);
     }
 
     public Task<List<TmdbMediaPreviewDto>> GetUpcomingMediaAsync(
         MediaType mediaType,
         DateOnly fromDate,
         DateOnly toDate,
-        CancellationToken ct,
         string lang = "en-US",
-        int maxCount = 8
+        int maxCount = 8,
+        CancellationToken ct = default
     )
     {
         var filters = BuildUpcomingBaseFilters(mediaType, fromDate, toDate);
@@ -163,10 +174,10 @@ public class TmdbClient(HttpClient httpClient) : ITmdbClient
         MediaType mediaType,
         DateOnly fromDate,
         DateOnly toDate,
-        CancellationToken ct,
         string lang = "pl-PL",
         int maxCount = 2,
-        IReadOnlySet<int>? excludeTmdbIds = null
+        IReadOnlySet<int>? excludeTmdbIds = null,
+        CancellationToken ct = default
     )
     {
         var filters = BuildUpcomingBaseFilters(mediaType, fromDate, toDate);

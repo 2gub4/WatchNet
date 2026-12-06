@@ -20,21 +20,21 @@ public static class RatingSubscoresQueries
     public static Task<List<RatingSubscoreDto>> GetRatingSubscoresAsync(
         this IWatchNetDbContext dbContext,
         int ratingId,
-        CancellationToken cancellationToken
+        CancellationToken ct
     ) =>
         dbContext
             .RatingSubscores.AsNoTracking()
             .Where(s => s.RatingId == ratingId)
             .OrderBy(s => s.Criterion)
             .Select(RatingSubscoreDto.Projection)
-            .ToListAsync(cancellationToken);
+            .ToListAsync(ct);
 
     public static Task<List<RatingSubscoreDto>> GetRatingSubscoresAsync(
         this IWatchNetDbContext dbContext,
         string userId,
         int tmdbId,
         MediaType mediaType,
-        CancellationToken cancellationToken
+        CancellationToken ct
     ) =>
         dbContext
             .RatingSubscores.AsNoTracking()
@@ -45,16 +45,16 @@ public static class RatingSubscoresQueries
             )
             .OrderBy(s => s.Criterion)
             .Select(RatingSubscoreDto.Projection)
-            .ToListAsync(cancellationToken);
+            .ToListAsync(ct);
 
     public static async Task<RatingSubscoreStatus> CreateRatingSubscoresAsync(
         this IWatchNetDbContext dbContext,
         int ratingId,
         IEnumerable<RatingSubscoreDto> subscores,
-        CancellationToken cancellationToken
+        CancellationToken ct
     )
     {
-        if (!await dbContext.RatingExistsByIdAsync(ratingId, cancellationToken))
+        if (!await dbContext.RatingExistsByIdAsync(ratingId, ct))
             return RatingSubscoreStatus.RatingNotFound;
 
         var entities = subscores
@@ -68,10 +68,7 @@ public static class RatingSubscoresQueries
         var criteria = entities.Select(e => e.Criterion).ToList();
         var anyExists = await dbContext
             .RatingSubscores.AsNoTracking()
-            .AnyAsync(
-                s => s.RatingId == ratingId && criteria.Contains(s.Criterion),
-                cancellationToken
-            );
+            .AnyAsync(s => s.RatingId == ratingId && criteria.Contains(s.Criterion), ct);
 
         if (anyExists)
             return RatingSubscoreStatus.AlreadyExists;
@@ -80,7 +77,7 @@ public static class RatingSubscoresQueries
 
         try
         {
-            await dbContext.SaveChangesAsync(cancellationToken);
+            await dbContext.SaveChangesAsync(ct);
             return RatingSubscoreStatus.Created;
         }
         catch (DbUpdateException ex) when (ex.IsUniqueViolation())
@@ -94,12 +91,12 @@ public static class RatingSubscoresQueries
         this IWatchNetDbContext dbContext,
         int ratingId,
         IEnumerable<RatingSubscoreDto>? subscores,
-        CancellationToken cancellationToken
+        CancellationToken ct
     )
     {
         var rating = await dbContext
             .Ratings.Include(r => r.Subscores)
-            .FirstOrDefaultAsync(r => r.Id == ratingId, cancellationToken);
+            .FirstOrDefaultAsync(r => r.Id == ratingId, ct);
 
         if (rating is null)
             return RatingSubscoreStatus.RatingNotFound;
@@ -107,7 +104,7 @@ public static class RatingSubscoresQueries
         SyncSubscores(rating, subscores);
         rating.UpdatedAt = DateTime.UtcNow;
 
-        await dbContext.SaveChangesAsync(cancellationToken);
+        await dbContext.SaveChangesAsync(ct);
 
         return RatingSubscoreStatus.Updated;
     }
@@ -116,12 +113,12 @@ public static class RatingSubscoresQueries
         this IWatchNetDbContext dbContext,
         int ratingId,
         RatingCriterion criterion,
-        CancellationToken cancellationToken
+        CancellationToken ct
     )
     {
         var deleted = await dbContext
             .RatingSubscores.Where(s => s.RatingId == ratingId && s.Criterion == criterion)
-            .ExecuteDeleteAsync(cancellationToken);
+            .ExecuteDeleteAsync(ct);
 
         return deleted == 0 ? RatingSubscoreStatus.NotFound : RatingSubscoreStatus.Deleted;
     }

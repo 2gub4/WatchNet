@@ -35,12 +35,13 @@ public static class MediaProfileEndpointHandler
             omdbClient,
             dbContext,
             parser,
-            cancellationToken
+            ct
         ) =>
         {
             var media = await tmdbClient.GetMediaDetailsAsync<TDto>(
                 id,
-                context.Request.GetLanguageFromRequest()
+                context.Request.GetLanguageFromRequest(),
+                ct
             );
 
             if (media is null)
@@ -48,7 +49,7 @@ public static class MediaProfileEndpointHandler
 
             await dbContext.EnsureMediaItemExistsAsync(
                 MediaItemDto.FromTmdb(media, mediaType),
-                cancellationToken
+                ct
             );
 
             var streamingUrl = parser.ParseStreamingUrl(
@@ -57,7 +58,9 @@ public static class MediaProfileEndpointHandler
                 media.TmdbId
             );
 
-            var externalRatings = await omdbClient.GetRatingsAsync(media.ImdbId ?? string.Empty);
+            var externalRatings = !string.IsNullOrWhiteSpace(media.ImdbId)
+                ? await omdbClient.GetRatingsAsync(media.ImdbId, ct)
+                : null;
 
             var userId = principal.GetUserId();
 
@@ -65,21 +68,21 @@ public static class MediaProfileEndpointHandler
                 userId,
                 media.TmdbId,
                 mediaType,
-                cancellationToken
+                ct
             );
 
             var containingLists = await dbContext.GetContainingListsAsync(
                 userId,
                 media.TmdbId,
                 mediaType,
-                cancellationToken
+                ct
             );
 
             var usersRatings = await dbContext.GetMediaRatingsAsync(
                 media.TmdbId,
                 mediaType,
                 excludeUserId: userId,
-                cancellationToken
+                ct
             );
 
             return Results.Ok(

@@ -15,13 +15,13 @@ public static class MediaItemsQueries
     public static async Task<MediaItemStatus> EnsureMediaItemExistsAsync(
         this IWatchNetDbContext dbContext,
         MediaItemDto mediaItemDto,
-        CancellationToken cancellationToken
+        CancellationToken ct
     )
     {
         var exists = await dbContext.MediaItemExistsAsync(
             mediaItemDto.MediaType,
             mediaItemDto.TmdbId,
-            cancellationToken
+            ct
         );
 
         if (exists)
@@ -31,7 +31,7 @@ public static class MediaItemsQueries
 
         try
         {
-            await dbContext.SaveChangesAsync(cancellationToken);
+            await dbContext.SaveChangesAsync(ct);
             return MediaItemStatus.Created;
         }
         catch (DbUpdateException ex) when (ex.IsUniqueViolation())
@@ -44,13 +44,13 @@ public static class MediaItemsQueries
     public static async Task<int> GetOrCreateMediaItemIdAsync(
         this IWatchNetDbContext dbContext,
         MediaItemDto mediaItemDto,
-        CancellationToken cancellationToken
+        CancellationToken ct
     )
     {
         var existingId = await dbContext.FindMediaItemIdAsync(
             mediaItemDto.MediaType,
             mediaItemDto.TmdbId,
-            cancellationToken
+            ct
         );
 
         if (existingId.HasValue)
@@ -61,7 +61,7 @@ public static class MediaItemsQueries
 
         try
         {
-            await dbContext.SaveChangesAsync(cancellationToken);
+            await dbContext.SaveChangesAsync(ct);
             return entity.Id;
         }
         catch (DbUpdateException ex) when (ex.IsUniqueViolation())
@@ -72,7 +72,7 @@ public static class MediaItemsQueries
                 await dbContext.FindMediaItemIdAsync(
                     mediaItemDto.MediaType,
                     mediaItemDto.TmdbId,
-                    cancellationToken
+                    ct
                 )
             )!.Value;
         }
@@ -82,21 +82,21 @@ public static class MediaItemsQueries
         this IWatchNetDbContext dbContext,
         MediaType mediaType,
         int tmdbId,
-        CancellationToken cancellationToken
+        CancellationToken ct
     ) =>
         dbContext
             .MediaItems.AsNoTracking()
-            .AnyAsync(m => m.TmdbId == tmdbId && m.MediaType == mediaType, cancellationToken);
+            .AnyAsync(m => m.TmdbId == tmdbId && m.MediaType == mediaType, ct);
 
     public static Task<int?> FindMediaItemIdAsync(
         this IWatchNetDbContext dbContext,
         MediaType mediaType,
         int tmdbId,
-        CancellationToken cancellationToken
+        CancellationToken ct
     ) =>
         dbContext
             .MediaItems.AsNoTracking()
             .Where(m => m.TmdbId == tmdbId && m.MediaType == mediaType)
             .Select(m => (int?)m.Id)
-            .FirstOrDefaultAsync(cancellationToken);
+            .FirstOrDefaultAsync(ct);
 }

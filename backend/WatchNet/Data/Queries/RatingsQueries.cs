@@ -23,34 +23,34 @@ public static class RatingsQueries
         int tmdbId,
         MediaType mediaType,
         CreateRatingDto ratingDto,
-        CancellationToken cancellationToken
+        CancellationToken ct
     )
     {
         var mediaItemId = await dbContext.FindMediaItemIdAsync(
             mediaType,
             tmdbId,
-            cancellationToken
+            ct
         );
 
         if (mediaItemId is null)
             return RatingStatus.MediaNotFound;
 
-        if (await dbContext.RatingExistsAsync(userId, mediaItemId.Value, cancellationToken))
+        if (await dbContext.RatingExistsAsync(userId, mediaItemId.Value, ct))
             return RatingStatus.AlreadyRated;
 
         try
         {
             return await dbContext.ExecuteInTransactionAsync(
-                async ct =>
+                async innerCt =>
                 {
                     var toWatchListIdToClear = await dbContext.PrepareRatingListsSyncAsync(
                         userId,
                         mediaItemId.Value,
-                        ct
+                        innerCt
                     );
 
                     dbContext.Ratings.Add(ratingDto.ToEntity(userId, mediaItemId.Value));
-                    await dbContext.SaveChangesAsync(ct);
+                    await dbContext.SaveChangesAsync(innerCt);
 
                     if (toWatchListIdToClear.HasValue)
                     {
@@ -59,12 +59,12 @@ public static class RatingsQueries
                                 li.UserListId == toWatchListIdToClear.Value
                                 && li.MediaItemId == mediaItemId.Value
                             )
-                            .ExecuteDeleteAsync(ct);
+                            .ExecuteDeleteAsync(innerCt);
                     }
 
                     return RatingStatus.Created;
                 },
-                cancellationToken
+                ct
             );
         }
         catch (DbUpdateException ex) when (ex.IsUniqueViolation())
@@ -79,14 +79,14 @@ public static class RatingsQueries
         int tmdbId,
         MediaType mediaType,
         UpdateRatingDto ratingDto,
-        CancellationToken cancellationToken
+        CancellationToken ct
     )
     {
         var existingRating = await dbContext.FindUserRatingAsync(
             userId,
             tmdbId,
             mediaType,
-            cancellationToken
+            ct
         );
 
         if (existingRating is null)
@@ -98,7 +98,7 @@ public static class RatingsQueries
 
         RatingSubscoresQueries.SyncSubscores(existingRating, ratingDto.Subscores);
 
-        await dbContext.SaveChangesAsync(cancellationToken);
+        await dbContext.SaveChangesAsync(ct);
 
         return RatingStatus.Updated;
     }
@@ -108,10 +108,10 @@ public static class RatingsQueries
         string userId,
         int tmdbId,
         MediaType mediaType,
-        CancellationToken cancellationToken
+        CancellationToken ct
     ) =>
         dbContext.ExecuteInTransactionAsync(
-            async ct =>
+            async innerCt =>
             {
                 var deleted = await dbContext
                     .Ratings.Where(r =>
@@ -119,7 +119,7 @@ public static class RatingsQueries
                         && r.MediaItem.TmdbId == tmdbId
                         && r.MediaItem.MediaType == mediaType
                     )
-                    .ExecuteDeleteAsync(ct);
+                    .ExecuteDeleteAsync(innerCt);
 
                 if (deleted == 0)
                     return RatingStatus.NotFound;
@@ -129,12 +129,12 @@ public static class RatingsQueries
                     ListType.Rated,
                     mediaType,
                     tmdbId,
-                    ct
+                    innerCt
                 );
 
                 return RatingStatus.Deleted;
             },
-            cancellationToken
+            ct
         );
 
     public static Task<Rating?> FindUserRatingAsync(
@@ -142,7 +142,7 @@ public static class RatingsQueries
         string userId,
         int tmdbId,
         MediaType mediaType,
-        CancellationToken cancellationToken
+        CancellationToken ct
     ) =>
         dbContext
             .Ratings.Include(r => r.Subscores)
@@ -151,22 +151,22 @@ public static class RatingsQueries
                     r.UserId == userId
                     && r.MediaItem.TmdbId == tmdbId
                     && r.MediaItem.MediaType == mediaType,
-                cancellationToken
+                ct
             );
 
     public static Task<bool> RatingExistsAsync(
         this IWatchNetDbContext dbContext,
         string userId,
         int mediaItemId,
-        CancellationToken cancellationToken
+        CancellationToken ct
     ) =>
         dbContext
             .Ratings.AsNoTracking()
-            .AnyAsync(r => r.UserId == userId && r.MediaItemId == mediaItemId, cancellationToken);
+            .AnyAsync(r => r.UserId == userId && r.MediaItemId == mediaItemId, ct);
 
     public static Task<bool> RatingExistsByIdAsync(
         this IWatchNetDbContext dbContext,
         int ratingId,
-        CancellationToken cancellationToken
-    ) => dbContext.Ratings.AsNoTracking().AnyAsync(r => r.Id == ratingId, cancellationToken);
+        CancellationToken ct
+    ) => dbContext.Ratings.AsNoTracking().AnyAsync(r => r.Id == ratingId, ct);
 }

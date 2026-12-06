@@ -22,14 +22,14 @@ public static class ListsQueries
     public static Task<List<UserListSummaryDto>> GetUserListsAsync(
         this IWatchNetDbContext dbContext,
         string userId,
-        CancellationToken cancellationToken,
+        CancellationToken ct,
         bool onlyPublic = false
-    ) => dbContext.GetUserListsAsync(l => l.UserId == userId, cancellationToken, onlyPublic);
+    ) => dbContext.GetUserListsAsync(l => l.UserId == userId, ct, onlyPublic);
 
     public static Task<List<UserListSummaryDto>> GetUserListsAsync(
         this IWatchNetDbContext dbContext,
         Expression<Func<UserList, bool>> filter,
-        CancellationToken cancellationToken,
+        CancellationToken ct,
         bool onlyPublic = false
     )
     {
@@ -43,26 +43,26 @@ public static class ListsQueries
             .ThenBy(l => l.Type)
             .ThenByDescending(l => l.CreationTime)
             .Select(UserListSummaryDto.Projection)
-            .ToListAsync(cancellationToken);
+            .ToListAsync(ct);
     }
 
     public static Task<UserListDetailsDto?> GetUserListDetailsAsync(
         this IWatchNetDbContext dbContext,
         string userId,
         int listId,
-        CancellationToken cancellationToken
+        CancellationToken ct
     ) =>
         dbContext
             .UserLists.AsNoTracking()
             .Where(l => l.Id == listId && l.UserId == userId)
             .Select(UserListDetailsDto.Projection)
-            .FirstOrDefaultAsync(cancellationToken);
+            .FirstOrDefaultAsync(ct);
 
     public static async Task<UserListStatus> CreateUserListAsync(
         this IWatchNetDbContext dbContext,
         string userId,
         CreateUserListDto listDto,
-        CancellationToken cancellationToken
+        CancellationToken ct
     )
     {
         var trimmedName = listDto.Name.Trim();
@@ -71,7 +71,7 @@ public static class ListsQueries
             .UserLists.AsNoTracking()
             .Where(ul => ul.UserId == userId && ul.Name.ToLower().StartsWith(trimmedName.ToLower()))
             .Select(ul => ul.Name)
-            .ToListAsync(cancellationToken);
+            .ToListAsync(ct);
 
         var finalName = UserListNamePolicy.ResolveUniqueName(trimmedName, existingNames);
 
@@ -79,7 +79,7 @@ public static class ListsQueries
 
         try
         {
-            await dbContext.SaveChangesAsync(cancellationToken);
+            await dbContext.SaveChangesAsync(ct);
             return UserListStatus.Created;
         }
         catch (DbUpdateException ex) when (ex.IsUniqueViolation())
@@ -94,10 +94,10 @@ public static class ListsQueries
         string userId,
         int listId,
         UpdateUserListDto listDto,
-        CancellationToken cancellationToken
+        CancellationToken ct
     )
     {
-        var list = await dbContext.FindUserListByIdAsync(userId, listId, cancellationToken);
+        var list = await dbContext.FindUserListByIdAsync(userId, listId, ct);
 
         if (list is null)
             return UserListStatus.NotFound;
@@ -125,7 +125,7 @@ public static class ListsQueries
                         l.UserId == userId
                         && l.Id != listId
                         && l.Name.ToLower().Equals(trimmedName.ToLower()),
-                    cancellationToken
+                    ct
                 );
 
             if (nameConflict)
@@ -145,7 +145,7 @@ public static class ListsQueries
 
         try
         {
-            await dbContext.SaveChangesAsync(cancellationToken);
+            await dbContext.SaveChangesAsync(ct);
             return UserListStatus.Updated;
         }
         catch (DbUpdateException ex) when (ex.IsUniqueViolation())
@@ -159,17 +159,17 @@ public static class ListsQueries
         this IWatchNetDbContext dbContext,
         string userId,
         int listId,
-        CancellationToken cancellationToken
+        CancellationToken ct
     )
     {
         var deleted = await dbContext
             .UserLists.Where(l => l.Id == listId && l.UserId == userId && l.Type == ListType.Custom)
-            .ExecuteDeleteAsync(cancellationToken);
+            .ExecuteDeleteAsync(ct);
 
         if (deleted > 0)
             return UserListStatus.Deleted;
 
-        var exists = await dbContext.UserListExistsAsync(userId, listId, cancellationToken);
+        var exists = await dbContext.UserListExistsAsync(userId, listId, ct);
 
         return exists ? UserListStatus.CannotDelete : UserListStatus.NotFound;
     }
@@ -178,44 +178,37 @@ public static class ListsQueries
         this IWatchNetDbContext dbContext,
         string userId,
         int listId,
-        CancellationToken cancellationToken
-    ) =>
-        dbContext
-            .UserLists.AsNoTracking()
-            .AnyAsync(l => l.Id == listId && l.UserId == userId, cancellationToken);
+        CancellationToken ct
+    ) => dbContext.UserLists.AsNoTracking().AnyAsync(l => l.Id == listId && l.UserId == userId, ct);
 
     public static Task<ListType?> GetUserListTypeAsync(
         this IWatchNetDbContext dbContext,
         string userId,
         int listId,
-        CancellationToken cancellationToken
+        CancellationToken ct
     ) =>
         dbContext
             .UserLists.AsNoTracking()
             .Where(l => l.Id == listId && l.UserId == userId)
             .Select(l => (ListType?)l.Type)
-            .FirstOrDefaultAsync(cancellationToken);
+            .FirstOrDefaultAsync(ct);
 
     public static Task<int?> FindUserListIdByTypeAsync(
         this IWatchNetDbContext dbContext,
         string userId,
         ListType listType,
-        CancellationToken cancellationToken
+        CancellationToken ct
     ) =>
         dbContext
             .UserLists.AsNoTracking()
             .Where(l => l.UserId == userId && l.Type == listType)
             .Select(l => (int?)l.Id)
-            .FirstOrDefaultAsync(cancellationToken);
+            .FirstOrDefaultAsync(ct);
 
     public static Task<UserList?> FindUserListByIdAsync(
         this IWatchNetDbContext dbContext,
         string userId,
         int listId,
-        CancellationToken cancellationToken
-    ) =>
-        dbContext.UserLists.FirstOrDefaultAsync(
-            l => l.Id == listId && l.UserId == userId,
-            cancellationToken
-        );
+        CancellationToken ct
+    ) => dbContext.UserLists.FirstOrDefaultAsync(l => l.Id == listId && l.UserId == userId, ct);
 }

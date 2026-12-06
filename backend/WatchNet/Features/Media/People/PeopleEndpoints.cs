@@ -28,12 +28,13 @@ public static class PeopleEndpoints
                     HttpContext context,
                     ITmdbClient tmdbClient,
                     IWatchNetDbContext dbContext,
-                    CancellationToken cancellationToken
+                    CancellationToken ct
                 ) =>
                 {
                     var person = await tmdbClient.GetMediaDetailsAsync<TmdbPersonDto>(
                         id,
-                        context.Request.GetLanguageFromRequest()
+                        context.Request.GetLanguageFromRequest(),
+                        ct
                     );
 
                     if (person is null)
@@ -44,7 +45,7 @@ public static class PeopleEndpoints
                         principal.GetUserId(),
                         person.TmdbId,
                         MediaType.Person,
-                        cancellationToken
+                        ct
                     );
 
                     return Results.Ok(

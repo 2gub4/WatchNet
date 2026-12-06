@@ -24,14 +24,14 @@ public static class ListItemsQueries
         MediaItemDto mediaItemDto,
         int listId,
         string userId,
-        CancellationToken cancellationToken
+        CancellationToken ct
     ) =>
         dbContext.AddItemToListAsync(
             userId,
             listId,
             mediaItemDto.MediaType,
             mediaItemDto.TmdbId,
-            cancellationToken,
+            ct,
             mediaItemDto
         );
 
@@ -41,11 +41,11 @@ public static class ListItemsQueries
         int listId,
         MediaType mediaType,
         int tmdbId,
-        CancellationToken cancellationToken,
+        CancellationToken ct,
         MediaItemDto? mediaItemDto = null
     )
     {
-        var listType = await dbContext.GetUserListTypeAsync(userId, listId, cancellationToken);
+        var listType = await dbContext.GetUserListTypeAsync(userId, listId, ct);
 
         if (listType is null)
             return ListItemStatus.ListNotFound;
@@ -56,7 +56,7 @@ public static class ListItemsQueries
         var mediaItemId = await dbContext.FindMediaItemIdAsync(
             mediaType,
             tmdbId,
-            cancellationToken
+            ct
         );
 
         if (mediaItemId.HasValue)
@@ -72,7 +72,7 @@ public static class ListItemsQueries
                     )
                     .OrderByDescending(li => li.UserList.Type == ListType.Watched)
                     .Select(li => (ListType?)li.UserList.Type)
-                    .FirstOrDefaultAsync(cancellationToken);
+                    .FirstOrDefaultAsync(ct);
 
                 if (conflictingType == ListType.Watched)
                     return ListItemStatus.AlreadyWatched;
@@ -81,7 +81,7 @@ public static class ListItemsQueries
                     return ListItemStatus.AlreadyInList;
             }
             else if (
-                await dbContext.ListItemExistsAsync(listId, mediaItemId.Value, cancellationToken)
+                await dbContext.ListItemExistsAsync(listId, mediaItemId.Value, ct)
             )
             {
                 return ListItemStatus.AlreadyInList;
@@ -91,7 +91,7 @@ public static class ListItemsQueries
         {
             mediaItemId = await dbContext.GetOrCreateMediaItemIdAsync(
                 mediaItemDto,
-                cancellationToken
+                ct
             );
         }
         else
@@ -104,28 +104,28 @@ public static class ListItemsQueries
             if (listType == ListType.Watched)
             {
                 return await dbContext.ExecuteInTransactionAsync(
-                    async ct =>
+                    async innerCt =>
                     {
                         dbContext.ListItems.Add(
                             new ListItemDto(listId, mediaItemId.Value).ToEntity()
                         );
-                        await dbContext.SaveChangesAsync(ct);
+                        await dbContext.SaveChangesAsync(innerCt);
 
                         await dbContext.RemoveMediaFromSystemListAsync(
                             userId,
                             ListType.ToWatch,
                             mediaItemId.Value,
-                            ct
+                            innerCt
                         );
 
                         return ListItemStatus.Added;
                     },
-                    cancellationToken
+                    ct
                 );
             }
 
             dbContext.ListItems.Add(new ListItemDto(listId, mediaItemId.Value).ToEntity());
-            await dbContext.SaveChangesAsync(cancellationToken);
+            await dbContext.SaveChangesAsync(ct);
 
             return ListItemStatus.Added;
         }
@@ -142,7 +142,7 @@ public static class ListItemsQueries
         int listId,
         MediaType type,
         int tmdbId,
-        CancellationToken cancellationToken
+        CancellationToken ct
     )
     {
         var deleted = await dbContext
@@ -153,12 +153,12 @@ public static class ListItemsQueries
                 && li.MediaItem.MediaType == type
                 && li.MediaItem.TmdbId == tmdbId
             )
-            .ExecuteDeleteAsync(cancellationToken);
+            .ExecuteDeleteAsync(ct);
 
         if (deleted > 0)
             return ListItemStatus.Removed;
 
-        var listType = await dbContext.GetUserListTypeAsync(userId, listId, cancellationToken);
+        var listType = await dbContext.GetUserListTypeAsync(userId, listId, ct);
 
         return listType == ListType.Rated
             ? ListItemStatus.CannotModifyList
@@ -169,7 +169,7 @@ public static class ListItemsQueries
         this IWatchNetDbContext dbContext,
         string userId,
         int mediaItemId,
-        CancellationToken cancellationToken
+        CancellationToken ct
     )
     {
         var systemLists = await dbContext
@@ -188,7 +188,7 @@ public static class ListItemsQueries
                 l.Type,
                 ContainsMedia = l.Items.Any(li => li.MediaItemId == mediaItemId),
             })
-            .ToListAsync(cancellationToken);
+            .ToListAsync(ct);
 
         foreach (var list in systemLists)
         {
@@ -209,7 +209,7 @@ public static class ListItemsQueries
         string userId,
         ListType listType,
         int mediaItemId,
-        CancellationToken cancellationToken
+        CancellationToken ct
     ) =>
         dbContext
             .ListItems.Where(li =>
@@ -217,7 +217,7 @@ public static class ListItemsQueries
                 && li.UserList.Type == listType
                 && li.MediaItemId == mediaItemId
             )
-            .ExecuteDeleteAsync(cancellationToken);
+            .ExecuteDeleteAsync(ct);
 
     public static Task<int> RemoveMediaFromSystemListAsync(
         this IWatchNetDbContext dbContext,
@@ -225,7 +225,7 @@ public static class ListItemsQueries
         ListType listType,
         MediaType mediaType,
         int tmdbId,
-        CancellationToken cancellationToken
+        CancellationToken ct
     ) =>
         dbContext
             .ListItems.Where(li =>
@@ -234,18 +234,18 @@ public static class ListItemsQueries
                 && li.MediaItem.MediaType == mediaType
                 && li.MediaItem.TmdbId == tmdbId
             )
-            .ExecuteDeleteAsync(cancellationToken);
+            .ExecuteDeleteAsync(ct);
 
     public static Task<bool> ListItemExistsAsync(
         this IWatchNetDbContext dbContext,
         int listId,
         int mediaItemId,
-        CancellationToken cancellationToken
+        CancellationToken ct
     ) =>
         dbContext
             .ListItems.AsNoTracking()
             .AnyAsync(
                 li => li.UserListId == listId && li.MediaItemId == mediaItemId,
-                cancellationToken
+                ct
             );
 }

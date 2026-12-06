@@ -61,7 +61,7 @@ public static class RegisterUser
                 LinkGenerator linkGenerator,
                 IWatchNetDbContext dbContext,
                 IBackgroundJobClient backgroundJobClient,
-                CancellationToken cancellationToken
+                CancellationToken ct
             ) =>
             {
                 var existingUsername = await userManager.FindByNameAsync(request.Username);
@@ -78,7 +78,7 @@ public static class RegisterUser
                     WatchNetUser? User,
                     IResult? Error
                 )>(
-                    async ct =>
+                    async innerCt =>
                     {
                         var requester = new WatchNetUser
                         {
@@ -101,7 +101,7 @@ public static class RegisterUser
 
                         if (!identityResult.Succeeded)
                         {
-                            await dbContext.Database.RollbackTransactionAsync(ct);
+                            await dbContext.Database.RollbackTransactionAsync(innerCt);
                             dbContext.ChangeTracker.Clear();
                             return (null, Results.BadRequest(identityResult.Errors));
                         }
@@ -113,19 +113,19 @@ public static class RegisterUser
 
                         if (!roleAdditionResult.Succeeded)
                         {
-                            await dbContext.Database.RollbackTransactionAsync(ct);
+                            await dbContext.Database.RollbackTransactionAsync(innerCt);
                             dbContext.ChangeTracker.Clear();
                             return (null, Results.BadRequest(roleAdditionResult.Errors));
                         }
 
                         var defaultLists = DefaultUserListsFactory.CreateForUser(requester.Id);
 
-                        await dbContext.UserLists.AddRangeAsync(defaultLists, ct);
-                        await dbContext.SaveChangesAsync(ct);
+                        await dbContext.UserLists.AddRangeAsync(defaultLists, innerCt);
+                        await dbContext.SaveChangesAsync(innerCt);
 
                         return (requester, null);
                     },
-                    cancellationToken
+                    ct
                 );
 
                 if (registrationError is not null)

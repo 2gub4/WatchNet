@@ -11,7 +11,7 @@ public static class MediaProfileQueries
         string? userId,
         int tmdbId,
         MediaType mediaType,
-        CancellationToken cancellationToken
+        CancellationToken ct
     )
     {
         if (userId is null)
@@ -25,7 +25,7 @@ public static class MediaProfileQueries
                 && r.MediaItem.MediaType == mediaType
             )
             .Select(RatingDto.Projection)
-            .FirstOrDefaultAsync(cancellationToken);
+            .FirstOrDefaultAsync(ct);
     }
 
     public static Task<List<RatingDto>> GetMediaRatingsAsync(
@@ -33,7 +33,7 @@ public static class MediaProfileQueries
         int tmdbId,
         MediaType mediaType,
         string? excludeUserId,
-        CancellationToken cancellationToken
+        CancellationToken ct
     ) =>
         dbContext
             .Ratings.AsNoTracking()
@@ -44,14 +44,14 @@ public static class MediaProfileQueries
             )
             .OrderByDescending(r => r.CreatedAt)
             .Select(RatingDto.Projection)
-            .ToListAsync(cancellationToken);
+            .ToListAsync(ct);
 
     public static async Task<List<int>?> GetContainingListsAsync(
         this IWatchNetDbContext dbContext,
         string? userId,
         int tmdbId,
         MediaType mediaType,
-        CancellationToken cancellationToken
+        CancellationToken ct
     )
     {
         if (userId is null)
@@ -66,6 +66,6 @@ public static class MediaProfileQueries
                 )
             )
             .Select(ul => ul.Id)
-            .ToListAsync(cancellationToken);
+            .ToListAsync(ct);
     }
 }

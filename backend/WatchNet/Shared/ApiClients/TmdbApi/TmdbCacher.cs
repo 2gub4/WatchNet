@@ -36,37 +36,46 @@ public sealed class TmdbCacher(ITmdbClient tmdbClient, HybridCache hybridCache) 
         LocalCacheExpiration = TimeSpan.FromMinutes(30),
     };
 
-    public async Task<TDto?> GetMediaDetailsAsync<TDto>(int tmdbId, string lang = "en-US")
+    public async Task<TDto?> GetMediaDetailsAsync<TDto>(
+        int tmdbId,
+        string lang = "en-US",
+        CancellationToken ct = default
+    )
         where TDto : class, ITmdbMediaDto
     {
         var cacheKey = $"tmdb:details:{TDto.MediaTypeString}:{tmdbId}:{NormalizeLang(lang)}";
 
         return await _hybridCache.GetOrCreateAsync(
             cacheKey,
-            async _ => await _tmdbClient.GetMediaDetailsAsync<TDto>(tmdbId, lang),
-            options: DetailsCacheOptions
+            async innerCt => await _tmdbClient.GetMediaDetailsAsync<TDto>(tmdbId, lang, innerCt),
+            options: DetailsCacheOptions,
+            cancellationToken: ct
         );
     }
 
     public async Task<TmdbTvSeasonDto?> GetTvSeasonDetailsAsync(
         int seriesId,
         int seasonNumber,
-        string lang = "en-US"
+        string lang = "en-US",
+        CancellationToken ct = default
     )
     {
         var cacheKey = $"tmdb:tv:{seriesId}:season:{seasonNumber}:{NormalizeLang(lang)}";
 
         return await _hybridCache.GetOrCreateAsync(
             cacheKey,
-            async _ => await _tmdbClient.GetTvSeasonDetailsAsync(seriesId, seasonNumber, lang),
-            options: DetailsCacheOptions
+            async innerCt =>
+                await _tmdbClient.GetTvSeasonDetailsAsync(seriesId, seasonNumber, lang, innerCt),
+            options: DetailsCacheOptions,
+            cancellationToken: ct
         );
     }
 
     public async Task<TmdbResultsPageDto?> GetSearchResultsPage(
         string searchQuery,
         int pageNumber,
-        string lang
+        string lang,
+        CancellationToken ct = default
     )
     {
         var normalizedQuery = ToCompactKeySegment(searchQuery.Trim().ToLowerInvariant());
@@ -74,8 +83,10 @@ public sealed class TmdbCacher(ITmdbClient tmdbClient, HybridCache hybridCache) 
 
         return await _hybridCache.GetOrCreateAsync(
             cacheKey,
-            async _ => await _tmdbClient.GetSearchResultsPage(searchQuery, pageNumber, lang),
-            options: SearchCacheOptions
+            async innerCt =>
+                await _tmdbClient.GetSearchResultsPage(searchQuery, pageNumber, lang, innerCt),
+            options: SearchCacheOptions,
+            cancellationToken: ct
         );
     }
 
@@ -83,7 +94,8 @@ public sealed class TmdbCacher(ITmdbClient tmdbClient, HybridCache hybridCache) 
         MediaType mediaType,
         int pageNumber,
         string lang,
-        Dictionary<string, string?> filters
+        Dictionary<string, string?> filters,
+        CancellationToken ct = default
     )
     {
         var filtersSegment = BuildFiltersSegment(filters);
@@ -92,9 +104,16 @@ public sealed class TmdbCacher(ITmdbClient tmdbClient, HybridCache hybridCache) 
 
         return await _hybridCache.GetOrCreateAsync(
             cacheKey,
-            async _ =>
-                await _tmdbClient.GetDiscoverResultsPage(mediaType, pageNumber, lang, filters),
-            options: ListsCacheOptions
+            async innerCt =>
+                await _tmdbClient.GetDiscoverResultsPage(
+                    mediaType,
+                    pageNumber,
+                    lang,
+                    filters,
+                    innerCt
+                ),
+            options: ListsCacheOptions,
+            cancellationToken: ct
         );
     }
 
@@ -103,7 +122,8 @@ public sealed class TmdbCacher(ITmdbClient tmdbClient, HybridCache hybridCache) 
         string listType,
         int pageNumber,
         string lang,
-        string? regionFilter
+        string? regionFilter,
+        CancellationToken ct = default
     )
     {
         var region = string.IsNullOrWhiteSpace(regionFilter)
@@ -114,15 +134,17 @@ public sealed class TmdbCacher(ITmdbClient tmdbClient, HybridCache hybridCache) 
 
         return await _hybridCache.GetOrCreateAsync(
             cacheKey,
-            async _ =>
+            async innerCt =>
                 await _tmdbClient.GetListResultPage(
                     mediaType,
                     listType,
                     pageNumber,
                     lang,
-                    regionFilter
+                    regionFilter,
+                    innerCt
                 ),
-            options: ListsCacheOptions
+            options: ListsCacheOptions,
+            cancellationToken: ct
         );
     }
 
@@ -130,7 +152,8 @@ public sealed class TmdbCacher(ITmdbClient tmdbClient, HybridCache hybridCache) 
         MediaType mediaType,
         string timeWindow,
         int pageNumber,
-        string lang
+        string lang,
+        CancellationToken ct = default
     )
     {
         var cacheKey =
@@ -138,9 +161,16 @@ public sealed class TmdbCacher(ITmdbClient tmdbClient, HybridCache hybridCache) 
 
         return await _hybridCache.GetOrCreateAsync(
             cacheKey,
-            async _ =>
-                await _tmdbClient.GetTrendingResultsPage(mediaType, timeWindow, pageNumber, lang),
-            options: ListsCacheOptions
+            async innerCt =>
+                await _tmdbClient.GetTrendingResultsPage(
+                    mediaType,
+                    timeWindow,
+                    pageNumber,
+                    lang,
+                    innerCt
+                ),
+            options: ListsCacheOptions,
+            cancellationToken: ct
         );
     }
 
@@ -148,9 +178,9 @@ public sealed class TmdbCacher(ITmdbClient tmdbClient, HybridCache hybridCache) 
         MediaType mediaType,
         DateOnly fromDate,
         DateOnly toDate,
-        CancellationToken ct,
         string lang = "en-US",
-        int maxCount = 8
+        int maxCount = 8,
+        CancellationToken ct = default
     )
     {
         var cacheKey =
@@ -158,14 +188,14 @@ public sealed class TmdbCacher(ITmdbClient tmdbClient, HybridCache hybridCache) 
 
         return await _hybridCache.GetOrCreateAsync(
             cacheKey,
-            async cancel =>
+            async innerCt =>
                 await _tmdbClient.GetUpcomingMediaAsync(
                     mediaType,
                     fromDate,
                     toDate,
-                    cancel,
                     lang,
-                    maxCount
+                    maxCount,
+                    innerCt
                 ),
             options: UpcomingCacheOptions,
             cancellationToken: ct
@@ -176,30 +206,31 @@ public sealed class TmdbCacher(ITmdbClient tmdbClient, HybridCache hybridCache) 
         MediaType mediaType,
         DateOnly fromDate,
         DateOnly toDate,
-        CancellationToken ct,
         string lang = "pl-PL",
         int maxCount = 2,
-        IReadOnlySet<int>? excludeTmdbIds = null
+        IReadOnlySet<int>? excludeTmdbIds = null,
+        CancellationToken ct = default
     )
     {
-        var excludedSegment = excludeTmdbIds is { Count: > 0 }
-            ? ToCompactKeySegment(string.Join(",", excludeTmdbIds.Order()))
-            : "none";
+        var excludedSegment =
+            excludeTmdbIds is { Count: > 0 }
+                ? ToCompactKeySegment(string.Join(",", excludeTmdbIds.Order()))
+                : "none";
 
         var cacheKey =
             $"tmdb:upcoming-local:{mediaType.ToTmdbPath()}:{fromDate:yyyy-MM-dd}:{toDate:yyyy-MM-dd}:{NormalizeLang(lang)}:max{maxCount}:ex-{excludedSegment}";
 
         return await _hybridCache.GetOrCreateAsync(
             cacheKey,
-            async cancel =>
+            async innerCt =>
                 await _tmdbClient.GetUpcomingLocalMediaAsync(
                     mediaType,
                     fromDate,
                     toDate,
-                    cancel,
                     lang,
                     maxCount,
-                    excludeTmdbIds
+                    excludeTmdbIds,
+                    innerCt
                 ),
             options: UpcomingCacheOptions,
             cancellationToken: ct
