@@ -27,7 +27,16 @@ public static class MediaProfileEndpointHandler
     > CreateMediaProfileHandler<TDto>(MediaType mediaType, string streamingMediaType)
         where TDto : class, ITmdbWatchableDto
     {
-        return async (id, principal, context, tmdbClient, omdbClient, dbContext, parser, ct) =>
+        return async (
+            id,
+            principal,
+            context,
+            tmdbClient,
+            omdbClient,
+            dbContext,
+            parser,
+            ct
+        ) =>
         {
             var media = await tmdbClient.GetMediaDetailsAsync<TDto>(
                 id,
@@ -38,7 +47,10 @@ public static class MediaProfileEndpointHandler
             if (media is null)
                 return Results.NotFound();
 
-            await dbContext.EnsureMediaItemExistsAsync(MediaItemDto.FromTmdb(media, mediaType), ct);
+            await dbContext.EnsureMediaItemExistsAsync(
+                MediaItemDto.FromTmdb(media, mediaType),
+                ct
+            );
 
             var streamingUrl = parser.ParseStreamingUrl(
                 streamingMediaType,

@@ -20,12 +20,12 @@ public record TmdbCreditsDto
     {
         get => _cast;
         init =>
-            _cast = (value ?? [])
+            _cast = [ ..(value ?? [])
                 .OrderByDescending(c => c.TotalEpisodeCount ?? 0)
                 .ThenBy(c => c.Order)
                 .ThenByDescending(c => c.Popularity)
                 .Take(MaxCastMembers)
-                .ToList();
+                ];
     }
 
     [JsonPropertyName("crew")]
@@ -33,12 +33,11 @@ public record TmdbCreditsDto
     {
         get => _crew;
         init =>
-            _crew = (value ?? [])
+            _crew = [.. (value ?? [])
                 .OrderBy(c => GetCrewPriority(c.Job))
                 .ThenByDescending(c => c.TotalEpisodeCount ?? 0)
                 .ThenByDescending(c => c.Popularity)
-                .Take(MaxCrewMembers)
-                .ToList();
+                .Take(MaxCrewMembers)];
     }
 
     private static int GetCrewPriority(string? job)

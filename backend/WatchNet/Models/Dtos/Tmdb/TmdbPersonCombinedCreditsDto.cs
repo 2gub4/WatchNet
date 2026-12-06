@@ -19,12 +19,11 @@ public record TmdbPersonCombinedCreditsDto
     {
         get => _cast;
         init =>
-            _cast = (value ?? [])
+            _cast = [.. (value ?? [])
                 .OrderBy(c => IsSelfAppearance(c.Character))
                 .ThenByDescending(c => c.Popularity)
                 .ThenByDescending(c => c.ReleaseDate ?? c.FirstAirDate)
-                .Take(MaxCreditItems)
-                .ToList();
+                .Take(MaxCreditItems)];
     }
 
     [JsonPropertyName("crew")]
@@ -32,11 +31,10 @@ public record TmdbPersonCombinedCreditsDto
     {
         get => _crew;
         init =>
-            _crew = (value ?? [])
+            _crew = [.. (value ?? [])
                 .OrderByDescending(c => c.Popularity)
                 .ThenByDescending(c => c.ReleaseDate ?? c.FirstAirDate)
-                .Take(MaxCreditItems)
-                .ToList();
+                .Take(MaxCreditItems)];
     }
 
     private static bool IsSelfAppearance(string? character) =>

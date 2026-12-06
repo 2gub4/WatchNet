@@ -35,7 +35,7 @@ public record TmdbTvSeasonDto
     public List<TmdbTvEpisodeDto> Episodes
     {
         get => _episodes;
-        init => _episodes = (value ?? []).OrderBy(e => e.EpisodeNumber).Take(MaxEpisodes).ToList();
+        init => _episodes = [.. (value ?? []).OrderBy(e => e.EpisodeNumber).Take(MaxEpisodes)];
     }
 
     [JsonPropertyName("credits")]
