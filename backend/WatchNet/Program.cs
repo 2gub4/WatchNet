@@ -60,11 +60,11 @@ app.UseCors();
 
 app.AddSwagger();
 
-app.UseRateLimiter();
-
-
 app.UseAuthentication();
+
 app.UseAuthorization();
+
+app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
 {

@@ -11,12 +11,13 @@ public static class RateLimiterExtensions
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(
                 httpContext =>
                     RateLimitPartition.GetFixedWindowLimiter(
-                        partitionKey: httpContext.User.Identity?.Name
-                            ?? httpContext.Request.Headers.Host.ToString(),
+                        partitionKey: httpContext.User.Identity?.Name ?? 
+                            httpContext.Connection.RemoteIpAddress?.ToString() ?? 
+                            "anonymous",
                         factory: partition => new FixedWindowRateLimiterOptions
                         {
                             AutoReplenishment = true,
-                            PermitLimit = 10,
+                            PermitLimit = 100,
                             QueueLimit = 0,
                             Window = TimeSpan.FromMinutes(1),
                         }
