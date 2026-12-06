@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Caching.Hybrid;
 using Microsoft.Extensions.Options;
 
 namespace WatchNet.Shared.ApiClients.OmdbApi;
@@ -13,7 +14,7 @@ public static class OmdbClientExtensions
             .ValidateOnStart();
 
         builder
-            .Services.AddHttpClient<IOmdbClient, OmdbClient>(
+            .Services.AddHttpClient<OmdbClient>(
                 (serviceProvider, client) =>
                 {
                     var options = serviceProvider
@@ -24,6 +25,11 @@ public static class OmdbClientExtensions
                 }
             )
             .AddStandardResilienceHandler();
+
+        builder.Services.AddTransient<IOmdbClient>(serviceProvider => new OmdbCacher(
+            serviceProvider.GetRequiredService<OmdbClient>(),
+            serviceProvider.GetRequiredService<HybridCache>()
+        ));
 
         return builder;
     }
