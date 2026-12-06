@@ -75,7 +75,7 @@ if (app.Environment.IsDevelopment())
 app.ScheduleRecurringJobs();
 
 RegisterUser.MapRegisterEndpoint(app);
-LoginUser.MapLoginEndpoint(app);
+LoginUser.MapLoginEndpoints(app);
 app.MapEmailConfirmationEndpoints();
 app.MapPasswordEndpoints();
 
