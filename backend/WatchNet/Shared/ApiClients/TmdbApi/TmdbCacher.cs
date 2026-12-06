@@ -212,10 +212,9 @@ public sealed class TmdbCacher(ITmdbClient tmdbClient, HybridCache hybridCache) 
         CancellationToken ct = default
     )
     {
-        var excludedSegment =
-            excludeTmdbIds is { Count: > 0 }
-                ? ToCompactKeySegment(string.Join(",", excludeTmdbIds.Order()))
-                : "none";
+        var excludedSegment = excludeTmdbIds is { Count: > 0 }
+            ? ToCompactKeySegment(string.Join(",", excludeTmdbIds.Order()))
+            : "none";
 
         var cacheKey =
             $"tmdb:upcoming-local:{mediaType.ToTmdbPath()}:{fromDate:yyyy-MM-dd}:{toDate:yyyy-MM-dd}:{NormalizeLang(lang)}:max{maxCount}:ex-{excludedSegment}";

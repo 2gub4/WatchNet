@@ -26,11 +26,7 @@ public static class RatingsQueries
         CancellationToken ct
     )
     {
-        var mediaItemId = await dbContext.FindMediaItemIdAsync(
-            mediaType,
-            tmdbId,
-            ct
-        );
+        var mediaItemId = await dbContext.FindMediaItemIdAsync(mediaType, tmdbId, ct);
 
         if (mediaItemId is null)
             return RatingStatus.MediaNotFound;
@@ -82,12 +78,7 @@ public static class RatingsQueries
         CancellationToken ct
     )
     {
-        var existingRating = await dbContext.FindUserRatingAsync(
-            userId,
-            tmdbId,
-            mediaType,
-            ct
-        );
+        var existingRating = await dbContext.FindUserRatingAsync(userId, tmdbId, mediaType, ct);
 
         if (existingRating is null)
             return RatingStatus.NotFound;

@@ -53,11 +53,7 @@ public static class ListItemsQueries
         if (listType == ListType.Rated)
             return ListItemStatus.CannotModifyList;
 
-        var mediaItemId = await dbContext.FindMediaItemIdAsync(
-            mediaType,
-            tmdbId,
-            ct
-        );
+        var mediaItemId = await dbContext.FindMediaItemIdAsync(mediaType, tmdbId, ct);
 
         if (mediaItemId.HasValue)
         {
@@ -80,19 +76,14 @@ public static class ListItemsQueries
                 if (conflictingType == ListType.ToWatch)
                     return ListItemStatus.AlreadyInList;
             }
-            else if (
-                await dbContext.ListItemExistsAsync(listId, mediaItemId.Value, ct)
-            )
+            else if (await dbContext.ListItemExistsAsync(listId, mediaItemId.Value, ct))
             {
                 return ListItemStatus.AlreadyInList;
             }
         }
         else if (listType == ListType.ToWatch && mediaItemDto is not null)
         {
-            mediaItemId = await dbContext.GetOrCreateMediaItemIdAsync(
-                mediaItemDto,
-                ct
-            );
+            mediaItemId = await dbContext.GetOrCreateMediaItemIdAsync(mediaItemDto, ct);
         }
         else
         {
@@ -244,8 +235,5 @@ public static class ListItemsQueries
     ) =>
         dbContext
             .ListItems.AsNoTracking()
-            .AnyAsync(
-                li => li.UserListId == listId && li.MediaItemId == mediaItemId,
-                ct
-            );
+            .AnyAsync(li => li.UserListId == listId && li.MediaItemId == mediaItemId, ct);
 }

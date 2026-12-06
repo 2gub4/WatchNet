@@ -22,11 +22,8 @@ public static class ExploreEndpoints
                 if (!MediaTypeParser.TryParse(mediaType, out var parsedMediaType))
                     return Task.FromResult(Results.BadRequest("Wrong media type provided"));
 
-                return ExecutePagedRequestAsync(
-                    page,
-                    context,
-                    (p, lang) =>
-                        tmdbClient.GetDiscoverResultsPage(parsedMediaType, p, lang, [], ct)
+                return ExecutePagedRequestAsync(page, context, (p, lang) =>
+                    tmdbClient.GetDiscoverResultsPage(parsedMediaType, p, lang, [], ct)
                 );
             }
         );
@@ -46,10 +43,8 @@ public static class ExploreEndpoints
                 if (string.IsNullOrWhiteSpace(searchQuery))
                     return Task.FromResult(Results.BadRequest("No query input provided"));
 
-                return ExecutePagedRequestAsync(
-                    page,
-                    context,
-                    (p, lang) => tmdbClient.GetSearchResultsPage(searchQuery, p, lang, ct)
+                return ExecutePagedRequestAsync(page, context, (p, lang) =>
+                    tmdbClient.GetSearchResultsPage(searchQuery, p, lang, ct)
                 );
             }
         );
@@ -72,17 +67,14 @@ public static class ExploreEndpoints
                 if (normalizedWindow is not ("day" or "week"))
                     return Task.FromResult(Results.BadRequest("Wrong time window provided"));
 
-                return ExecutePagedRequestAsync(
-                    page,
-                    context,
-                    (p, lang) =>
-                        tmdbClient.GetTrendingResultsPage(
-                            parsedMediaType,
-                            normalizedWindow,
-                            p,
-                            lang,
-                            ct
-                        )
+                return ExecutePagedRequestAsync(page, context, (p, lang) =>
+                    tmdbClient.GetTrendingResultsPage(
+                        parsedMediaType,
+                        normalizedWindow,
+                        p,
+                        lang,
+                        ct
+                    )
                 );
             }
         );
