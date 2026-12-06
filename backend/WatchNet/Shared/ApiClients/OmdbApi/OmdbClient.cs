@@ -27,6 +27,7 @@ public class OmdbClient(HttpClient httpClient, IOptions<OmdbClientOptions> optio
 
         response.EnsureSuccessStatusCode();
 
-        return await response.Content.ReadFromJsonAsync<OmdbRatingsDto>(ct);
+        var dto = await response.Content.ReadFromJsonAsync<OmdbRatingsDto>(ct);
+        return dto is { IsValidResponse: true } ? dto : null;
     }
 }

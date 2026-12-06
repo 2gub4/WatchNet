@@ -13,12 +13,14 @@ namespace WatchNet.Data.Migrations
             migrationBuilder.DropCheckConstraint(
                 name: "CK_UserLists_CustomName_NotReserved",
                 schema: "public",
-                table: "UserLists");
+                table: "UserLists"
+            );
 
             migrationBuilder.DropCheckConstraint(
                 name: "CK_UserLists_Name_NotBlank",
                 schema: "public",
-                table: "UserLists");
+                table: "UserLists"
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "Title",
@@ -28,7 +30,8 @@ namespace WatchNet.Data.Migrations
                 maxLength: 512,
                 nullable: false,
                 oldClrType: typeof(string),
-                oldType: "text");
+                oldType: "text"
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "PosterPath",
@@ -38,7 +41,8 @@ namespace WatchNet.Data.Migrations
                 maxLength: 256,
                 nullable: false,
                 oldClrType: typeof(string),
-                oldType: "text");
+                oldType: "text"
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "OriginalTitle",
@@ -48,7 +52,8 @@ namespace WatchNet.Data.Migrations
                 maxLength: 512,
                 nullable: false,
                 oldClrType: typeof(string),
-                oldType: "text");
+                oldType: "text"
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "ImdbId",
@@ -59,7 +64,8 @@ namespace WatchNet.Data.Migrations
                 nullable: true,
                 oldClrType: typeof(string),
                 oldType: "text",
-                oldNullable: true);
+                oldNullable: true
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "BackdropPath",
@@ -69,7 +75,8 @@ namespace WatchNet.Data.Migrations
                 maxLength: 256,
                 nullable: false,
                 oldClrType: typeof(string),
-                oldType: "text");
+                oldType: "text"
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "UserName",
@@ -81,7 +88,8 @@ namespace WatchNet.Data.Migrations
                 oldClrType: typeof(string),
                 oldType: "character varying(256)",
                 oldMaxLength: 256,
-                oldNullable: true);
+                oldNullable: true
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "PhoneNumber",
@@ -92,7 +100,8 @@ namespace WatchNet.Data.Migrations
                 nullable: true,
                 oldClrType: typeof(string),
                 oldType: "text",
-                oldNullable: true);
+                oldNullable: true
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "NormalizedUserName",
@@ -104,7 +113,8 @@ namespace WatchNet.Data.Migrations
                 oldClrType: typeof(string),
                 oldType: "character varying(256)",
                 oldMaxLength: 256,
-                oldNullable: true);
+                oldNullable: true
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "FullName",
@@ -115,7 +125,8 @@ namespace WatchNet.Data.Migrations
                 nullable: true,
                 oldClrType: typeof(string),
                 oldType: "text",
-                oldNullable: true);
+                oldNullable: true
+            );
 
             migrationBuilder.AlterColumn<int>(
                 name: "BirthYear",
@@ -124,37 +135,43 @@ namespace WatchNet.Data.Migrations
                 type: "integer",
                 nullable: true,
                 oldClrType: typeof(int),
-                oldType: "integer");
+                oldType: "integer"
+            );
 
             migrationBuilder.AddCheckConstraint(
                 name: "CK_UserLists_CustomName_NotReserved",
                 schema: "public",
                 table: "UserLists",
-                sql: "\"Type\" <> 0 OR lower(btrim(\"Name\")) NOT IN ('do obejrzenia', 'favorites', 'favourites', 'obejrzane', 'ocenione produkcje', 'ocenione', 'ocenioneprodukcje', 'rated media', 'rated movies', 'rated', 'ratedmedia', 'ratedmovies', 'seen', 'to watch', 'towatch', 'ulubione', 'watched', 'watchlist')");
+                sql: "\"Type\" <> 0 OR lower(btrim(\"Name\")) NOT IN ('do obejrzenia', 'favorites', 'favourites', 'obejrzane', 'ocenione produkcje', 'ocenione', 'ocenioneprodukcje', 'rated media', 'rated movies', 'rated', 'ratedmedia', 'ratedmovies', 'seen', 'to watch', 'towatch', 'ulubione', 'watched', 'watchlist')"
+            );
 
             migrationBuilder.AddCheckConstraint(
                 name: "CK_UserLists_Name_NotBlank",
                 schema: "public",
                 table: "UserLists",
-                sql: "length(btrim(\"Name\")) >= 2");
+                sql: "length(btrim(\"Name\")) >= 2"
+            );
 
             migrationBuilder.AddCheckConstraint(
                 name: "CK_RatingSubscores_Criterion_Valid",
                 schema: "public",
                 table: "RatingSubscores",
-                sql: "\"Criterion\" BETWEEN 1 AND 5");
+                sql: "\"Criterion\" BETWEEN 1 AND 5"
+            );
 
             migrationBuilder.AddCheckConstraint(
                 name: "CK_AspNetUsers_BirthYear_Range",
                 schema: "identity",
                 table: "AspNetUsers",
-                sql: "\"BirthYear\" IS NULL OR (\"BirthYear\" BETWEEN 1900 AND EXTRACT(YEAR FROM TIMEZONE('UTC', CURRENT_TIMESTAMP))::int)");
+                sql: "\"BirthYear\" IS NULL OR (\"BirthYear\" BETWEEN 1900 AND EXTRACT(YEAR FROM TIMEZONE('UTC', CURRENT_TIMESTAMP))::int)"
+            );
 
             migrationBuilder.AddCheckConstraint(
                 name: "CK_AspNetUsers_Gender_Valid",
                 schema: "identity",
                 table: "AspNetUsers",
-                sql: "\"Gender\" BETWEEN 0 AND 3");
+                sql: "\"Gender\" BETWEEN 0 AND 3"
+            );
         }
 
         /// <inheritdoc />
@@ -163,27 +180,32 @@ namespace WatchNet.Data.Migrations
             migrationBuilder.DropCheckConstraint(
                 name: "CK_UserLists_CustomName_NotReserved",
                 schema: "public",
-                table: "UserLists");
+                table: "UserLists"
+            );
 
             migrationBuilder.DropCheckConstraint(
                 name: "CK_UserLists_Name_NotBlank",
                 schema: "public",
-                table: "UserLists");
+                table: "UserLists"
+            );
 
             migrationBuilder.DropCheckConstraint(
                 name: "CK_RatingSubscores_Criterion_Valid",
                 schema: "public",
-                table: "RatingSubscores");
+                table: "RatingSubscores"
+            );
 
             migrationBuilder.DropCheckConstraint(
                 name: "CK_AspNetUsers_BirthYear_Range",
                 schema: "identity",
-                table: "AspNetUsers");
+                table: "AspNetUsers"
+            );
 
             migrationBuilder.DropCheckConstraint(
                 name: "CK_AspNetUsers_Gender_Valid",
                 schema: "identity",
-                table: "AspNetUsers");
+                table: "AspNetUsers"
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "Title",
@@ -193,7 +215,8 @@ namespace WatchNet.Data.Migrations
                 nullable: false,
                 oldClrType: typeof(string),
                 oldType: "character varying(512)",
-                oldMaxLength: 512);
+                oldMaxLength: 512
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "PosterPath",
@@ -203,7 +226,8 @@ namespace WatchNet.Data.Migrations
                 nullable: false,
                 oldClrType: typeof(string),
                 oldType: "character varying(256)",
-                oldMaxLength: 256);
+                oldMaxLength: 256
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "OriginalTitle",
@@ -213,7 +237,8 @@ namespace WatchNet.Data.Migrations
                 nullable: false,
                 oldClrType: typeof(string),
                 oldType: "character varying(512)",
-                oldMaxLength: 512);
+                oldMaxLength: 512
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "ImdbId",
@@ -224,7 +249,8 @@ namespace WatchNet.Data.Migrations
                 oldClrType: typeof(string),
                 oldType: "character varying(16)",
                 oldMaxLength: 16,
-                oldNullable: true);
+                oldNullable: true
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "BackdropPath",
@@ -234,7 +260,8 @@ namespace WatchNet.Data.Migrations
                 nullable: false,
                 oldClrType: typeof(string),
                 oldType: "character varying(256)",
-                oldMaxLength: 256);
+                oldMaxLength: 256
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "UserName",
@@ -246,7 +273,8 @@ namespace WatchNet.Data.Migrations
                 oldClrType: typeof(string),
                 oldType: "character varying(64)",
                 oldMaxLength: 64,
-                oldNullable: true);
+                oldNullable: true
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "PhoneNumber",
@@ -257,7 +285,8 @@ namespace WatchNet.Data.Migrations
                 oldClrType: typeof(string),
                 oldType: "character varying(32)",
                 oldMaxLength: 32,
-                oldNullable: true);
+                oldNullable: true
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "NormalizedUserName",
@@ -269,7 +298,8 @@ namespace WatchNet.Data.Migrations
                 oldClrType: typeof(string),
                 oldType: "character varying(64)",
                 oldMaxLength: 64,
-                oldNullable: true);
+                oldNullable: true
+            );
 
             migrationBuilder.AlterColumn<string>(
                 name: "FullName",
@@ -280,7 +310,8 @@ namespace WatchNet.Data.Migrations
                 oldClrType: typeof(string),
                 oldType: "character varying(128)",
                 oldMaxLength: 128,
-                oldNullable: true);
+                oldNullable: true
+            );
 
             migrationBuilder.AlterColumn<int>(
                 name: "BirthYear",
@@ -291,19 +322,22 @@ namespace WatchNet.Data.Migrations
                 defaultValue: 0,
                 oldClrType: typeof(int),
                 oldType: "integer",
-                oldNullable: true);
+                oldNullable: true
+            );
 
             migrationBuilder.AddCheckConstraint(
                 name: "CK_UserLists_CustomName_NotReserved",
                 schema: "public",
                 table: "UserLists",
-                sql: "\"Type\" <> 0 OR lower(btrim(\"Name\")) NOT IN ('favorites', 'favourites', 'watched', 'seen', 'watchlist', 'to watch', 'rated', 'ratedmovies', 'rated movies', 'ulubione', 'obejrzane', 'do obejrzenia', 'ocenione')");
+                sql: "\"Type\" <> 0 OR lower(btrim(\"Name\")) NOT IN ('favorites', 'favourites', 'watched', 'seen', 'watchlist', 'to watch', 'rated', 'ratedmovies', 'rated movies', 'ulubione', 'obejrzane', 'do obejrzenia', 'ocenione')"
+            );
 
             migrationBuilder.AddCheckConstraint(
                 name: "CK_UserLists_Name_NotBlank",
                 schema: "public",
                 table: "UserLists",
-                sql: "length(btrim(\"Name\")) > 0");
+                sql: "length(btrim(\"Name\")) > 0"
+            );
         }
     }
 }

@@ -1,5 +1,5 @@
 ﻿using System.Text.Json.Serialization;
-using WatchNet.Models.Dtos.Tmdb;
+using WatchNet.Models.Dtos.Tmdb.Converters;
 
 namespace WatchNet.Models.Dtos.Tmdb;
 
@@ -8,41 +8,28 @@ public record TmdbTvEpisodeDto
     [JsonPropertyName("id")]
     public int TmdbId { get; init; }
 
-    [JsonPropertyName("show_id")]
-    public int? ShowId { get; init; }
-
-    [JsonPropertyName("external_ids")]
-    public ExternalIds? ExternalIds { get; init; }
-
-    public string ImdbId => ExternalIds?.ImdbId ?? string.Empty;
-
-    [JsonPropertyName("name")]
-    public string EpisodeName { get; init; } = string.Empty;
-
-    [JsonPropertyName("production_code")]
-    public string? ProductionCode { get; init; }
-
-    [JsonPropertyName("overview")]
-    public string? Overview { get; init; }
-
-    [JsonPropertyName("air_date")]
-    public DateOnly AirDate { get; init; }
+    [JsonPropertyName("season_number")]
+    public int SeasonNumber { get; init; }
 
     [JsonPropertyName("episode_number")]
     public int EpisodeNumber { get; init; }
 
-    [JsonPropertyName("season_number")]
-    public int SeasonNumber { get; init; }
+    [JsonPropertyName("name")]
+    public string EpisodeName { get; init; } = string.Empty;
+
+    [JsonPropertyName("air_date")]
+    [JsonConverter(typeof(NullableDateOnlyJsonConverter))]
+    public DateOnly? AirDate { get; init; }
 
     [JsonPropertyName("runtime")]
-    public int Runtime { get; init; }
+    public int? Runtime { get; init; }
+
+    [JsonPropertyName("overview")]
+    public string? Overview { get; init; }
 
     [JsonPropertyName("still_path")]
     public string? StillPath { get; init; }
 
-    [JsonPropertyName("crew")]
-    public List<TmdbCrewMemberDto?>? Crew { get; init; }
-
-    [JsonPropertyName("guest_stars")]
-    public List<TmdbCastMemberDto?>? GuestStars { get; init; }
+    [JsonPropertyName("vote_average")]
+    public double VoteAverage { get; init; }
 }

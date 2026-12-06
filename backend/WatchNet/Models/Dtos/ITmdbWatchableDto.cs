@@ -1,4 +1,3 @@
-using WatchNet.Data.Enums;
 using WatchNet.Models.Dtos.Tmdb;
 
 namespace WatchNet.Models.Dtos;
@@ -9,7 +8,7 @@ public interface ITmdbWatchableDto : ITmdbMediaDto
     string? OriginalTitle { get; }
     string? PosterPath { get; }
     string? BackdropPath { get; }
-    DateOnly ReleaseDate { get; }
+    DateOnly? ReleaseDate { get; }
     string? Overview { get; }
     string? OriginalLanguage { get; }
     string? Homepage { get; }
