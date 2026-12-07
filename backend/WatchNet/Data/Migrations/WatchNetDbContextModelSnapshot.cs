@@ -376,6 +376,11 @@ namespace WatchNet.Data.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasDefaultValueSql("CURRENT_TIMESTAMP");
 
+                    b.Property<int>("Method")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
                     b.Property<string>("UserId")
                         .IsRequired()
                         .HasColumnType("text");
@@ -384,7 +389,10 @@ namespace WatchNet.Data.Migrations
 
                     b.HasIndex("UserId", "LoginTime");
 
-                    b.ToTable("UserLoginsHistory", "public");
+                    b.ToTable("UserLoginsHistory", "public", t =>
+                        {
+                            t.HasCheckConstraint("CK_UserLoginsHistory_Method_Valid", "\"Method\" IN (0, 1, 2)");
+                        });
                 });
 
             modelBuilder.Entity("WatchNet.Data.Entities.WatchNetUser", b =>

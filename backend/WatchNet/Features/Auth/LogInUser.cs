@@ -56,7 +56,7 @@ public class LoginUser
                 if (!signInResult.Succeeded)
                     return Results.Unauthorized();
 
-                await dbContext.CreateUserLoginEventAsync(user.Id, ct);
+                await dbContext.CreateUserLoginEventAsync(user.Id, Data.Enums.LoginMethod.Credentials, ct);
 
                 var roles = await userManager.GetRolesAsync(user);
 

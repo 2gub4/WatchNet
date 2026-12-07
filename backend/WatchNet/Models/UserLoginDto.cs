@@ -2,17 +2,18 @@
 using System.Linq.Expressions;
 using System.Net;
 using WatchNet.Data.Entities;
+using WatchNet.Data.Enums;
 using WatchNet.Shared.Services.Email;
 
 namespace WatchNet.Models;
 
-public record UserLoginDto(long Id, string UserId, DateTime LoginTime)
+public record UserLoginDto(long Id, string UserId, DateTime LoginTime, LoginMethod Method)
 {
     public static readonly Expression<Func<UserLogin, UserLoginDto>> Projection =
-        e => new UserLoginDto(e.Id, e.UserId, e.LoginTime);
+        e => new UserLoginDto(e.Id, e.UserId, e.LoginTime, e.Method);
 
     public static UserLoginDto FromEntity(UserLogin entity) =>
-        new(entity.Id, entity.UserId, entity.LoginTime);
+        new(entity.Id, entity.UserId, entity.LoginTime, entity.Method);
 
     public UserLogin ToEntity() =>
         new()
@@ -20,6 +21,7 @@ public record UserLoginDto(long Id, string UserId, DateTime LoginTime)
             Id = Id,
             UserId = UserId,
             LoginTime = LoginTime,
+            Method = Method
         };
 
     public override string ToString() =>
