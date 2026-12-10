@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
-using Microsoft.AspNetCore.Identity;
 using Hangfire;
+using Microsoft.AspNetCore.Identity;
 using WatchNet.Data;
 using WatchNet.Data.Entities;
 using WatchNet.Data.Enums;
@@ -31,7 +31,7 @@ public static class RegisterUser
         [EnumDataType(typeof(Language))] Language PreferredLanguage,
         int? BirthYear = null,
         bool SubscribesNewsletter = false,
-        bool IsProfilePublic = true
+        bool IsProfilePublic = false
     ) : IValidatableObject
     {
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
@@ -93,22 +93,22 @@ public static class RegisterUser
                             PreferredLanguage = request.PreferredLanguage,
                             BirthYear = request.BirthYear,
                             SubscribesNewsletter = request.SubscribesNewsletter,
-                            IsProfilePublic = false,
+                            IsProfilePublic = request.IsProfilePublic,
                         };
 
                         user.Lists = [.. DefaultUserListsFactory.CreateForUser(user.Id)];
 
                         if (
-                            await userManager.CreateAsync(user, request.Password)
-                            is { Succeeded: false } identityResult
+                            await userManager.CreateAsync(user, request.Password) is
+                            { Succeeded: false } identityResult
                         )
                         {
                             return (null, Results.BadRequest(identityResult.Errors));
                         }
 
                         if (
-                            await userManager.AddToRoleAsync(user, Roles.User)
-                            is { Succeeded: false } roleAdditionResult
+                            await userManager.AddToRoleAsync(user, Roles.User) is
+                            { Succeeded: false } roleAdditionResult
                         )
                         {
                             return (null, Results.BadRequest(roleAdditionResult.Errors));

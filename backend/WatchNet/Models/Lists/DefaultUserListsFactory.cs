@@ -18,7 +18,7 @@ public static class DefaultUserListsFactory
                 UserId = userId,
                 Name = "Favorites",
                 Type = ListType.Favorites,
-                Color = ListColors.Default, //lub ustalony red
+                Color = ListColors.Default, //lub ustalony czerwony
                 Description = "Your favorite movies and tv shows!",
                 CreationTime = now,
             },

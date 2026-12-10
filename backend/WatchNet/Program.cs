@@ -1,7 +1,6 @@
 using Hangfire;
 using WatchNet;
 using WatchNet.Data;
-using WatchNet.Features;
 using WatchNet.Features.Auth;
 using WatchNet.Features.Explore;
 using WatchNet.Features.Media.Movies;
@@ -68,7 +67,7 @@ app.UseRateLimiter();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapTestEndpoints();
+    //app.MapTestEndpoints();
     app.UseHangfireDashboard("/hangfire");
 }
 

@@ -1,7 +1,7 @@
-﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Identity;
 using WatchNet.Shared.Auth.AuthorizationHandlers;
 
 namespace WatchNet.Shared.Auth;
@@ -30,15 +30,12 @@ public static class AuthExtensions
                 options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
             })
             .AddJwtBearer()
-            .AddCookie(
-                IdentityConstants.ExternalScheme,
-                options =>
-                {
-                    options.Cookie.HttpOnly = true;
-                    options.Cookie.SameSite = SameSiteMode.Lax;
-                    options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
-                }
-            )
+            .AddCookie(IdentityConstants.ExternalScheme, options =>
+            {
+                options.Cookie.HttpOnly = true;
+                options.Cookie.SameSite = SameSiteMode.Lax;
+                options.ExpireTimeSpan = TimeSpan.FromMinutes(5);
+            })
             .AddGoogle(options =>
             {
                 options.SignInScheme = IdentityConstants.ExternalScheme;

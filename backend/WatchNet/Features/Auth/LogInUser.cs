@@ -1,8 +1,8 @@
 using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
-using System.Security.Cryptography;
 using Hangfire;
 using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Facebook;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -66,7 +66,7 @@ public class LoginUser
                 if (!signInResult.Succeeded)
                     return Results.Unauthorized();
 
-                await dbContext.CreateUserLoginEventAsync(user.Id, ct);
+                await dbContext.CreateUserLoginEventAsync(user.Id, ct); //uzupełnić login method po merge na main!!
 
                 var roles = await userManager.GetRolesAsync(user);
 
@@ -93,7 +93,9 @@ public class LoginUser
                     );
 
                     if (string.IsNullOrEmpty(callbackUrl))
-                        return Results.InternalServerError("Failed to generate Google callback URL.");
+                        return Results.InternalServerError(
+                            "Failed to generate Google callback URL."
+                        );
 
                     var properties = signInManager.ConfigureExternalAuthenticationProperties(
                         provider: GoogleDefaults.AuthenticationScheme,
@@ -136,7 +138,9 @@ public class LoginUser
                     var email = loginInfo.Principal.FindFirstValue(ClaimTypes.Email)?.Trim();
 
                     if (string.IsNullOrWhiteSpace(email))
-                        return Results.BadRequest("Google account did not provide an email address.");
+                        return Results.BadRequest(
+                            "Google account did not provide an email address."
+                        );
 
                     var emailVerifiedClaim = loginInfo.Principal.FindFirstValue(
                         AuthExtensions.EmailVerifiedClaimType
@@ -150,7 +154,6 @@ public class LoginUser
                         return Results.BadRequest("Google account email is not verified.");
                     }
 
-                    // TODO: Docelowo przenieść poniższą logikę rejestracji/łączenia kont i wydawania JWT do IAuthService
                     var isNewUser = false;
                     var sendActivationEmail = false;
 
@@ -171,7 +174,7 @@ public class LoginUser
                                     bool ActivatedNow,
                                     IResult? Error
                                 )>(
-                                    async innerCt =>
+                                    async _ =>
                                     {
                                         var targetUser = await userManager.FindByIdAsync(
                                             existingUserByEmail.Id
@@ -184,41 +187,26 @@ public class LoginUser
 
                                         if (wasUnconfirmed)
                                         {
-                                            if (await userManager.HasPasswordAsync(targetUser))
+                                            if (
+                                                await userManager.HasPasswordAsync(targetUser)
+                                                && await userManager.RemovePasswordAsync(targetUser)
+                                                    is { Succeeded: false } removePasswordResult
+                                            )
                                             {
-                                                var removePasswordResult =
-                                                    await userManager.RemovePasswordAsync(
-                                                        targetUser
-                                                    );
-
-                                                if (!removePasswordResult.Succeeded)
-                                                {
-                                                    await dbContext.Database.RollbackTransactionAsync(
-                                                        innerCt
-                                                    );
-                                                    dbContext.ChangeTracker.Clear();
-                                                    return (
-                                                        null,
-                                                        false,
-                                                        Results.BadRequest(
-                                                            removePasswordResult.Errors
-                                                        )
-                                                    );
-                                                }
+                                                return (
+                                                    null,
+                                                    false,
+                                                    Results.BadRequest(removePasswordResult.Errors)
+                                                );
                                             }
 
                                             targetUser.EmailConfirmed = true;
 
-                                            var updateResult = await userManager.UpdateAsync(
-                                                targetUser
-                                            );
-
-                                            if (!updateResult.Succeeded)
+                                            if (
+                                                await userManager.UpdateAsync(targetUser) is
+                                                { Succeeded: false } updateResult
+                                            )
                                             {
-                                                await dbContext.Database.RollbackTransactionAsync(
-                                                    innerCt
-                                                );
-                                                dbContext.ChangeTracker.Clear();
                                                 return (
                                                     null,
                                                     false,
@@ -227,17 +215,14 @@ public class LoginUser
                                             }
                                         }
 
-                                        var addLoginResult = await userManager.AddLoginAsync(
-                                            targetUser,
-                                            loginInfo
-                                        );
-
-                                        if (!addLoginResult.Succeeded)
+                                        if (
+                                            await userManager.AddLoginAsync(
+                                                targetUser,
+                                                loginInfo
+                                            ) is
+                                            { Succeeded: false } addLoginResult
+                                        )
                                         {
-                                            await dbContext.Database.RollbackTransactionAsync(
-                                                innerCt
-                                            );
-                                            dbContext.ChangeTracker.Clear();
                                             return (
                                                 null,
                                                 false,
@@ -247,7 +232,8 @@ public class LoginUser
 
                                         return (targetUser, wasUnconfirmed, null);
                                     },
-                                    ct
+                                    ct,
+                                    shouldCommit: r => r.Error is null
                                 );
 
                             if (linkError is not null)
@@ -258,27 +244,27 @@ public class LoginUser
                         }
                         else
                         {
+                            var generatedUsername = await AuthService.GenerateUniqueUsernameAsync(
+                                email,
+                                userManager
+                            );
+
                             var (createdUser, registerError) =
                                 await dbContext.ExecuteInTransactionAsync<(
                                     WatchNetUser? User,
                                     IResult? Error
                                 )>(
-                                    async innerCt =>
+                                    async _ =>
                                     {
-                                        var generatedUsername = await authService.GenerateUniqueUsernameAsync(
-                                            email,
-                                            userManager
-                                        );
-
                                         var rawFullName = loginInfo
                                             .Principal.FindFirstValue(ClaimTypes.Name)
                                             ?.Trim();
 
-                                        var fullName = string.IsNullOrWhiteSpace(rawFullName)
-                                            ? null
+                                        var fullName =
+                                            string.IsNullOrWhiteSpace(rawFullName) ? null
                                             : rawFullName.Length > UserConstraints.FullNameMaxLength
                                                 ? rawFullName[..UserConstraints.FullNameMaxLength]
-                                                : rawFullName;
+                                            : rawFullName;
 
                                         var newUser = new WatchNetUser
                                         {
@@ -290,66 +276,45 @@ public class LoginUser
                                             PreferredLanguage = Language.Polish,
                                             BirthYear = null,
                                             SubscribesNewsletter = false,
-                                            IsProfilePublic = true,
+                                            IsProfilePublic = false,
                                         };
 
-                                        var createResult = await userManager.CreateAsync(newUser);
+                                        newUser.Lists =
+                                        [
+                                            .. DefaultUserListsFactory.CreateForUser(newUser.Id),
+                                        ];
 
-                                        if (!createResult.Succeeded)
+                                        if (
+                                            await userManager.CreateAsync(newUser) is
+                                            { Succeeded: false } createResult
+                                        )
                                         {
-                                            await dbContext.Database.RollbackTransactionAsync(
-                                                innerCt
-                                            );
-                                            dbContext.ChangeTracker.Clear();
                                             return (null, Results.BadRequest(createResult.Errors));
                                         }
 
-                                        var roleResult = await userManager.AddToRoleAsync(
-                                            newUser,
-                                            Roles.User
-                                        );
-
-                                        if (!roleResult.Succeeded)
+                                        if (
+                                            await userManager.AddToRoleAsync(newUser, Roles.User) is
+                                            { Succeeded: false } roleResult
+                                        )
                                         {
-                                            await dbContext.Database.RollbackTransactionAsync(
-                                                innerCt
-                                            );
-
-                                            dbContext.ChangeTracker.Clear();
                                             return (null, Results.BadRequest(roleResult.Errors));
                                         }
 
-                                        var addLoginResult = await userManager.AddLoginAsync(
-                                            newUser,
-                                            loginInfo
-                                        );
-
-                                        if (!addLoginResult.Succeeded)
+                                        if (
+                                            await userManager.AddLoginAsync(newUser, loginInfo) is
+                                            { Succeeded: false } addLoginResult
+                                        )
                                         {
-                                            await dbContext.Database.RollbackTransactionAsync(
-                                                innerCt
-                                            );
-
-                                            dbContext.ChangeTracker.Clear();
                                             return (
                                                 null,
                                                 Results.BadRequest(addLoginResult.Errors)
                                             );
                                         }
 
-                                        var defaultLists = DefaultUserListsFactory.CreateForUser(
-                                            newUser.Id
-                                        );
-
-                                        await dbContext.UserLists.AddRangeAsync(
-                                            defaultLists,
-                                            innerCt
-                                        );
-                                        await dbContext.SaveChangesAsync(innerCt);
-
                                         return (newUser, null);
                                     },
-                                    ct
+                                    ct,
+                                    shouldCommit: r => r.Error is null
                                 );
 
                             if (registerError is not null)
@@ -383,7 +348,7 @@ public class LoginUser
                     var roles = await userManager.GetRolesAsync(user);
                     var accessToken = tokenService.GenerateJwtToken(user, roles);
 
-                    // TODO: Gdy powstanie frontend, zastąpić zwrot JSONa redirectem 
+                    // TODO: Gdy powstanie frontend, zastąpić redirectem
                     return Results.Ok(
                         new
                         {

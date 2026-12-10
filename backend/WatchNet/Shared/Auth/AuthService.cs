@@ -1,7 +1,7 @@
-﻿using Hangfire;
-using Microsoft.AspNetCore.Identity;
-using System.Security.Claims;
+﻿using System.Security.Claims;
 using System.Security.Cryptography;
+using Hangfire;
+using Microsoft.AspNetCore.Identity;
 using WatchNet.Data;
 using WatchNet.Data.Entities;
 using WatchNet.Shared.Validation;
@@ -14,34 +14,35 @@ public sealed class AuthService(
     UserManager<WatchNetUser> userManager,
     SignInManager<WatchNetUser> signInManager,
     IWatchNetDbContext dbContext,
-    ITokenService tokenService,
-    IBackgroundJobClient backgroundJobClient
+    ITokenService tokenService
 ) : IAuthService
 {
     private readonly UserManager<WatchNetUser> _userManager = userManager;
     private readonly SignInManager<WatchNetUser> _signInManager = signInManager;
     private readonly IWatchNetDbContext _dbContext = dbContext;
     private readonly ITokenService _tokenService = tokenService;
-    private readonly IBackgroundJobClient _backgroundJobClient = backgroundJobClient;
 
-    public Task RegisterUserAsync(RegistrationRequest request, HttpContext context, CancellationToken ct = default)
+    public Task RegisterUserAsync(RegistrationRequest request, CancellationToken ct = default)
     {
         throw new NotImplementedException();
     }
-    
 
     public async Task LoginUserAsync(LoginRequest request, CancellationToken ct = default)
     {
-
+        throw new NotImplementedException();
     }
 
-
-    public Task LoginWithExternalProvider(ExternalLoginInfo loginInfo, string? returnUrl, CancellationToken ct)
+    public Task LoginWithExternalProvider(
+        ExternalLoginInfo loginInfo,
+        string? returnUrl,
+        CancellationToken ct
+    )
     {
         throw new NotImplementedException();
     }
 
-    public async Task<string> GenerateUniqueUsernameAsync(
+    //zmienić na private jak wyciągnę tu logikę tworzenia usera albo zignoruję i to będzie uzupełniane na froncie
+    public static async Task<string> GenerateUniqueUsernameAsync(
         string email,
         UserManager<WatchNetUser> userManager
     )

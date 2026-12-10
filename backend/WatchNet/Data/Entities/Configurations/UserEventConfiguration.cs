@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace WatchNet.Data.Entities.Configurations;
 
-public sealed class UserLoginConfiguration : IEntityTypeConfiguration<UserLogin>
+public sealed class UserEventConfiguration : IEntityTypeConfiguration<UserLogin>
 {
     public void Configure(EntityTypeBuilder<UserLogin> builder)
     {
