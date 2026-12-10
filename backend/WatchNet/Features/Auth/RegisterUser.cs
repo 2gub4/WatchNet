@@ -5,6 +5,7 @@ using WatchNet.Data;
 using WatchNet.Data.Entities;
 using WatchNet.Data.Enums;
 using WatchNet.Models.Lists;
+using WatchNet.Shared.Auth;
 using WatchNet.Shared.Validation;
 
 namespace WatchNet.Features.Auth;
@@ -30,7 +31,7 @@ public static class RegisterUser
         [EnumDataType(typeof(Language))] Language PreferredLanguage,
         int? BirthYear = null,
         bool SubscribesNewsletter = false,
-        bool IsProfilePublic = true
+        bool IsProfilePublic = false
     ) : IValidatableObject
     {
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
@@ -61,6 +62,7 @@ public static class RegisterUser
                 LinkGenerator linkGenerator,
                 IWatchNetDbContext dbContext,
                 IBackgroundJobClient backgroundJobClient,
+                IAuthService authService,
                 CancellationToken ct
             ) =>
             {
@@ -74,13 +76,13 @@ public static class RegisterUser
                 if (existingEmail is not null)
                     return Results.BadRequest("An account bound to this email already exists");
 
-                var (requester, registrationError) = await dbContext.ExecuteInTransactionAsync<(
+                var (newUser, registrationError) = await dbContext.ExecuteInTransactionAsync<(
                     WatchNetUser? User,
                     IResult? Error
                 )>(
-                    async innerCt =>
+                    async _ =>
                     {
-                        var requester = new WatchNetUser
+                        var user = new WatchNetUser
                         {
                             Email = request.Email.Trim(),
                             UserName = request.Username.Trim(),
@@ -94,38 +96,28 @@ public static class RegisterUser
                             IsProfilePublic = request.IsProfilePublic,
                         };
 
-                        var identityResult = await userManager.CreateAsync(
-                            requester,
-                            request.Password
-                        );
+                        user.Lists = [.. DefaultUserListsFactory.CreateForUser(user.Id)];
 
-                        if (!identityResult.Succeeded)
+                        if (
+                            await userManager.CreateAsync(user, request.Password) is
+                            { Succeeded: false } identityResult
+                        )
                         {
-                            await dbContext.Database.RollbackTransactionAsync(innerCt);
-                            dbContext.ChangeTracker.Clear();
                             return (null, Results.BadRequest(identityResult.Errors));
                         }
 
-                        var roleAdditionResult = await userManager.AddToRoleAsync(
-                            requester,
-                            Roles.User
-                        );
-
-                        if (!roleAdditionResult.Succeeded)
+                        if (
+                            await userManager.AddToRoleAsync(user, Roles.User) is
+                            { Succeeded: false } roleAdditionResult
+                        )
                         {
-                            await dbContext.Database.RollbackTransactionAsync(innerCt);
-                            dbContext.ChangeTracker.Clear();
                             return (null, Results.BadRequest(roleAdditionResult.Errors));
                         }
 
-                        var defaultLists = DefaultUserListsFactory.CreateForUser(requester.Id);
-
-                        await dbContext.UserLists.AddRangeAsync(defaultLists, innerCt);
-                        await dbContext.SaveChangesAsync(innerCt);
-
-                        return (requester, null);
+                        return (user, null);
                     },
-                    ct
+                    ct,
+                    shouldCommit: r => r.Error is null
                 );
 
                 if (registrationError is not null)
@@ -133,7 +125,7 @@ public static class RegisterUser
 
                 await AuthEmailDispatcher.EnqueueEmailConfirmationAsync(
                     context,
-                    requester!,
+                    newUser!,
                     userManager,
                     linkGenerator,
                     backgroundJobClient

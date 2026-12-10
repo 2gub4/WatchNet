@@ -125,7 +125,8 @@ public static class RatingsQueries
 
                 return RatingStatus.Deleted;
             },
-            ct
+            ct,
+            shouldCommit: status => status == RatingStatus.Deleted
         );
 
     public static Task<Rating?> FindUserRatingAsync(

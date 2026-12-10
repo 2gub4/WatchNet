@@ -35,7 +35,7 @@ public static class UserProfileQueries
 
         var ratings = await dbContext
             .Ratings.AsNoTracking()
-            .Where(r => r.User.UserName == username)
+            .Where(r => r.User.UserName == username && r.User.IsProfilePublic)
             .OrderByDescending(r => r.CreatedAt)
             .Select(RatingDto.Projection)
             .ToListAsync(ct);
