@@ -607,4 +607,6 @@ Thumbs.db
 appsettings.Development.json
 appsettings.json
 docs/angular_frontend_strategy.md
+dist/
+out-tsc/
 
