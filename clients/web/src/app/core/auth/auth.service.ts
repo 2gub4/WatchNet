@@ -2,76 +2,76 @@ import { HttpClient } from '@angular/common/http';
 import { Service, computed, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { environment } from '@env/environment';
-import { CurrentUserClaims, LoginRequest, LoginResponse, RegistrationRequest } from '@models';
+import { LoginRequest, LoginResponse, RegistrationRequest } from '@models';
 import { LocalStorageService } from '@shared/storage/local-storage.service';
-
-export type AuthModalMode = 'login' | 'register' | 'forgot-password';
 
 export interface AuthTokensPayload {
   readonly tokenValue: string;
   readonly expirationTime: string;
 }
 
+export type JwtPayloadClaims = Readonly<Record<string, unknown>>;
+
 const ACCESS_TOKEN_STORAGE_KEY = 'wn_access_token';
 const ACCESS_EXPIRES_STORAGE_KEY = 'wn_access_expires_at';
+const DOTNET_ROLE_CLAIM = `http://schemas.microsoft.com/ws/2008/06/identity/claims/role`;
 
 @Service()
 export class AuthService {
-  
   private readonly http = inject(HttpClient);
   private readonly storage = inject(LocalStorageService);
 
   readonly #accessToken = signal<string | null>(
-    this.storage.getItem<string>(ACCESS_TOKEN_STORAGE_KEY)
+    this.storage.getItem<string>(ACCESS_TOKEN_STORAGE_KEY),
   );
 
   readonly #accessTokenExpiresAt = signal<string | null>(
     this.storage.getItem<string>(ACCESS_EXPIRES_STORAGE_KEY),
   );
 
-  readonly #currentUser = signal<CurrentUserClaims | null>(null);
-
-  readonly #authModalMode = signal<AuthModalMode | null>(null);
-
-  readonly #pendingReturnUrl = signal<string | null>(null);
-
   readonly accessToken = this.#accessToken.asReadonly();
 
-  readonly currentUser = this.#currentUser.asReadonly();
-
-  readonly authModalMode = this.#authModalMode.asReadonly();
-
-  readonly pendingReturnUrl = this.#pendingReturnUrl.asReadonly();
-
-  
   readonly isAuthenticated = computed<boolean>(() => {
     const token = this.#accessToken();
-    return (token != null && !this.isJwtExpired());
+    return token != null && !this.isJwtExpired();
   });
 
-  
+  readonly tokenClaims = computed<JwtPayloadClaims | null>(() => {
+    const token = this.#accessToken();
+    if (!token || !this.isAuthenticated()) {
+      return null;
+    }
+    return decodeJwtPayload(token);
+  });
+
+  readonly userId = computed<string | null>(() => {
+    const sub = this.tokenClaims()?.['sub'];
+    return typeof sub === 'string' ? sub : null;
+  });
+
+  readonly roles = computed<readonly string[]>(() => {
+    const claims = this.tokenClaims();
+    if (!claims) return [];
+
+    const rawRoles = claims['role'] ?? claims[DOTNET_ROLE_CLAIM];
+    if (Array.isArray(rawRoles)) {
+      return rawRoles.filter((r): r is string => typeof r === 'string');
+    }
+    return typeof rawRoles === 'string' ? [rawRoles] : [];
+  });
+
   private isJwtExpired(): boolean {
     const expirationTime = this.#accessTokenExpiresAt();
     if (!expirationTime) return true;
-    return (Date.parse(expirationTime) <= Date.now())
-  };
-  
+    return Date.parse(expirationTime) <= Date.now();
+  }
+
   getJwtToken(): string | null {
     return this.#accessToken();
   }
 
-  openAuthModal(mode: AuthModalMode = 'login', returnUrl: string | null = null): void {
-    this.#pendingReturnUrl.set(returnUrl);
-    this.#authModalMode.set(mode);
-  }
-
-  switchAuthModalMode(mode: AuthModalMode): void {
-    this.#authModalMode.set(mode);
-  }
-
-  closeAuthModal(): void {
-    this.#authModalMode.set(null);
-    this.#pendingReturnUrl.set(null);
+  hasRole(role: string): boolean {
+    return this.roles().includes(role);
   }
 
   login(payload: LoginRequest): Observable<LoginResponse> {
@@ -84,12 +84,6 @@ export class AuthService {
     return this.http.post(`${environment.apiUrl}/auth/register`, payload, {
       responseType: 'text',
     });
-  }
-
-  fetchCurrentUser(): Observable<CurrentUserClaims> {
-    return this.http
-      .get<CurrentUserClaims>(`${environment.apiUrl}/me`)
-      .pipe(tap((claims) => this.#currentUser.set(claims)));
   }
 
   getGoogleLoginUrl(returnUrl = '/movies'): string {
@@ -107,8 +101,30 @@ export class AuthService {
   logout(): void {
     this.#accessToken.set(null);
     this.#accessTokenExpiresAt.set(null);
-    this.#currentUser.set(null);
     this.storage.removeItem(ACCESS_TOKEN_STORAGE_KEY);
     this.storage.removeItem(ACCESS_EXPIRES_STORAGE_KEY);
+  }
+}
+
+function decodeJwtPayload(token: string): JwtPayloadClaims | null {
+  const parts = token.split('.');
+  if (parts.length !== 3) {
+    return null;
+  }
+
+  try {
+    const base64Url = parts[1];
+    const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = base64.padEnd(Math.ceil(base64.length / 4) * 4, '=');
+    const binary = atob(padded);
+    const bytes = Uint8Array.from(binary, (char) => char.charCodeAt(0));
+    const json = new TextDecoder().decode(bytes);
+    const parsed: unknown = JSON.parse(json);
+
+    return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
+      ? (parsed as JwtPayloadClaims)
+      : null;
+  } catch {
+    return null;
   }
 }

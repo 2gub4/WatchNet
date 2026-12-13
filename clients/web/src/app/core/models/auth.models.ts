@@ -45,3 +45,19 @@ export interface ChangePasswordRequest {
 }
 
 export type CurrentUserClaims = Readonly<Record<string, string>>;
+
+export type CurrentUserData = {
+  readonly claims: Record<string, string>;
+  readonly userInfo: Record<string, string>;
+  readonly stats: CurrentUserStats;
+}
+
+export interface CurrentUserStats {
+  readonly registrationDate: string;
+  readonly totalSignIns: number;
+  readonly sharedRatings: number;
+  readonly listsCount: number;
+  readonly totalFavourites: number;
+  readonly moviesWatched: number;
+  readonly tvSeriesWatched: number;
+}
