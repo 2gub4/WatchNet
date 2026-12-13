@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@import "@angular/cdk/overlay-prebuilt.css";
+
+@theme {
+  --color-canvas: #121212;
+  --color-surface: #212121;
+  --color-elevated: #282828;
+  --color-input: #333333;
+
+  --color-brand-purple: #7f52ff;
+  --color-brand-purple-hover: #9470ff;
+  --color-brand-purple-muted: rgba(127, 82, 255, 0.16);
+  --color-accent-pink: #efb8c8;
+
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #b3b3b3;
+  --color-text-muted: #727272;
+  --color-status-selected: #1ed760;
+  --color-status-danger: #f44336;
+  --color-border-subtle: rgba(255, 255, 255, 0.08);
+}
+
+:root {
+  color-scheme: dark;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(127, 82, 255, 0.45) transparent;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  min-height: 100dvh;
+  background-color: var(--color-canvas);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand-purple);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: rgba(127, 82, 255, 0.45);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--color-brand-purple);
+}
+
+@keyframes wn-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.wn-skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--color-surface) 25%,
+    var(--color-elevated) 50%,
+    var(--color-surface) 75%
+  );
+  background-size: 200% 100%;
+  animation: wn-shimmer 1.5s ease-in-out infinite;
+}

@@ -1,0 +1,12 @@
+{
+  "recommendations": [
+    "Angular.ng-template",
+    "bradlc.vscode-tailwindcss",
+    "vitest.explorer"
+  ],
+  "unwantedRecommendations": [
+    "ms-vscode.vscode-typescript-tslint-plugin",
+    "johnpapa.angular2",
+    "lucono.karma-test-explorer"
+  ]
+}
