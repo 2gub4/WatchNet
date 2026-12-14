@@ -4,6 +4,7 @@ using Microsoft.Extensions.Options;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 using WatchNet.Data.Entities;
+using WatchNet.Data.Enums;
 
 namespace WatchNet.Shared.Auth;
 

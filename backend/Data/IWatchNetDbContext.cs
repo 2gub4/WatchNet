@@ -7,6 +7,7 @@ namespace WatchNet.Data
 {
     public interface IWatchNetDbContext
     {
+        DbSet<WatchNetUser> Users { get; }
         DbSet<UserList> UserLists { get; }
         DbSet<ListItem> ListItems { get; }
         DbSet<MediaItem> MediaItems { get; }
