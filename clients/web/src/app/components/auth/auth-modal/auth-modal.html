@@ -1,0 +1,33 @@
+@if (service.isOpen()) {
+  <div
+    class="modal-backdrop"
+    (mousedown)="onBackdropMouseDown($event)"
+    (click)="onBackdropClick($event)"
+  >
+    <div
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      cdkTrapFocus
+      [cdkTrapFocusAutoCapture]="true"
+      (input)="onFormInteraction($event)"
+      (change)="onFormInteraction($event)"
+    >
+      <button type="button" class="close-btn" (click)="service.close()" aria-label="Zamknij">
+        ✕
+      </button>
+
+      @switch (service.mode()) {
+        @case ('login') {
+          <wn-login-form />
+        }
+        @case ('register') {
+          <wn-register-form />
+        }
+        @case ('forgot-password') {
+          <wn-forgot-password-form />
+        }
+      }
+    </div>
+  </div>
+}

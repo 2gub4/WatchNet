@@ -9,7 +9,12 @@
   </div>
   <div class="buttons">
     <div class="account">
-      <button>mój profil</button>
+      @if (username(); as name) {
+        <a [routerLink]="['/user', name]">{{ name! }}</a>
+      }
+      @else {
+        <button (click)="openLoginModal()">Zaloguj się / Dołącz</button>
+      }
     </div>
   </div>
 </div>

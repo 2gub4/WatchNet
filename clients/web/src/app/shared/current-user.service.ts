@@ -8,14 +8,16 @@ import { environment } from '@env/environment';
 export class CurrentUserService {
   private readonly authService = inject(AuthService);
 
-  readonly #userRes = httpResource</*CurrentUserData |*/ CurrentUserClaims | null>(
+  readonly #userRes = httpResource<CurrentUserData| null>(
     () => (this.authService.isAuthenticated() ? `${environment.apiUrl}/me` : undefined),
     { defaultValue: null },
   );
 
-  readonly user = computed</*CurrentUserData*/ CurrentUserClaims | null>(() =>
+  readonly user = computed<CurrentUserData | null>(() =>
     this.#userRes.hasValue() ? this.#userRes.value() : null,
   );
+
+  readonly username = this.authService.username;
 
   readonly isLoading = this.#userRes.isLoading;
   readonly error = this.#userRes.error;
@@ -25,12 +27,12 @@ export class CurrentUserService {
     this.#userRes.reload();
   }
 
-  setUser(user: /*CurrentUserData*/ CurrentUserClaims): void {
+  setUser(user: CurrentUserData): void {
     this.#userRes.set(user);
   }
 
-  // patchUser(userPartial: Partial<CurrentUserData>): void {
-  //   if (!this.#userRes.hasValue()) return;
-  //   this.#userRes.update((curr) => (curr ? { ...curr, ...userPartial } : curr));
-  // }
+  patchUser(userPartial: Partial<CurrentUserData>): void {
+    if (!this.#userRes.hasValue()) return;
+    this.#userRes.update((curr) => (curr ? { ...curr, ...userPartial } : curr));
+  }
 }

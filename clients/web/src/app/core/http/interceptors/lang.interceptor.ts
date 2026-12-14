@@ -6,7 +6,7 @@ export const langInterceptor: HttpInterceptorFn = (req, next) => {
   if (req.headers.has('Accept-Language')) return next(req);
 
   const availableLangs: string[] = ["en-US", "pl-PL"];
-  let lang = "lang"; //inject(UserService).getLang() // z serwisu związanego z użytkowniekim lub innego miejsca pobrać informacje o języku na froncie
+  let lang = "pl-PL"; //inject(UserService).getLang() // z serwisu związanego z użytkowniekim lub innego miejsca pobrać informacje o języku na froncie
   
   const newReq = req.clone({
     headers: req.headers.append(

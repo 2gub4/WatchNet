@@ -49,6 +49,11 @@ export class AuthService {
     return typeof sub === 'string' ? sub : null;
   });
 
+  readonly username = computed<string | null>(() => {
+    const nick = this.tokenClaims()?.['nickname'];
+    return typeof nick === 'string' ? nick : null;
+  });
+
   readonly roles = computed<readonly string[]>(() => {
     const claims = this.tokenClaims();
     if (!claims) return [];
