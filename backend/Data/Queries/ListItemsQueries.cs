@@ -19,7 +19,7 @@ public enum ListItemStatus
 
 public static class ListItemsQueries
 {
-    public static Task<ListItemStatus> AddItemToListAsync(
+    public static Task<(ListItemStatus Status, MediaItemDto? Item)> AddItemToListAsync(
         this IWatchNetDbContext dbContext,
         MediaItemDto mediaItemDto,
         int listId,
@@ -35,7 +35,7 @@ public static class ListItemsQueries
             mediaItemDto
         );
 
-    public static async Task<ListItemStatus> AddItemToListAsync(
+    public static async Task<(ListItemStatus Status, MediaItemDto? Item)> AddItemToListAsync(
         this IWatchNetDbContext dbContext,
         string userId,
         int listId,
@@ -48,10 +48,10 @@ public static class ListItemsQueries
         var listType = await dbContext.GetUserListTypeAsync(userId, listId, ct);
 
         if (listType is null)
-            return ListItemStatus.ListNotFound;
+            return (ListItemStatus.ListNotFound, null);
 
         if (listType == ListType.Rated)
-            return ListItemStatus.CannotModifyList;
+            return (ListItemStatus.CannotModifyList, null);
 
         var mediaItemId = await dbContext.FindMediaItemIdAsync(mediaType, tmdbId, ct);
 
@@ -71,14 +71,14 @@ public static class ListItemsQueries
                     .FirstOrDefaultAsync(ct);
 
                 if (conflictingType == ListType.Watched)
-                    return ListItemStatus.AlreadyWatched;
+                    return (ListItemStatus.AlreadyWatched, null);
 
                 if (conflictingType == ListType.ToWatch)
-                    return ListItemStatus.AlreadyInList;
+                    return (ListItemStatus.AlreadyInList, null);
             }
             else if (await dbContext.ListItemExistsAsync(listId, mediaItemId.Value, ct))
             {
-                return ListItemStatus.AlreadyInList;
+                return (ListItemStatus.AlreadyInList, null);
             }
         }
         else if (listType == ListType.ToWatch && mediaItemDto is not null)
@@ -87,14 +87,14 @@ public static class ListItemsQueries
         }
         else
         {
-            return ListItemStatus.MediaNotFound;
+            return (ListItemStatus.MediaNotFound, null);
         }
 
         try
         {
             if (listType == ListType.Watched)
             {
-                return await dbContext.ExecuteInTransactionAsync(
+                await dbContext.ExecuteInTransactionAsync(
                     async innerCt =>
                     {
                         dbContext.ListItems.Add(
@@ -108,22 +108,28 @@ public static class ListItemsQueries
                             mediaItemId.Value,
                             innerCt
                         );
-
-                        return ListItemStatus.Added;
                     },
                     ct
                 );
             }
+            else
+            {
+                dbContext.ListItems.Add(new ListItemDto(listId, mediaItemId.Value).ToEntity());
+                await dbContext.SaveChangesAsync(ct);
+            }
 
-            dbContext.ListItems.Add(new ListItemDto(listId, mediaItemId.Value).ToEntity());
-            await dbContext.SaveChangesAsync(ct);
+            var addedItem = await dbContext
+                .MediaItems.AsNoTracking()
+                .Where(m => m.Id == mediaItemId.Value)
+                .Select(MediaItemDto.Projection)
+                .FirstOrDefaultAsync(ct);
 
-            return ListItemStatus.Added;
+            return (ListItemStatus.Added, addedItem);
         }
         catch (DbUpdateException ex) when (ex.IsUniqueViolation())
         {
             dbContext.ChangeTracker.Clear();
-            return ListItemStatus.AlreadyInList;
+            return (ListItemStatus.AlreadyInList, null);
         }
     }
 

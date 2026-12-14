@@ -17,7 +17,7 @@ public enum RatingStatus
 
 public static class RatingsQueries
 {
-    public static async Task<RatingStatus> CreateRatingAsync(
+    public static async Task<(RatingStatus Status, RatingDto? Rating)> CreateRatingAsync(
         this IWatchNetDbContext dbContext,
         string userId,
         int tmdbId,
@@ -29,14 +29,14 @@ public static class RatingsQueries
         var mediaItemId = await dbContext.FindMediaItemIdAsync(mediaType, tmdbId, ct);
 
         if (mediaItemId is null)
-            return RatingStatus.MediaNotFound;
+            return (RatingStatus.MediaNotFound, null);
 
         if (await dbContext.RatingExistsAsync(userId, mediaItemId.Value, ct))
-            return RatingStatus.AlreadyRated;
+            return (RatingStatus.AlreadyRated, null);
 
         try
         {
-            return await dbContext.ExecuteInTransactionAsync(
+            var ratingId = await dbContext.ExecuteInTransactionAsync(
                 async innerCt =>
                 {
                     var toWatchListIdToClear = await dbContext.PrepareRatingListsSyncAsync(
@@ -45,7 +45,8 @@ public static class RatingsQueries
                         innerCt
                     );
 
-                    dbContext.Ratings.Add(ratingDto.ToEntity(userId, mediaItemId.Value));
+                    var rating = ratingDto.ToEntity(userId, mediaItemId.Value);
+                    dbContext.Ratings.Add(rating);
                     await dbContext.SaveChangesAsync(innerCt);
 
                     if (toWatchListIdToClear.HasValue)
@@ -58,18 +59,27 @@ public static class RatingsQueries
                             .ExecuteDeleteAsync(innerCt);
                     }
 
-                    return RatingStatus.Created;
+                    return rating.Id;
                 },
                 ct
             );
+
+            var createdRating = await dbContext
+                .Ratings.AsNoTracking()
+                .Where(r => r.Id == ratingId)
+                .Select(RatingDto.Projection)
+                .FirstOrDefaultAsync(ct);
+
+            return (RatingStatus.Created, createdRating);
         }
         catch (DbUpdateException ex) when (ex.IsUniqueViolation())
         {
-            return RatingStatus.AlreadyRated;
+            dbContext.ChangeTracker.Clear();
+            return (RatingStatus.AlreadyRated, null);
         }
     }
 
-    public static async Task<RatingStatus> UpdateRatingAsync(
+    public static async Task<(RatingStatus Status, RatingDto? Rating)> UpdateRatingAsync(
         this IWatchNetDbContext dbContext,
         string userId,
         int tmdbId,
@@ -81,7 +91,7 @@ public static class RatingsQueries
         var existingRating = await dbContext.FindUserRatingAsync(userId, tmdbId, mediaType, ct);
 
         if (existingRating is null)
-            return RatingStatus.NotFound;
+            return (RatingStatus.NotFound, null);
 
         existingRating.OverallScore = CreateRatingDto.NormalizeScore(ratingDto.OverallScore);
         existingRating.Comment = CreateRatingDto.NormalizeComment(ratingDto.Comment);
@@ -91,7 +101,13 @@ public static class RatingsQueries
 
         await dbContext.SaveChangesAsync(ct);
 
-        return RatingStatus.Updated;
+        var updatedRating = await dbContext
+            .Ratings.AsNoTracking()
+            .Where(r => r.Id == existingRating.Id)
+            .Select(RatingDto.Projection)
+            .FirstOrDefaultAsync(ct);
+
+        return (RatingStatus.Updated, updatedRating);
     }
 
     public static Task<RatingStatus> DeleteRatingAsync(

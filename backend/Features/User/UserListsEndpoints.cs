@@ -66,11 +66,14 @@ public static class UserListsEndpoints
                 if (userId is null)
                     return Results.Unauthorized();
 
-                var status = await dbContext.CreateUserListAsync(userId, listDto, ct);
+                var (status, createdList) = await dbContext.CreateUserListAsync(userId, listDto, ct);
 
                 return status switch
                 {
-                    UserListStatus.Created => Results.Created(),
+                    UserListStatus.Created => Results.Created(
+                        $"/user/lists/{createdList!.Id}",
+                        createdList
+                    ),
                     UserListStatus.NameAlreadyExists => Results.Conflict(
                         "A list with this name already exists."
                     ),
@@ -93,11 +96,16 @@ public static class UserListsEndpoints
                 if (userId is null)
                     return Results.Unauthorized();
 
-                var status = await dbContext.UpdateUserListAsync(userId, id, listDto, ct);
+                var (status, updatedList) = await dbContext.UpdateUserListAsync(
+                    userId,
+                    id,
+                    listDto,
+                    ct
+                );
 
                 return status switch
                 {
-                    UserListStatus.Updated => Results.Ok(),
+                    UserListStatus.Updated => Results.Ok(updatedList),
                     UserListStatus.NotFound => Results.NotFound(
                         "List not found or does not belong to the user."
                     ),
@@ -168,7 +176,7 @@ public static class UserListsEndpoints
                         "Media item in request body does not match route parameters."
                     );
 
-                var status = await dbContext.AddItemToListAsync(
+                var (status, addedItem) = await dbContext.AddItemToListAsync(
                     userId,
                     id,
                     parsedMediaType,
@@ -179,7 +187,7 @@ public static class UserListsEndpoints
 
                 return status switch
                 {
-                    ListItemStatus.Added => Results.Created(),
+                    ListItemStatus.Added => Results.Created($"/user/lists/{id}", addedItem),
                     ListItemStatus.ListNotFound => Results.NotFound(
                         "List not found or does not belong to the user."
                     ),

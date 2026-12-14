@@ -58,7 +58,7 @@ public static class ListsQueries
             .Select(UserListDetailsDto.Projection)
             .FirstOrDefaultAsync(ct);
 
-    public static async Task<UserListStatus> CreateUserListAsync(
+    public static async Task<(UserListStatus Status, UserListSummaryDto? List)> CreateUserListAsync(
         this IWatchNetDbContext dbContext,
         string userId,
         CreateUserListDto listDto,
@@ -74,22 +74,35 @@ public static class ListsQueries
             .ToListAsync(ct);
 
         var finalName = UserListNamePolicy.ResolveUniqueName(trimmedName, existingNames);
+        var entity = listDto.ToEntity(userId, finalName);
 
-        dbContext.UserLists.Add(listDto.ToEntity(userId, finalName));
+        dbContext.UserLists.Add(entity);
 
         try
         {
             await dbContext.SaveChangesAsync(ct);
-            return UserListStatus.Created;
+
+            var createdList = new UserListSummaryDto(
+                entity.Id,
+                entity.Name,
+                entity.Type,
+                entity.Color,
+                entity.Description,
+                entity.CreationTime,
+                entity.IsPublic,
+                ItemCount: 0
+            );
+
+            return (UserListStatus.Created, createdList);
         }
         catch (DbUpdateException ex) when (ex.IsUniqueViolation())
         {
             dbContext.ChangeTracker.Clear();
-            return UserListStatus.NameAlreadyExists;
+            return (UserListStatus.NameAlreadyExists, null);
         }
     }
 
-    public static async Task<UserListStatus> UpdateUserListAsync(
+    public static async Task<(UserListStatus Status, UserListSummaryDto? List)> UpdateUserListAsync(
         this IWatchNetDbContext dbContext,
         string userId,
         int listId,
@@ -100,7 +113,7 @@ public static class ListsQueries
         var list = await dbContext.FindUserListByIdAsync(userId, listId, ct);
 
         if (list is null)
-            return UserListStatus.NotFound;
+            return (UserListStatus.NotFound, null);
 
         var hasNameChange = !string.IsNullOrWhiteSpace(listDto.Name);
         var hasColorChange = !string.IsNullOrWhiteSpace(listDto.Color);
@@ -112,7 +125,7 @@ public static class ListsQueries
             list.Type != ListType.Custom
             && (modifiesCustomOnlyFields || !listDto.IsPublic.HasValue)
         )
-            return UserListStatus.CannotModify;
+            return (UserListStatus.CannotModify, null);
 
         if (hasNameChange)
         {
@@ -129,7 +142,7 @@ public static class ListsQueries
                 );
 
             if (nameConflict)
-                return UserListStatus.NameAlreadyExists;
+                return (UserListStatus.NameAlreadyExists, null);
 
             list.Name = trimmedName;
         }
@@ -146,12 +159,28 @@ public static class ListsQueries
         try
         {
             await dbContext.SaveChangesAsync(ct);
-            return UserListStatus.Updated;
+
+            var itemCount = await dbContext
+                .ListItems.AsNoTracking()
+                .CountAsync(li => li.UserListId == list.Id, ct);
+
+            var updatedList = new UserListSummaryDto(
+                list.Id,
+                list.Name,
+                list.Type,
+                list.Color,
+                list.Description,
+                list.CreationTime,
+                list.IsPublic,
+                itemCount
+            );
+
+            return (UserListStatus.Updated, updatedList);
         }
         catch (DbUpdateException ex) when (ex.IsUniqueViolation())
         {
             dbContext.ChangeTracker.Clear();
-            return UserListStatus.NameAlreadyExists;
+            return (UserListStatus.NameAlreadyExists, null);
         }
     }
 

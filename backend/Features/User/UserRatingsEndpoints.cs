@@ -75,7 +75,7 @@ public static class UserRatingsEndpoints
                     if (!MediaTypeParser.TryParse(mediaType, out var parsedMediaType))
                         return Results.BadRequest(UnsupportedMediaTypeMessage);
 
-                    var status = await dbContext.CreateRatingAsync(
+                    var (status, createdRating) = await dbContext.CreateRatingAsync(
                         userId,
                         tmdbId,
                         parsedMediaType,
@@ -85,7 +85,10 @@ public static class UserRatingsEndpoints
 
                     return status switch
                     {
-                        RatingStatus.Created => Results.Created(),
+                        RatingStatus.Created => Results.Created(
+                            $"/ratings/{mediaType}/{tmdbId}",
+                            createdRating
+                        ),
                         RatingStatus.MediaNotFound => Results.NotFound("Media item not found."),
                         RatingStatus.AlreadyRated => Results.Conflict(
                             "Media has already been rated by the user."
@@ -115,7 +118,7 @@ public static class UserRatingsEndpoints
                     if (!MediaTypeParser.TryParse(mediaType, out var parsedMediaType))
                         return Results.BadRequest(UnsupportedMediaTypeMessage);
 
-                    var status = await dbContext.UpdateRatingAsync(
+                    var (status, updatedRating) = await dbContext.UpdateRatingAsync(
                         userId,
                         tmdbId,
                         parsedMediaType,
@@ -125,7 +128,7 @@ public static class UserRatingsEndpoints
 
                     return status switch
                     {
-                        RatingStatus.Updated => Results.Ok(),
+                        RatingStatus.Updated => Results.Ok(updatedRating),
                         RatingStatus.NotFound => Results.NotFound("Rating not found."),
                         _ => Results.BadRequest(),
                     };
