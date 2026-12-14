@@ -609,4 +609,6 @@ appsettings.json
 docs/angular_frontend_strategy.md
 dist/
 out-tsc/
+clients/web/src/environments/environment.ts
+clients/web/src/environments/environment.development.ts
 
