@@ -45,4 +45,5 @@ export class Homepage {
   readonly mediaType = input<'movie' | 'tv'>('movie');
 
   readonly movies = signal<readonly TmdbMediaPreviewDto[]>(MOCK_MOVIES);
+  
 }
