@@ -1,0 +1,19 @@
+.nav {
+  display: flex;
+  flex-direction: row;
+}
+
+.logo {
+  margin-right: 1rem;
+}
+
+.l {
+  display: flex;
+  flex-direction: row;
+  border: 1px solid white;
+  margin: 0.5rem;
+}
+
+.buttons {
+  margin-left: auto;
+}
