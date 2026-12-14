@@ -3,8 +3,28 @@
     WatchNet: {{ mediaType() === 'movie' ? 'Filmy' : 'Seriale' }}
   </h1>
 
+  <div class="filters">
+    <div class="media-filters">
+      <a [routerLink]="['/movies']" routerLinkActive="active" class="filter-pill">Filmy</a>
+      <a [routerLink]="['/tv']" routerLinkActive="active" class="filter-pill">Seriale</a>
+    </div>
+    <div class="list-filters" role="group" aria-label="Kategorie listy">
+      @for (filter of availableCategories(); track filter.key) {
+        <a
+          [routerLink]="[]"
+          [queryParams]="{ category: filter.key === 'discover' ? null : filter.key }"
+          class="filter-pill"
+          [class.active]="category() === filter.key"
+          [attr.aria-current]="category() === filter.key ? 'page' : null"
+        >
+          {{ filter.label }}
+        </a>
+      }
+    </div>
+  </div>
+
   <div class="media-grid">
-    @for (item of movies(); track item.id) {
+    @for (item of feed().items; track item.id) {
       <wn-media-tile [media]="item"/>
     }
   </div>

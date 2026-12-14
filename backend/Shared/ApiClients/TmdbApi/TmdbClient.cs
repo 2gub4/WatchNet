@@ -139,19 +139,6 @@ public class TmdbClient(HttpClient httpClient) : ITmdbClient
         CancellationToken ct = default
     )
     {
-        if (
-            mediaType is MediaType.Movie or MediaType.TvSeries
-            && string.Equals(listType, "popular", StringComparison.OrdinalIgnoreCase)
-        )
-        {
-            var popularFilters = new Dictionary<string, string?>();
-
-            if (!string.IsNullOrWhiteSpace(regionFilter))
-                popularFilters["region"] = regionFilter;
-
-            return GetDiscoverResultsPage(mediaType, pageNumber, lang, popularFilters, ct);
-        }
-
         var url = QueryHelpers.AddQueryString(
             $"{mediaType.ToTmdbPath()}/{listType}",
             new Dictionary<string, string?> { ["region"] = regionFilter }
