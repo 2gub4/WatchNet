@@ -46,10 +46,18 @@ export interface ChangePasswordRequest {
 
 export type CurrentUserClaims = Readonly<Record<string, string>>;
 
-export type CurrentUserData = {
-  readonly claims: Record<string, string>;
-  readonly userInfo: Record<string, string>;
-  readonly stats: CurrentUserStats;
+export interface CurrentUserInfo {
+  readonly id: string;
+  readonly userName: string;
+  readonly email: string;
+  readonly emailConfirmed: boolean;
+  readonly fullName: string | null;
+  readonly birthYear: number | null;
+  readonly profilePicturePath: string | null;
+  readonly gender: Gender;
+  readonly preferredLanguage: Language;
+  readonly isProfilePublic: boolean;
+  readonly subscribesNewsletter: boolean;
 }
 
 export interface CurrentUserStats {
@@ -60,4 +68,9 @@ export interface CurrentUserStats {
   readonly totalFavourites: number;
   readonly moviesWatched: number;
   readonly tvSeriesWatched: number;
+}
+
+export interface CurrentUserData {
+  readonly userInfo: CurrentUserInfo;
+  readonly stats: CurrentUserStats;
 }
