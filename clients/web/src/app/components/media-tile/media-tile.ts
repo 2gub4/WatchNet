@@ -1,6 +1,7 @@
-import { Component, computed, input } from '@angular/core';
+import { Component, inject, computed, input } from '@angular/core';
+import { Router } from '@angular/router';
 import { TMDB_IMAGE_BASE_URL, TMDB_IMAGE_SIZES } from '@core/config/api.constants';
-import { TmdbMediaPreviewDto } from '@core/models';
+import { MediaType, TmdbMediaPreviewDto } from '@core/models';
 
 @Component({
   imports: [],
@@ -9,7 +10,10 @@ import { TmdbMediaPreviewDto } from '@core/models';
   templateUrl: './media-tile.html',
 })
 export class MediaTile {
+  private readonly router = inject(Router);
+
   readonly media = input.required<TmdbMediaPreviewDto>();
+  readonly mediaType = input/*.required*/<MediaType>(MediaType.Movie);
 
   readonly title = computed<string>(() => {
     const item = this.media();
@@ -25,4 +29,14 @@ export class MediaTile {
   });
 
   readonly altText = computed<string>(() => `Plakat: ${this.title()}`);
+
+  goToProfile(): void {
+    this.router.navigate(
+      [`/${this.resolveMediaType(this.mediaType())}/${this.media().id}`]
+    );
+  }
+
+  private resolveMediaType(type: MediaType): string {
+    return type == MediaType.Movie ? "movie" : type == MediaType.TvSeries ? "tv" : "person";
+  }
 }
