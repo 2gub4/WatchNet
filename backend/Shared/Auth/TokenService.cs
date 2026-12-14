@@ -29,6 +29,7 @@ public sealed class TokenService : ITokenService
         [
             new(JwtRegisteredClaimNames.Sub, user.Id),
             new(JwtRegisteredClaimNames.Email, user.Email!),
+            new(JwtRegisteredClaimNames.Nickname, user.UserName!),
             .. roles.Select(r => new Claim(ClaimTypes.Role, r)),
         ];
 
