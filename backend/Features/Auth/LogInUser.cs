@@ -72,7 +72,9 @@ public class LoginUser
 
                 var accessToken = tokenService.GenerateJwtToken(user, roles);
 
-                return Results.Ok(new { accessToken.TokenValue, accessToken.ExpirationTime });
+                var userLang = user.PreferredLanguage.ToLangString();
+
+                return Results.Ok(new { accessToken.TokenValue, accessToken.ExpirationTime, userLang });
             }
         );
 
