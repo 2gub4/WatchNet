@@ -1,5 +1,8 @@
 <section class="p-6">
-  <h1 class="text-2xl font-bold text-text-primary">
+  <h1 class="text-2xl font-bold text-text-primary moja-customowa">
     WatchNet: {{ mediaType() === 'movie' ? 'Filmy' : 'Seriale' }}
   </h1>
+  <div class="flex flex-row flex-wrap">
+    <wn-media-tile [mediaId]="mediaId()"/>
+  </div>
 </section>

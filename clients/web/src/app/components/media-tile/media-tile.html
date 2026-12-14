@@ -1,0 +1,12 @@
+<article class="media-tile" tabindex="0">
+  <img
+    [src]="posterUrl()"
+    [alt]="altText()"
+    loading="lazy"
+    decoding="async"
+    class="media-tile__poster"
+  />
+  <div class="media-tile__overlay">
+    <p class="media-tile__title">{{ title() }}</p>
+  </div>
+</article>
