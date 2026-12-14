@@ -9,6 +9,7 @@ namespace WatchNet.Shared.ApiClients.TmdbApi;
 
 public class TmdbClient(HttpClient httpClient) : ITmdbClient
 {
+    private const string CuratedOriginalLanguages = "en|pl|de|fr|es|it|sv|da|no|ja|ko";
     private const string WesternOriginalLanguages = "en|de|fr|es|it|sv|da|no";
     private const string ExcludedTvGenres = "10763,10764,10767";
     private const string ScriptedAndDocTvTypes = "0|2|4";
@@ -19,8 +20,9 @@ public class TmdbClient(HttpClient httpClient) : ITmdbClient
     private readonly Dictionary<string, string?> _basicDiscoverFilters = new()
     {
         ["include_adult"] = "false",
-        ["vote_count.gte"] = "200",
+        ["vote_count.gte"] = "100",
         ["sort_by"] = "popularity.desc",
+        ["with_original_language"] = CuratedOriginalLanguages,
     };
 
     private async Task<TmdbResultsPageDto?> FetchPagedResultAsync(
@@ -109,6 +111,16 @@ public class TmdbClient(HttpClient httpClient) : ITmdbClient
     {
         var filters = new Dictionary<string, string?>(_basicDiscoverFilters);
 
+        if (mediaType == MediaType.Movie)
+        {
+            filters["with_release_type"] = MainstreamMovieReleaseTypes;
+        }
+        else if (mediaType == MediaType.TvSeries)
+        {
+            filters["without_genres"] = ExcludedTvGenres;
+            filters["with_type"] = ScriptedAndDocTvTypes;
+        }
+
         foreach (var (key, value) in additionalFilters)
         {
             filters[key] = value;
@@ -127,6 +139,19 @@ public class TmdbClient(HttpClient httpClient) : ITmdbClient
         CancellationToken ct = default
     )
     {
+        if (
+            mediaType is MediaType.Movie or MediaType.TvSeries
+            && string.Equals(listType, "popular", StringComparison.OrdinalIgnoreCase)
+        )
+        {
+            var popularFilters = new Dictionary<string, string?>();
+
+            if (!string.IsNullOrWhiteSpace(regionFilter))
+                popularFilters["region"] = regionFilter;
+
+            return GetDiscoverResultsPage(mediaType, pageNumber, lang, popularFilters, ct);
+        }
+
         var url = QueryHelpers.AddQueryString(
             $"{mediaType.ToTmdbPath()}/{listType}",
             new Dictionary<string, string?> { ["region"] = regionFilter }
