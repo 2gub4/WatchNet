@@ -1,8 +1,11 @@
-<section class="p-6">
-  <h1 class="text-2xl font-bold text-text-primary moja-customowa">
+<section class="homepage-section">
+  <h1 class="homepage-heading">
     WatchNet: {{ mediaType() === 'movie' ? 'Filmy' : 'Seriale' }}
   </h1>
-  <div class="flex flex-row flex-wrap">
-    <wn-media-tile [mediaId]="mediaId()"/>
+
+  <div class="media-grid">
+    @for (item of movies(); track item.id) {
+      <wn-media-tile [media]="item" />
+    }
   </div>
 </section>
