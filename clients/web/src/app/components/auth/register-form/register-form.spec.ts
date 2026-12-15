@@ -1,3 +1,4 @@
+import { provideHttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { RegisterForm } from './register-form';
 
@@ -7,9 +8,9 @@ describe('RegisterForm', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [RegisterForm]
-    })
-      .compileComponents();
+      imports: [RegisterForm],
+      providers: [provideHttpClient()],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(RegisterForm);
     component = fixture.componentInstance;

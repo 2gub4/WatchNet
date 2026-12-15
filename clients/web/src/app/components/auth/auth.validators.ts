@@ -1,0 +1,58 @@
+import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+
+export function noWhitespaceValidator(): ValidatorFn {
+  return (control: AbstractControl<string>): ValidationErrors | null => {
+    const value = control.value;
+    if (!value) return null;
+    return value.trim().length === 0 ? { whitespace: true } : null;
+  };
+}
+
+export function strictEmailValidator(): ValidatorFn {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  return (control: AbstractControl<string>): ValidationErrors | null => {
+    const value = control.value?.trim();
+    if (!value) return null;
+    return emailRegex.test(value) ? null : { email: true };
+  };
+}
+
+export function usernameCharactersValidator(): ValidatorFn {
+  const allowedPattern = /^[a-zA-Z0-9_-]+$/;
+  return (control: AbstractControl<string>): ValidationErrors | null => {
+    const value = control.value?.trim();
+    if (!value) return null;
+    return allowedPattern.test(value) ? null : { invalidUsernameChars: true };
+  };
+}
+
+export function strongPasswordValidator(): ValidatorFn {
+  return (control: AbstractControl<string>): ValidationErrors | null => {
+    const value = control.value;
+    if (!value) return null;
+
+    const errors: ValidationErrors = {};
+    if (!/[a-z]/.test(value)) errors['missingLowercase'] = true;
+    if (!/[A-Z]/.test(value)) errors['missingUppercase'] = true;
+    if (!/\d/.test(value)) errors['missingDigit'] = true;
+    if (!/[^a-zA-Z0-9]/.test(value)) errors['missingSpecial'] = true;
+
+    return Object.keys(errors).length > 0 ? errors : null;
+  };
+}
+
+export function passwordsMatchValidator(
+  passwordControlName: string,
+  repeatPasswordControlName: string,
+): ValidatorFn {
+  return (group: AbstractControl): ValidationErrors | null => {
+    const password = group.get(passwordControlName)?.value;
+    const repeatPassword = group.get(repeatPasswordControlName)?.value;
+
+    if (!password || !repeatPassword) {
+      return null;
+    }
+
+    return password === repeatPassword ? null : { passwordMismatch: true };
+  };
+}

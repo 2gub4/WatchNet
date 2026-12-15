@@ -3,4 +3,5 @@ export const environment = {
   apiUrl: '[YOUR_API_URL]',
   gitHubProfileUrl: '[YOUR_GITHUB_PROFILE_URL]',
   gitHubUsername: '[YOUR_GITHUB_USERNAME]',
+  dotNetRoleClaim: `http://schemas.microsoft.com/ws/2008/06/identity/claims/role`
 } as const;

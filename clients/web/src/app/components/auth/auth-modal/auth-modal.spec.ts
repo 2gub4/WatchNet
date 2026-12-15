@@ -1,3 +1,4 @@
+import { provideHttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { AuthModalService } from '@core/auth/auth-modal.service';
 import { AuthModal } from './auth-modal';
@@ -10,6 +11,7 @@ describe('AuthModal', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AuthModal],
+      providers: [provideHttpClient()],
     }).compileComponents();
 
     modalService = TestBed.inject(AuthModalService);
@@ -39,10 +41,9 @@ describe('AuthModal', () => {
     modalService.open('login');
     await fixture.whenStable();
 
-    const card = fixture.nativeElement.querySelector('.modal-card') as HTMLElement;
-    const mockInput = document.createElement('input');
-    card.appendChild(mockInput);
-    mockInput.dispatchEvent(new Event('input', { bubbles: true }));
+    const input = fixture.nativeElement.querySelector('#wn-login-identifier') as HTMLInputElement;
+    input.value = 'janek';
+    input.dispatchEvent(new Event('input', { bubbles: true }));
 
     expect(modalService.isDirty()).toBe(true);
 
@@ -51,11 +52,9 @@ describe('AuthModal', () => {
     backdrop.dispatchEvent(new MouseEvent('click', { bubbles: true }));
     expect(modalService.isOpen()).toBe(true);
 
-    // Escape nadal zamyka
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     expect(modalService.isOpen()).toBe(false);
 
-    // Ponowne otwarcie resetuje isDirty i X zamyka nawet po edycji
     modalService.open('register');
     await fixture.whenStable();
     modalService.setDirty(true);

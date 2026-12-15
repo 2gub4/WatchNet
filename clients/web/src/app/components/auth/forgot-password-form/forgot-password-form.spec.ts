@@ -1,3 +1,4 @@
+import { provideHttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ForgotPasswordForm } from './forgot-password-form';
 
@@ -7,9 +8,9 @@ describe('ForgotPasswordForm', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ForgotPasswordForm]
-    })
-      .compileComponents();
+      imports: [ForgotPasswordForm],
+      providers: [provideHttpClient()],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(ForgotPasswordForm);
     component = fixture.componentInstance;

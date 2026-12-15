@@ -14,7 +14,6 @@ export type JwtPayloadClaims = Readonly<Record<string, unknown>>;
 
 const ACCESS_TOKEN_STORAGE_KEY = 'wn_access_token';
 const ACCESS_EXPIRES_STORAGE_KEY = 'wn_access_expires_at';
-const DOTNET_ROLE_CLAIM = `http://schemas.microsoft.com/ws/2008/06/identity/claims/role`;
 
 @Service()
 export class AuthService {
@@ -58,7 +57,7 @@ export class AuthService {
     const claims = this.tokenClaims();
     if (!claims) return [];
 
-    const rawRoles = claims['role'] ?? claims[DOTNET_ROLE_CLAIM];
+    const rawRoles = claims['role'] ?? claims[environment.dotNetRoleClaim];
     if (Array.isArray(rawRoles)) {
       return rawRoles.filter((r): r is string => typeof r === 'string');
     }
