@@ -58,8 +58,8 @@
 
 .media-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
-  gap: 1.125rem;
+  grid-template-columns: repeat(auto-fill, minmax(256px, 1fr));
+  gap: 1.25rem;
   width: 100%;
 }
 

@@ -1,19 +1,25 @@
-import { 
-  Component, 
-  computed, 
-  effect, 
-  inject, 
-  input, 
-  untracked, 
+import {
+  Component,
+  computed,
+  effect,
+  inject,
+  input,
+  untracked,
 } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { MediaTile } from '@components/media-tile/media-tile';
+import {
+  MEDIA_TYPE_LABEL_PL,
+  MediaType,
+  getMediaBrowseRoute,
+} from '@models';
+import { InfiniteScroll } from '@shared/directives/infinite-scroll.directive';
 import { MediaFeedService } from '@shared/media-feed-service';
-import { InfiniteScroll } from '../../shared/directives/infinite-scroll.directive';
 
 export type MovieCategory = 'discover' | 'popular' | 'top_rated' | 'now_playing' | 'upcoming';
 export type TvCategory = 'discover' | 'popular' | 'top_rated' | 'on_the_air' | 'airing_today';
-export type FeedCategory = MovieCategory | TvCategory;
+export type PersonCategory = 'popular';
+export type FeedCategory = MovieCategory | TvCategory | PersonCategory;
 
 export interface CategoryFilterOption<T extends FeedCategory = FeedCategory> {
   readonly key: T;
@@ -36,6 +42,10 @@ const TV_CATEGORY_FILTERS: readonly CategoryFilterOption<TvCategory>[] = [
   { key: 'airing_today', label: 'Dzisiaj w TV' },
 ];
 
+const PERSON_CATEGORY_FILTERS: readonly CategoryFilterOption<PersonCategory>[] = [
+  { key: 'popular', label: 'Popularne' },
+];
+
 @Component({
   selector: 'wn-homepage',
   imports: [MediaTile, RouterLink, RouterLinkActive, InfiniteScroll],
@@ -43,13 +53,28 @@ const TV_CATEGORY_FILTERS: readonly CategoryFilterOption<TvCategory>[] = [
   styleUrl: './homepage.css',
 })
 export class Homepage {
-
   private readonly mediaFeed = inject(MediaFeedService);
 
-  readonly mediaType = input.required<'movie' | 'tv'>();
+  protected readonly moviesRoute = getMediaBrowseRoute(MediaType.Movie);
+  protected readonly tvRoute = getMediaBrowseRoute(MediaType.TvSeries);
 
-  readonly availableCategories = computed<readonly CategoryFilterOption[]>(() =>
-    this.mediaType() === 'movie' ? MOVIE_CATEGORY_FILTERS : TV_CATEGORY_FILTERS,
+  readonly mediaType = input.required<MediaType>();
+
+  protected readonly headingLabel = computed<string>(() => MEDIA_TYPE_LABEL_PL[this.mediaType()]);
+
+  readonly availableCategories = computed<readonly CategoryFilterOption[]>(() => {
+    switch (this.mediaType()) {
+      case MediaType.Movie:
+        return MOVIE_CATEGORY_FILTERS;
+      case MediaType.TvSeries:
+        return TV_CATEGORY_FILTERS;
+      case MediaType.Person:
+        return PERSON_CATEGORY_FILTERS;
+    }
+  });
+
+  protected readonly defaultCategory = computed<FeedCategory>(
+    () => this.availableCategories()[0].key,
   );
 
   readonly categoryParam = input<string | undefined>(undefined, { alias: 'category' });
@@ -57,28 +82,33 @@ export class Homepage {
   readonly category = computed<FeedCategory>(() => {
     const raw = this.categoryParam();
     const isValid = this.availableCategories().some((f) => f.key === raw);
-    return isValid ? (raw as FeedCategory) : 'discover';
+    return isValid ? (raw as FeedCategory) : this.defaultCategory();
   });
 
   readonly endpoint = computed(() => {
     const type = this.mediaType();
     const cat = this.category();
 
-    if (cat === 'discover') {
-      return `discover/${type}`;
+    switch (type) {
+      case MediaType.Movie:
+        return cat === 'discover' ? 'discover/movie' : `movies/${cat}`;
+      case MediaType.TvSeries:
+        return cat === 'discover' ? 'discover/tv' : `tv-series/${cat}`;
+      case MediaType.Person:
+        return `people/${cat}`;
     }
-
-    return type === 'movie' ? `movies/${cat}` : `tv-series/${cat}`;
   });
 
   readonly feed = computed(() => this.mediaFeed.getFeed(this.endpoint()));
 
   protected readonly canLoadMore = computed(() => {
     const state = this.feed();
-    return !state.isLoading && 
-      !state.error && 
-      state.page > 0 && 
-      state.page < state.totalPages;
+    return (
+      !state.isLoading &&
+      !state.error &&
+      state.page > 0 &&
+      state.page < state.totalPages
+    );
   });
 
   constructor() {
@@ -89,7 +119,6 @@ export class Homepage {
   }
 
   protected loadMore(): void {
-    this.mediaFeed.loadNextPage(this.endpoint());
+    void this.mediaFeed.loadNextPage(this.endpoint());
   }
-  
 }

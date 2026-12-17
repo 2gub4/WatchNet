@@ -1,4 +1,10 @@
-<article class="media-tile" tabindex="0" (click)="goToProfile()">
+<article
+  class="media-tile"
+  tabindex="0"
+  (click)="goToProfile()"
+  (keydown.enter)="goToProfile()"
+  (keydown.space)="$event.preventDefault(); goToProfile()"
+>
   <img
     [src]="posterUrl()"
     [alt]="altText()"

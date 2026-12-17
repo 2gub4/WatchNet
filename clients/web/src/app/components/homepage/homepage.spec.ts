@@ -1,4 +1,8 @@
+import { provideHttpClient } from '@angular/common/http';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { MediaType } from '@models';
+import { MediaFeedService } from '@shared/media-feed-service';
 import { Homepage } from './homepage';
 
 describe('Homepage', () => {
@@ -6,17 +10,37 @@ describe('Homepage', () => {
   let fixture: ComponentFixture<Homepage>;
 
   beforeEach(async () => {
+    const feedMock = {
+      getFeed: () => ({ items: [], page: 0, totalPages: 1, isLoading: false, error: null }),
+      initialLoading: vi.fn().mockResolvedValue(undefined),
+      loadNextPage: vi.fn().mockResolvedValue(undefined),
+    };
+
     await TestBed.configureTestingModule({
-      imports: [Homepage]
-    })
-      .compileComponents();
+      imports: [Homepage],
+      providers: [
+        provideHttpClient(),
+        provideRouter([]),
+        { provide: MediaFeedService, useValue: feedMock },
+      ],
+    }).compileComponents();
 
     fixture = TestBed.createComponent(Homepage);
+    fixture.componentRef.setInput('mediaType', MediaType.Movie);
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
 
-  it('should create', () => {
+  it('should create and resolve endpoints for Movie, TvSeries and Person', async () => {
     expect(component).toBeTruthy();
+    expect(component.endpoint()).toBe('discover/movie');
+
+    fixture.componentRef.setInput('mediaType', MediaType.TvSeries);
+    await fixture.whenStable();
+    expect(component.endpoint()).toBe('discover/tv');
+
+    fixture.componentRef.setInput('mediaType', MediaType.Person);
+    await fixture.whenStable();
+    expect(component.endpoint()).toBe('people/popular');
   });
 });

@@ -1,4 +1,9 @@
 import { ResolveFn, Routes } from '@angular/router';
+import {
+  MEDIA_TYPE_BROWSE_SEGMENT,
+  MEDIA_TYPE_PROFILE_SEGMENT,
+  MediaType,
+} from '@models';
 import { authGuard } from './core/auth/auth.guard';
 
 export const baseTitle = 'WatchNet';
@@ -14,19 +19,19 @@ const exploreCategoryTitleResolver: ResolveFn<string> = (route) => {
 };
 
 export const routes: Routes = [
-  { path: '', redirectTo: 'movies', pathMatch: 'full' },
-  { path: 'home', redirectTo: 'movies', pathMatch: 'full' },
+  { path: '', redirectTo: MEDIA_TYPE_BROWSE_SEGMENT[MediaType.Movie], pathMatch: 'full' },
+  { path: 'home', redirectTo: MEDIA_TYPE_BROWSE_SEGMENT[MediaType.Movie], pathMatch: 'full' },
   {
-    path: 'movies',
+    path: MEDIA_TYPE_BROWSE_SEGMENT[MediaType.Movie],
     title: `${baseTitle} | Filmy`,
-    data: { mediaType: 'movie' },
+    data: { mediaType: MediaType.Movie },
     loadComponent: () =>
       import('./components/homepage/homepage').then((c) => c.Homepage),
   },
   {
-    path: 'tv',
+    path: MEDIA_TYPE_BROWSE_SEGMENT[MediaType.TvSeries],
     title: `${baseTitle} | Seriale`,
-    data: { mediaType: 'tv' },
+    data: { mediaType: MediaType.TvSeries },
     loadComponent: () =>
       import('./components/homepage/homepage').then((c) => c.Homepage),
   },
@@ -49,23 +54,23 @@ export const routes: Routes = [
     ],
   },
   {
-    path: 'movie/:id',
+    path: `${MEDIA_TYPE_PROFILE_SEGMENT[MediaType.Movie]}/:id`,
     title: `${baseTitle} | Film`,
-    data: { mediaType: 'movie' },
+    data: { mediaType: MediaType.Movie },
     loadComponent: () =>
       import('./components/media-profiles/movie-profile/movie-profile').then((c) => c.MovieProfile),
   },
   {
-    path: 'tv/:id',
+    path: `${MEDIA_TYPE_PROFILE_SEGMENT[MediaType.TvSeries]}/:id`,
     title: `${baseTitle} | Serial`,
-    data: { mediaType: 'tv' },
+    data: { mediaType: MediaType.TvSeries },
     loadComponent: () =>
       import('./components/media-profiles/tv-profile/tv-profile').then((c) => c.TvProfile),
   },
   {
-    path: 'person/:id',
+    path: `${MEDIA_TYPE_PROFILE_SEGMENT[MediaType.Person]}/:id`,
     title: `${baseTitle} | Osoba`,
-    data: { mediaType: 'person' },
+    data: { mediaType: MediaType.Person },
     loadComponent: () =>
       import('./components/media-profiles/person-profile/person-profile').then((c) => c.PersonProfile),
   },
