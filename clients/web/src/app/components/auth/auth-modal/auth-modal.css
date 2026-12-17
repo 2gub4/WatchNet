@@ -6,7 +6,7 @@
   align-items: center;
   justify-content: center;
   padding: 1rem;
-  background-color: rgba(12, 12, 16, 0.76);
+  background-color: var(--color-backdrop);
   backdrop-filter: blur(5px);
   animation: wn-modal-fade 180ms ease-out;
 }

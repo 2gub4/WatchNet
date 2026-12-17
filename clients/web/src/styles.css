@@ -7,6 +7,7 @@
   --color-elevated: #282828;
   --color-input: #333333;
 
+  --color-backdrop: rgba(12, 12, 16, 0.76);
   --color-brand-purple: #7f52ff;
   --color-brand-purple-hover: #9470ff;
   --color-brand-purple-muted: rgba(127, 82, 255, 0.16);
@@ -35,6 +36,13 @@
 body {
   min-height: 100dvh;
   background-color: var(--color-canvas);
+  background-image: linear-gradient(
+    180deg,
+    var(--color-canvas) 0%,
+    #18181c 45%,
+    var(--color-surface) 100%
+  );
+  background-attachment: fixed;
   color: var(--color-text-primary);
   -webkit-font-smoothing: antialiased;
 }
