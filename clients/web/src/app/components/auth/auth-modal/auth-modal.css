@@ -14,7 +14,7 @@
 .modal-card {
   position: relative;
   width: 100%;
-  max-width: 440px;
+  max-width: clamp(440px, 22.5vw, 530px);
   max-height: 90dvh;
   overflow-y: auto;
   border-radius: 1.25rem;

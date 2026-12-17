@@ -27,6 +27,12 @@
   scrollbar-color: rgba(127, 82, 255, 0.45) transparent;
 }
 
+@media (min-width: 2000px) {
+  html {
+    font-size: 112.5%;
+  }
+}
+
 *,
 *::before,
 *::after {
