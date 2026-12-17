@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, input, numberAttribute } from '@angular/core';
+import { MediaType } from '@models';
 
 @Component({
   imports: [],
@@ -7,4 +8,6 @@ import { Component } from '@angular/core';
   templateUrl: './tv-profile.html',
 })
 export class TvProfile {
+  readonly id = input<number, unknown>(0, { transform: numberAttribute });
+  readonly mediaType = input<MediaType>(MediaType.TvSeries);
 }
