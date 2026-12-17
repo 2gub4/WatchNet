@@ -26,6 +26,7 @@ export class MediaFeedService {
   private readonly http = inject(HttpClient); 
 
   readonly #cache = signal<Record<string, FeedState>>({});
+  private cacheVersion = 0;
 
   getFeed(endpoint: string): FeedState {
     return this.#cache()[endpoint] ?? EMPTY_FEED;
@@ -38,57 +39,68 @@ export class MediaFeedService {
 
   async loadNextPage(endpoint: string): Promise<void> {
     const currentFeed: FeedState = this.getFeed(endpoint);
-    if (currentFeed.isLoading || 
-      (currentFeed.page > 0 && 
-        currentFeed.page >= currentFeed.totalPages
-      )
-    ) return;
+    if (
+      currentFeed.isLoading ||
+      (currentFeed.page > 0 && currentFeed.page >= currentFeed.totalPages)
+    ) {
+      return;
+    }
 
+    const requestVersion = this.cacheVersion;
     const nextPage = currentFeed.page + 1;
     this.patchFeed(endpoint, { isLoading: true, error: null });
 
     try {
       const res = await firstValueFrom(
-        this.http.get<TmdbResultsPageDto>(
-          `${environment.apiUrl}/${endpoint}`, {
-            params: { page: nextPage }, 
-          }
-        )
-      )
-
-      const existingIds = new Set(currentFeed.items.map((m) => m.id));
-
-      const newItems = res.results.filter(
-        (m): m is TmdbMediaPreviewDto => m !== null &&
-          !existingIds.has(m.id)
+        this.http.get<TmdbResultsPageDto>(`${environment.apiUrl}/${endpoint}`, {
+          params: { page: nextPage },
+        }),
       );
 
-      this.patchFeed(endpoint,
-        {
-          items: [...currentFeed.items, ...newItems],
-          page: res.page,
-          totalPages: res.total_pages,
-          isLoading: false,
-        }
-      )
+      if (this.cacheVersion !== requestVersion) {
+        return;
+      }
+
+      this.#cache.update((map) => {
+        const latest = map[endpoint] ?? EMPTY_FEED;
+        const existingIds = new Set(latest.items.map((m) => m.id));
+        const newItems = res.results.filter(
+          (m): m is TmdbMediaPreviewDto => m !== null && !existingIds.has(m.id),
+        );
+
+        return {
+          ...map,
+          [endpoint]: {
+            ...latest,
+            items: [...latest.items, ...newItems],
+            page: Math.max(res.page, nextPage),
+            totalPages: res.total_pages,
+            isLoading: false,
+            error: null,
+          },
+        };
+      });
     } catch {
+      if (this.cacheVersion !== requestVersion) {
+        return;
+      }
+
       this.patchFeed(endpoint, {
-          isLoading: false,
-          error: "Nie udało się załadować kolejnej strony"
-        }
-      );
+        isLoading: false,
+        error: 'Nie udało się załadować kolejnej strony',
+      });
     }
   }
 
   private patchFeed(endpoint: string, changes: Partial<FeedState>): void {
     this.#cache.update((map) => ({
-        ...map,
-        [endpoint]: { ...this.getFeed(endpoint), ...changes }
-      })
-    );
+      ...map,
+      [endpoint]: { ...(map[endpoint] ?? EMPTY_FEED), ...changes },
+    }));
   }
 
   clearCache(): void {
+    this.cacheVersion++;
     this.#cache.set({});
   }
 

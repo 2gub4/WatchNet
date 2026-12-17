@@ -1,7 +1,15 @@
-import { Component, computed, effect, inject, input, linkedSignal, untracked } from '@angular/core';
+import { 
+  Component, 
+  computed, 
+  effect, 
+  inject, 
+  input, 
+  untracked, 
+} from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { MediaTile } from '@components/media-tile/media-tile';
 import { MediaFeedService } from '@shared/media-feed-service';
+import { InfiniteScroll } from '../../shared/directives/infinite-scroll.directive';
 
 export type MovieCategory = 'discover' | 'popular' | 'top_rated' | 'now_playing' | 'upcoming';
 export type TvCategory = 'discover' | 'popular' | 'top_rated' | 'on_the_air' | 'airing_today';
@@ -30,11 +38,12 @@ const TV_CATEGORY_FILTERS: readonly CategoryFilterOption<TvCategory>[] = [
 
 @Component({
   selector: 'wn-homepage',
-  imports: [MediaTile, RouterLink, RouterLinkActive],
+  imports: [MediaTile, RouterLink, RouterLinkActive, InfiniteScroll],
   templateUrl: './homepage.html',
   styleUrl: './homepage.css',
 })
 export class Homepage {
+
   private readonly mediaFeed = inject(MediaFeedService);
 
   readonly mediaType = input.required<'movie' | 'tv'>();
@@ -46,9 +55,9 @@ export class Homepage {
   readonly categoryParam = input<string | undefined>(undefined, { alias: 'category' });
 
   readonly category = computed<FeedCategory>(() => {
-  const raw = this.categoryParam();
-  const isValid = this.availableCategories().some((f) => f.key === raw);
-  return isValid ? (raw as FeedCategory) : 'discover';
+    const raw = this.categoryParam();
+    const isValid = this.availableCategories().some((f) => f.key === raw);
+    return isValid ? (raw as FeedCategory) : 'discover';
   });
 
   readonly endpoint = computed(() => {
@@ -64,11 +73,23 @@ export class Homepage {
 
   readonly feed = computed(() => this.mediaFeed.getFeed(this.endpoint()));
 
+  protected readonly canLoadMore = computed(() => {
+    const state = this.feed();
+    return !state.isLoading && 
+      !state.error && 
+      state.page > 0 && 
+      state.page < state.totalPages;
+  });
+
   constructor() {
     effect(() => {
       const endpoint = this.endpoint();
       untracked(() => void this.mediaFeed.initialLoading(endpoint));
     });
+  }
+
+  protected loadMore(): void {
+    this.mediaFeed.loadNextPage(this.endpoint());
   }
   
 }

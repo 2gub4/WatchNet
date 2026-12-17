@@ -28,4 +28,13 @@
       <wn-media-tile [media]="item"/>
     }
   </div>
+
+  <div 
+    wnInfiniteScroll
+    [canLoad]="canLoadMore()"
+    [recheckOn]="endpoint()"
+    (reached)="loadMore()"
+    aria-hidden="true"
+  ></div>
+
 </section>
