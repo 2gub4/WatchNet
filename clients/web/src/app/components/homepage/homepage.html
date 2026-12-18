@@ -1,24 +1,10 @@
 <section class="homepage-section">
-  <h1 class="homepage-heading">WatchNet: {{ headingLabel() }}</h1>
-
-  <div class="filters">
-    <div class="media-filters">
-      <a [routerLink]="moviesRoute" routerLinkActive="active" class="filter-pill">Filmy</a>
-      <a [routerLink]="tvRoute" routerLinkActive="active" class="filter-pill">Seriale</a>
-    </div>
-    <div class="list-filters" role="group" aria-label="Kategorie listy">
-      @for (filter of availableCategories(); track filter.key) {
-        <a
-          [routerLink]="[]"
-          [queryParams]="{ category: filter.key === defaultCategory() ? null : filter.key }"
-          class="filter-pill"
-          [class.active]="category() === filter.key"
-          [attr.aria-current]="category() === filter.key ? 'page' : null"
-        >
-          {{ filter.label }}
-        </a>
-      }
-    </div>
+  <div class="toolbar-slot" [class.is-docked]="isToolbarDocked()">
+    <wn-feed-toolbar
+      variant="standalone"
+      [mediaType]="mediaType()"
+      [activeCategory]="category()"
+    />
   </div>
 
   <div class="media-grid">

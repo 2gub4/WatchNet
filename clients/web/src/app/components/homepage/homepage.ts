@@ -6,84 +6,47 @@ import {
   input,
   untracked,
 } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { FeedToolbar } from '@components/layout/feed-toolbar/feed-toolbar';
 import { MediaTile } from '@components/media-tile/media-tile';
 import {
-  MEDIA_TYPE_LABEL_PL,
+  CategoryFilterOption,
+  FeedCategory,
   MediaType,
-  getMediaBrowseRoute,
+  getCategoriesForMediaType,
+  resolveCategoryForMediaType,
 } from '@models';
 import { InfiniteScroll } from '@shared/directives/infinite-scroll.directive';
 import { MediaFeedService } from '@shared/media-feed-service';
+import { NavigationContextService } from '@shared/navigation-context.service';
 
-export type MovieCategory = 'discover' | 'popular' | 'top_rated' | 'now_playing' | 'upcoming';
-export type TvCategory = 'discover' | 'popular' | 'top_rated' | 'on_the_air' | 'airing_today';
-export type PersonCategory = 'popular';
-export type FeedCategory = MovieCategory | TvCategory | PersonCategory;
-
-export interface CategoryFilterOption<T extends FeedCategory = FeedCategory> {
-  readonly key: T;
-  readonly label: string;
-}
-
-const MOVIE_CATEGORY_FILTERS: readonly CategoryFilterOption<MovieCategory>[] = [
-  { key: 'discover', label: 'Odkrywaj' },
-  { key: 'popular', label: 'Popularne' },
-  { key: 'top_rated', label: 'Najwyżej oceniane' },
-  { key: 'now_playing', label: 'Teraz w kinach' },
-  { key: 'upcoming', label: 'Nadchodzące' },
-];
-
-const TV_CATEGORY_FILTERS: readonly CategoryFilterOption<TvCategory>[] = [
-  { key: 'discover', label: 'Odkrywaj' },
-  { key: 'popular', label: 'Popularne' },
-  { key: 'top_rated', label: 'Najwyżej oceniane' },
-  { key: 'on_the_air', label: 'Na antenie' },
-  { key: 'airing_today', label: 'Dzisiaj w TV' },
-];
-
-const PERSON_CATEGORY_FILTERS: readonly CategoryFilterOption<PersonCategory>[] = [
-  { key: 'popular', label: 'Popularne' },
-];
+export type {
+  CategoryFilterOption,
+  FeedCategory,
+  MovieCategory,
+  PersonCategory,
+  TvCategory,
+} from '@models';
 
 @Component({
   selector: 'wn-homepage',
-  imports: [MediaTile, RouterLink, RouterLinkActive, InfiniteScroll],
+  imports: [MediaTile, FeedToolbar, InfiniteScroll],
   templateUrl: './homepage.html',
   styleUrl: './homepage.css',
 })
 export class Homepage {
   private readonly mediaFeed = inject(MediaFeedService);
-
-  protected readonly moviesRoute = getMediaBrowseRoute(MediaType.Movie);
-  protected readonly tvRoute = getMediaBrowseRoute(MediaType.TvSeries);
+  private readonly navContext = inject(NavigationContextService);
 
   readonly mediaType = input.required<MediaType>();
-
-  protected readonly headingLabel = computed<string>(() => MEDIA_TYPE_LABEL_PL[this.mediaType()]);
-
-  readonly availableCategories = computed<readonly CategoryFilterOption[]>(() => {
-    switch (this.mediaType()) {
-      case MediaType.Movie:
-        return MOVIE_CATEGORY_FILTERS;
-      case MediaType.TvSeries:
-        return TV_CATEGORY_FILTERS;
-      case MediaType.Person:
-        return PERSON_CATEGORY_FILTERS;
-    }
-  });
-
-  protected readonly defaultCategory = computed<FeedCategory>(
-    () => this.availableCategories()[0].key,
-  );
-
   readonly categoryParam = input<string | undefined>(undefined, { alias: 'category' });
 
-  readonly category = computed<FeedCategory>(() => {
-    const raw = this.categoryParam();
-    const isValid = this.availableCategories().some((f) => f.key === raw);
-    return isValid ? (raw as FeedCategory) : this.defaultCategory();
-  });
+  readonly availableCategories = computed<readonly CategoryFilterOption[]>(() =>
+    getCategoriesForMediaType(this.mediaType()),
+  );
+
+  readonly category = computed<FeedCategory>(() =>
+    resolveCategoryForMediaType(this.categoryParam(), this.mediaType()),
+  );
 
   readonly endpoint = computed(() => {
     const type = this.mediaType();
@@ -100,6 +63,8 @@ export class Homepage {
   });
 
   readonly feed = computed(() => this.mediaFeed.getFeed(this.endpoint()));
+
+  protected readonly isToolbarDocked = this.navContext.isScrolled;
 
   protected readonly canLoadMore = computed(() => {
     const state = this.feed();

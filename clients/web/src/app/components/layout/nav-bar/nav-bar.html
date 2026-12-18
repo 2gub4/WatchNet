@@ -1,20 +1,153 @@
-<div class="nav">
-  <div class="logo l">
-    <p style="font-style: italic; font-size: 0.6rem">&lt;miejsce na logo WatchNet&gt;</p>
-    <h1>WatchNet</h1>
-  </div>
-  <div class="l">
-    <p>Powered by TMDB</p>
-    <p style="font-style: italic; font-size: 0.6rem">&lt;miejsce na logo TMDB&gt;</p>
-  </div>
-  <div class="buttons">
-    <div class="account">
-      @if (username(); as name) {
-        <a [routerLink]="['/user', name]">{{ name! }}</a>
-      }
-      @else {
-        <button (click)="openLoginModal()">Zaloguj się / Dołącz</button>
+<header class="nav-header" [class.scrolled]="isScrolled()">
+  <nav class="nav" aria-label="Nawigacja główna">
+    <div class="nav-left">
+      <a
+        [routerLink]="moviesRoute"
+        [queryParams]="{ category: null }"
+        class="nav-brand"
+        aria-label="WatchNet — strona główna"
+        (click)="closeMobileMenu()"
+      >
+        <span class="nav-brand__text">WatchNet</span>
+      </a>
+
+      <div class="nav-tmdb-group" [attr.aria-hidden]="isScrolled()">
+        <span class="nav-divider" aria-hidden="true"></span>
+
+        <a
+          href="https://www.themoviedb.org/"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="nav-tmdb"
+          aria-label="Dane dostarcza The Movie Database (TMDB)"
+          [tabIndex]="isScrolled() ? -1 : 0"
+        >
+          <span class="nav-tmdb__text">Powered by</span>
+          <img
+            src="/assets/attribution/tmdb-logo-short.svg"
+            alt="TMDB"
+            class="nav-tmdb__logo"
+          />
+        </a>
+      </div>
+    </div>
+
+    <div class="nav-center" [class.is-visible]="showDockedToolbar()">
+      @if (isFeedPage()) {
+        <wn-feed-toolbar variant="docked" />
       }
     </div>
-  </div>
-</div>
+
+    <div class="nav-right">
+      <div
+        class="media-slider nav-desktop-slider"
+        [class.is-movie]="isMovieActive()"
+        [class.is-tv]="isTvActive()"
+        role="group"
+        aria-label="Wybór rodzaju medium"
+      >
+        <span class="media-slider__thumb" aria-hidden="true"></span>
+        <a
+          [routerLink]="moviesRoute"
+          [queryParams]="moviesQueryParams()"
+          class="media-slider__option"
+          [class.active]="isMovieActive()"
+          [attr.aria-current]="isMovieActive() ? 'page' : null"
+        >
+          Filmy
+        </a>
+        <a
+          [routerLink]="tvRoute"
+          [queryParams]="tvQueryParams()"
+          class="media-slider__option"
+          [class.active]="isTvActive()"
+          [attr.aria-current]="isTvActive() ? 'page' : null"
+        >
+          Seriale
+        </a>
+      </div>
+
+      <div class="nav-actions">
+        @if (username(); as name) {
+          <a
+            [routerLink]="['/user', name]"
+            class="nav-user-pill"
+            (click)="closeMobileMenu()"
+          >
+            {{ name }}
+          </a>
+        } @else {
+          <button
+            type="button"
+            class="nav-auth-btn wn-btn-primary"
+            (click)="openLoginModal()"
+          >
+            Zaloguj się / Dołącz
+          </button>
+        }
+      </div>
+
+      <button
+        type="button"
+        class="nav-hamburger"
+        (click)="toggleMobileMenu()"
+        [attr.aria-expanded]="isMobileMenuOpen()"
+        aria-controls="wn-mobile-menu"
+        aria-label="Otwórz menu nawigacji"
+      >
+        @if (isMobileMenuOpen()) {
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        } @else {
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="4" y1="7" x2="20" y2="7" />
+            <line x1="4" y1="12" x2="20" y2="12" />
+            <line x1="4" y1="17" x2="20" y2="17" />
+          </svg>
+        }
+      </button>
+    </div>
+  </nav>
+
+  @if (isMobileMenuOpen()) {
+    <div id="wn-mobile-menu" class="mobile-drawer" role="region" aria-label="Menu mobilne">
+      <div
+        class="media-slider media-slider--mobile"
+        [class.is-movie]="isMovieActive()"
+        [class.is-tv]="isTvActive()"
+        role="group"
+        aria-label="Wybór rodzaju medium"
+      >
+        <span class="media-slider__thumb" aria-hidden="true"></span>
+        <a
+          [routerLink]="moviesRoute"
+          [queryParams]="moviesQueryParams()"
+          class="media-slider__option"
+          [class.active]="isMovieActive()"
+          (click)="closeMobileMenu()"
+        >
+          Filmy
+        </a>
+        <a
+          [routerLink]="tvRoute"
+          [queryParams]="tvQueryParams()"
+          class="media-slider__option"
+          [class.active]="isTvActive()"
+          (click)="closeMobileMenu()"
+        >
+          Seriale
+        </a>
+      </div>
+
+      <a
+        routerLink="/explore/search"
+        class="mobile-drawer__link"
+        (click)="closeMobileMenu()"
+      >
+        Szukaj i filtruj
+      </a>
+    </div>
+  }
+</header>

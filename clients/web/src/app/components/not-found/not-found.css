@@ -89,18 +89,6 @@
     box-shadow 160ms ease;
 }
 
-.not-found__btn--primary {
-  background-color: var(--color-brand-purple);
-  color: var(--color-text-primary);
-  box-shadow: 0 4px 12px -4px rgba(127, 82, 255, 0.3);
-}
-
-.not-found__btn--primary:hover {
-  background-color: #6f42f5;
-  transform: translateY(-1px);
-  box-shadow: 0 6px 14px -6px rgba(127, 82, 255, 0.38);
-}
-
 .not-found__btn--secondary {
   background-color: var(--color-surface);
   color: var(--color-text-primary);
@@ -138,7 +126,6 @@
     transition: none;
   }
 
-  .not-found__btn--primary:hover,
   .not-found__btn--secondary:hover {
     transform: none;
   }

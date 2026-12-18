@@ -1,5 +1,6 @@
 export * from './enums.models';
 export * from './media-type.utils';
+export * from './feed-categories';
 export * from './auth.models';
 export * from './omdb.models';
 export * from './tmdb.models';
