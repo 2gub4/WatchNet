@@ -9,7 +9,7 @@ import { environment } from '@env/environment';
 })
 export class Footer {
   protected annoDomini = signal<string>(String(new Date().getFullYear()));
-  protected gitHubUsername = signal<string>(environment.gitHubUsername);
-  protected gitHubProfileUrl = signal<string>(environment.gitHubProfileUrl);
-  protected tmdbAttribution = signal<string>("This product uses the TMDB API but is not endorsed or certified by TMDB.");
+  private gitHubUsername = signal<string>(environment.gitHubUsername);
+  private gitHubProfileUrl = signal<string>(environment.gitHubProfileUrl);
+  private tmdbAttribution = signal<string>("This product uses the TMDB API but is not endorsed or certified by TMDB.");
 }
