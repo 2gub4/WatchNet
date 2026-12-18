@@ -1,8 +1,9 @@
 import { Component, input, numberAttribute } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
 import { MediaType } from '@models';
 
 @Component({
-  imports: [],
+  imports: [RouterOutlet],
   selector: 'wn-tv-profile',
   styleUrl: './tv-profile.css',
   templateUrl: './tv-profile.html',

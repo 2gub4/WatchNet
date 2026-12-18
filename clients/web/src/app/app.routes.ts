@@ -24,14 +24,14 @@ export const routes: Routes = [
   {
     path: MEDIA_TYPE_BROWSE_SEGMENT[MediaType.Movie],
     title: `${baseTitle} | Filmy`,
-    data: { mediaType: MediaType.Movie },
+    data: { mediaType: MediaType.Movie, isFeedPage: true },
     loadComponent: () =>
       import('./components/homepage/homepage').then((c) => c.Homepage),
   },
   {
     path: MEDIA_TYPE_BROWSE_SEGMENT[MediaType.TvSeries],
     title: `${baseTitle} | Seriale`,
-    data: { mediaType: MediaType.TvSeries },
+    data: { mediaType: MediaType.TvSeries, isFeedPage: true },
     loadComponent: () =>
       import('./components/homepage/homepage').then((c) => c.Homepage),
   },
@@ -66,6 +66,15 @@ export const routes: Routes = [
     data: { mediaType: MediaType.TvSeries },
     loadComponent: () =>
       import('./components/media-profiles/tv-profile/tv-profile').then((c) => c.TvProfile),
+    children: [
+      {
+        path: `season/:seasonNumber`,
+        pathMatch: 'full',
+        title: `${baseTitle} | Sezon`,
+        loadComponent: () =>
+          import('./components/media-profiles/tv-season-profile/tv-season-profile').then((c) => c.TvSeasonProfile),
+      }
+    ]
   },
   {
     path: `${MEDIA_TYPE_PROFILE_SEGMENT[MediaType.Person]}/:id`,
