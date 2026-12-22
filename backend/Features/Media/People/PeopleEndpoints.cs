@@ -21,7 +21,7 @@ public static class PeopleEndpoints
         );
 
         app.MapGet(
-                "/person/{id}",
+                "/person/{id:int}",
                 async (
                     int id,
                     ClaimsPrincipal principal,
