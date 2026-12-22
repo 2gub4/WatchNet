@@ -1,1 +1,284 @@
-<p>person-profile works!</p>
+<section class="media-profile-page person-profile" aria-labelledby="person-title">
+  <div class="dev-flag-bar" role="region" aria-label="Tymczasowy podgląd flagi UserType">
+    <span>MOCK <code>UserType</code>:</span>
+    <div class="dev-flag-bar__pills" role="group" aria-label="Wybierz stan UserType">
+      @for (type of userTypes; track type) {
+        <button
+          type="button"
+          class="dev-flag-pill"
+          [class.is-active]="userType() === type"
+          (click)="setUserType(type)"
+        >
+          {{ type }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (profileData.isLoading()) {
+    <div class="hero-card hero-skeleton wn-skeleton" aria-busy="true" aria-label="Ładowanie profilu osoby"></div>
+    <div class="profile-body">
+      <div class="profile-main-col">
+        <div class="content-card card-skeleton wn-skeleton"></div>
+      </div>
+      <div class="profile-side-col">
+        <div class="content-card card-skeleton wn-skeleton"></div>
+      </div>
+    </div>
+  } @else if (profileData.error()) {
+    <div class="content-card profile-state-card" role="alert">
+      <h1 id="person-title" class="section-title">Nie udało się załadować profilu osoby</h1>
+      <p class="profile-state-card__text">
+        Sprawdź połączenie z serwerem lub poprawność identyfikatora twórcy i spróbuj ponownie.
+      </p>
+      <button type="button" class="profile-retry-btn wn-btn-primary" (click)="reloadProfile()">
+        Spróbuj ponownie
+      </button>
+    </div>
+  } @else if (details(); as person) {
+    <header class="hero-card">
+      <div class="hero-backdrop" aria-hidden="true">
+        @if (backdropUrl(); as backdrop) {
+          <img
+            [ngSrc]="backdrop"
+            fill
+            alt=""
+            class="hero-backdrop__img hero-backdrop__img--ambient"
+          />
+        }
+        <div class="hero-backdrop__scrim"></div>
+      </div>
+
+      <div class="hero-content person-hero-content" [class.hero-content--with-actions]="!isVisitor()">
+        <div class="hero-poster-wrap hero-poster-wrap--person">
+          <img
+            [ngSrc]="portraitUrl()"
+            width="421"
+            height="632"
+            priority
+            [alt]="'Zdjęcie: ' + personName()"
+            class="hero-poster hero-poster--person"
+          />
+        </div>
+
+        <div class="hero-info">
+          <div class="hero-heading">
+            @if (departmentLabel(); as dept) {
+              <span class="person-dept-badge">{{ dept }}</span>
+            }
+
+            <h1 id="person-title" class="hero-title">{{ personName() }}</h1>
+          </div>
+
+          @if (lifespanMeta() || person.place_of_birth) {
+            <div class="hero-meta">
+              @if (lifespanMeta(); as lifespan) {
+                <span>{{ lifespan }}</span>
+              }
+
+              @if (lifespanMeta() && person.place_of_birth) {
+                <span class="hero-meta__dot" aria-hidden="true">•</span>
+              }
+
+              @if (person.place_of_birth; as birthplace) {
+                <span>{{ birthplace }}</span>
+              }
+            </div>
+          }
+
+          <div class="person-credits-counters">
+            @for (section of creditSections(); track section.kind) {
+              <span class="person-counter-chip">
+                {{ section.counterLabel }}: <strong>{{ section.totalCount }}</strong>
+              </span>
+            }
+          </div>
+        </div>
+
+        @if (!isVisitor()) {
+          <div
+            class="hero-side-actions"
+            [class.wn-locked-tooltip]="isLimited()"
+            [class.wn-locked-tooltip--right]="isLimited()"
+            [attr.data-tooltip]="isLimited() ? limitedTooltip : null"
+            [attr.title]="isLimited() ? limitedTooltip : null"
+          >
+            <div
+              class="list-actions"
+              [class.is-locked]="isLimited()"
+              role="group"
+              aria-label="Ulubieni i śledzeni twórcy"
+            >
+              <button
+                type="button"
+                class="person-follow-btn"
+                [class.is-active]="isConfirmed() && isFollowedCreator()"
+                [disabled]="isLimited()"
+                [attr.aria-pressed]="isConfirmed() && isFollowedCreator()"
+                [title]="
+                  isLimited()
+                    ? limitedTooltip
+                    : isFollowedCreator()
+                      ? 'Usuń z listy ulubionych / śledzonych twórców'
+                      : 'Dodaj do listy ulubionych / śledzonych twórców'
+                "
+                aria-label="Ulubieni / śledzeni twórcy"
+                (click)="toggleFollowCreator()"
+              >
+                @if (isConfirmed() && isFollowedCreator()) {
+                  <svg viewBox="0 0 960 960" width="20" height="20" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M718,647 L604,534l57,-56 57,56 141,-141 57,56 -198,198ZM440,840L313,726q-72,-65 -123.5,-116t-85,-96q-33.5,-45 -49,-87T40,339q0,-94 63,-156.5T260,120q52,0 99,22t81,62q34,-40 81,-62t99,-22q81,0 136,45.5T831,280h-85q-18,-40 -53,-60t-73,-20q-51,0 -88,27.5T463,300h-46q-31,-45 -70.5,-72.5T260,200q-57,0 -98.5,39.5T120,339q0,33 14,67t50,78.5q36,44.5 98,104T440,732q26,-23 61,-53t56,-50l9,9 19.5,19.5L605,677l9,9q-22,20 -56,49.5T498,788l-58,52Z"
+                    />
+                  </svg>
+                  <span>Śledzisz twórcę</span>
+                } @else {
+                  <svg viewBox="0 0 24 24" width="19" height="19" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M12.1 18.55 12 18.65l-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05ZM16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3Z"
+                    />
+                  </svg>
+                  <span>Śledź twórcę</span>
+                }
+              </button>
+            </div>
+          </div>
+        }
+      </div>
+    </header>
+
+    <div class="profile-body">
+      <div class="profile-main-col">
+        <section class="content-card" aria-labelledby="bio-heading">
+          <div class="section-header-row">
+            <h2 id="bio-heading" class="section-title">Biografia</h2>
+          </div>
+
+          @if (biographyParagraphs().length > 0) {
+            <div class="person-bio">
+              @for (paragraph of biographyParagraphs(); track $index) {
+                <p>{{ paragraph }}</p>
+              }
+            </div>
+
+            @if (hasExpandableBio()) {
+              <div class="expandable-footer">
+                <button
+                  type="button"
+                  class="expand-toggle-btn"
+                  [attr.aria-expanded]="isBioExpanded()"
+                  (click)="toggleBioExpanded()"
+                >
+                  <span>{{ isBioExpanded() ? 'Zwiń biografię' : 'Czytaj całą biografię' }}</span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="expand-toggle-btn__chevron"
+                    [class.is-expanded]="isBioExpanded()"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+              </div>
+            }
+          } @else {
+            <p class="person-bio__empty">
+              Brak dostępnej biografii dla tej osoby w wybranym języku.
+            </p>
+          }
+        </section>
+      </div>
+
+      <aside class="profile-side-col" aria-label="Dane osobowe twórcy">
+        <wn-production-details
+          heading="Dane osobowe"
+          [facts]="personFacts()"
+        />
+      </aside>
+    </div>
+
+    <div class="person-filmography" aria-label="Filmografia i dorobek twórczy">
+      @for (section of creditSections(); track section.kind) {
+        <section class="content-card" [attr.aria-labelledby]="section.headingId">
+          <div class="section-header-row">
+            <h2 [id]="section.headingId" class="section-title">{{ section.heading }}</h2>
+            <span class="section-meta">{{ formatItemsCount(section.totalCount) }}</span>
+          </div>
+
+          <ul class="person-credits-grid">
+            @for (credit of section.visibleItems; track credit.key) {
+              <li class="person-credit-item">
+                <wn-media-tile [media]="credit.preview" [mediaType]="credit.mediaType" />
+                <div class="person-credit-caption">
+                  @if (credit.mediaBadge; as badge) {
+                    <div class="person-credit-top-line">
+                      <a [routerLink]="creditRoute(credit)" class="person-credit-title">
+                        {{ credit.title }}
+                      </a>
+                      <span class="person-credit-badge">{{ badge }}</span>
+                    </div>
+                  } @else {
+                    <a [routerLink]="creditRoute(credit)" class="person-credit-title">
+                      {{ credit.title }}
+                    </a>
+                  }
+                  <div class="person-credit-sub">
+                    @if (credit.roleLabel; as role) {
+                      <span class="person-credit-role">{{ role }}</span>
+                    }
+                    @if (credit.year; as year) {
+                      <span class="person-credit-year">{{ year }}</span>
+                    }
+                  </div>
+                </div>
+              </li>
+            }
+          </ul>
+
+          @if (section.hasExpandable) {
+            <div class="expandable-footer">
+              <button
+                type="button"
+                class="expand-toggle-btn"
+                [attr.aria-expanded]="section.isExpanded"
+                (click)="toggleSectionExpanded(section.kind)"
+              >
+                <span>{{ section.isExpanded ? section.collapseLabel : section.expandLabel }}</span>
+                <svg
+                  viewBox="0 0 24 24"
+                  width="16"
+                  height="16"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="expand-toggle-btn__chevron"
+                  [class.is-expanded]="section.isExpanded"
+                  aria-hidden="true"
+                >
+                  <path d="m6 9 6 6 6-6" />
+                </svg>
+              </button>
+            </div>
+          }
+        </section>
+      }
+
+      @if (!hasAnyCredits()) {
+        <section class="content-card">
+          <p class="person-bio__empty">
+            Brak zarejestrowanych produkcji w katalogu TMDB dla tej osoby.
+          </p>
+        </section>
+      }
+    </div>
+  }
+</section>
