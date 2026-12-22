@@ -1,0 +1,227 @@
+<div class="auth-header">
+  <h1 class="auth-title">Dokończ konfigurację konta</h1>
+  <p class="auth-subtitle">
+    Uzupełnij podstawowe informacje o swoim profilu. Możesz je zmienić później w ustawieniach.
+  </p>
+</div>
+
+<form class="auth-form" [formGroup]="completionForm" (ngSubmit)="onSubmit()" novalidate>
+  @let usernameCtrl = completionForm.controls.username;
+  <div class="form-field">
+    <label class="field-label" for="wn-complete-username">Nazwa użytkownika</label>
+    <input
+      id="wn-complete-username"
+      type="text"
+      name="username"
+      formControlName="username"
+      autocomplete="username"
+      class="field-input"
+      [class.is-invalid]="hasError(usernameCtrl)"
+      [attr.aria-invalid]="hasError(usernameCtrl)"
+    />
+    @if (hasError(usernameCtrl)) {
+      <div class="field-errors" role="alert">
+        @if (usernameCtrl.hasError('whitespace')) {
+          <p class="field-error">Nazwa użytkownika nie może składać się z samych spacji.</p>
+        } @else {
+          @if (usernameCtrl.hasError('minlength')) {
+            <p class="field-error">
+              Nazwa użytkownika musi mieć minimum {{ constraints.userNameMinLength }} znaki.
+            </p>
+          }
+          @if (usernameCtrl.hasError('maxlength')) {
+            <p class="field-error">
+              Maksymalna długość to {{ constraints.userNameMaxLength }} znaki.
+            </p>
+          }
+          @if (usernameCtrl.hasError('invalidUsernameChars')) {
+            <p class="field-error">
+              Dozwolone są wyłącznie litery (A–Z), cyfry oraz znaki „-” i „_”.
+            </p>
+          }
+        }
+      </div>
+    }
+  </div>
+
+  @let fullNameCtrl = completionForm.controls.fullName;
+  <div class="form-field">
+    <label class="field-label" for="wn-complete-fullname">
+      Imię i nazwisko <span class="field-label-optional">(opcjonalnie)</span>
+    </label>
+    <input
+      id="wn-complete-fullname"
+      type="text"
+      name="fullName"
+      formControlName="fullName"
+      autocomplete="name"
+      class="field-input"
+      [class.is-invalid]="hasError(fullNameCtrl)"
+      [attr.aria-invalid]="hasError(fullNameCtrl)"
+    />
+    @if (hasError(fullNameCtrl)) {
+      <div class="field-errors" role="alert">
+        @if (fullNameCtrl.hasError('whitespace')) {
+          <p class="field-error">Pole nie może składać się z samych spacji.</p>
+        } @else {
+          @if (fullNameCtrl.hasError('invalidFullName')) {
+            <p class="field-error">
+              Dozwolone są wyłącznie litery, spacje, myślniki oraz apostrofy.
+            </p>
+          }
+          @if (fullNameCtrl.hasError('maxlength')) {
+            <p class="field-error">
+              Maksymalna długość to {{ constraints.fullNameMaxLength }} znaków.
+            </p>
+          }
+        }
+      </div>
+    }
+  </div>
+
+  <div class="form-row">
+    <div class="form-field">
+      <label class="field-label" for="wn-complete-gender">Płeć</label>
+      <div class="select-wrapper">
+        <select
+          id="wn-complete-gender"
+          name="gender"
+          formControlName="gender"
+          class="field-input field-select"
+        >
+          @for (option of genderOptions; track option.value) {
+            <option [ngValue]="option.value">{{ option.label }}</option>
+          }
+        </select>
+        <svg
+          class="select-chevron"
+          viewBox="0 0 24 24"
+          width="16"
+          height="16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </div>
+    </div>
+
+    @let birthYearCtrl = completionForm.controls.birthYear;
+    <div class="form-field">
+      <label class="field-label" for="wn-complete-birth-year">
+        Rok urodzenia <span class="field-label-optional">(opcjonalnie)</span>
+      </label>
+      <div class="input-wrapper">
+        <input
+          id="wn-complete-birth-year"
+          type="number"
+          name="birthYear"
+          formControlName="birthYear"
+          inputmode="numeric"
+          [min]="constraints.minBirthYear"
+          [max]="currentYear"
+          step="1"
+          class="field-input field-input--number"
+          [class.is-invalid]="hasError(birthYearCtrl)"
+          [attr.aria-invalid]="hasError(birthYearCtrl)"
+          (keydown)="onBirthYearKeydown($event)"
+        />
+        <div class="year-stepper">
+          <button
+            type="button"
+            class="year-stepper-btn"
+            (click)="stepBirthYear(1)"
+            aria-label="Zwiększ rok urodzenia"
+            tabindex="-1"
+          >
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="18 15 12 9 6 15" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="year-stepper-btn"
+            (click)="stepBirthYear(-1)"
+            aria-label="Zmniejsz rok urodzenia"
+            tabindex="-1"
+          >
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
+          </button>
+        </div>
+      </div>
+      @if (hasError(birthYearCtrl)) {
+        <div class="field-errors" role="alert">
+          @if (birthYearCtrl.hasError('invalidBirthYear')) {
+            <p class="field-error">Podaj poprawny rok jako liczbę całkowitą.</p>
+          } @else if (birthYearCtrl.hasError('birthYearRange')) {
+            <p class="field-error">
+              Rok urodzenia musi mieścić się w przedziale {{ constraints.minBirthYear }}–{{
+                currentYear
+              }}.
+            </p>
+          }
+        </div>
+      }
+    </div>
+  </div>
+
+  <div class="preferences-group">
+    <label class="toggle-card" for="wn-complete-public-profile">
+      <span class="toggle-copy">
+        <span class="toggle-title">Profil publiczny</span>
+        <span class="toggle-description">
+          Inni użytkownicy będą mogli przeglądać Twoje listy i oceny.
+        </span>
+      </span>
+      <input
+        id="wn-complete-public-profile"
+        type="checkbox"
+        role="switch"
+        name="isProfilePublic"
+        formControlName="isProfilePublic"
+        class="toggle-input"
+      />
+    </label>
+
+    <label class="toggle-card" for="wn-complete-newsletter">
+      <span class="toggle-copy">
+        <span class="toggle-title">Newsletter WatchNet</span>
+        <span class="toggle-description">
+          Miesięczne podsumowania aktywności oraz nadchodzące premiery.
+        </span>
+      </span>
+      <input
+        id="wn-complete-newsletter"
+        type="checkbox"
+        role="switch"
+        name="subscribesNewsletter"
+        formControlName="subscribesNewsletter"
+        class="toggle-input"
+      />
+    </label>
+  </div>
+
+  <button
+    type="submit"
+    class="submit-btn wn-btn-primary"
+    [disabled]="duringSubmission()"
+    [attr.aria-busy]="duringSubmission()"
+  >
+    {{ duringSubmission() ? 'Zapisywanie…' : 'Zapisz i przejdź dalej' }}
+  </button>
+</form>
+
+<div class="auth-footer completion-footer">
+  <button
+    type="button"
+    class="auth-link-btn auth-link-btn--muted"
+    (click)="skip()"
+    [disabled]="duringSubmission()"
+  >
+    Pomiń na razie
+  </button>
+</div>

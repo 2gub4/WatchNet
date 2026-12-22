@@ -70,4 +70,5 @@ export class LoginForm {
   protected signUp(): void {
     this.modalService.switchMode('register');
   }
+
 }

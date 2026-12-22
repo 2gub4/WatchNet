@@ -1,6 +1,5 @@
 import { Component, inject, input, computed } from '@angular/core';
 import { NgOptimizedImage } from '@angular/common';
-import { Router } from '@angular/router';
 import { TmdbImageService } from '@shared/tmdb-image.service';
 import { TmdbCastMemberDto } from '@core/models';
 

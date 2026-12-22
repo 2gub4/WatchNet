@@ -1,6 +1,6 @@
 import { Service, computed, signal } from '@angular/core';
 
-export type AuthModalMode = 'login' | 'register' | 'forgot-password';
+export type AuthModalMode = 'login' | 'register' | 'forgot-password' | 'account-completion';
 
 @Service()
 export class AuthModalService {

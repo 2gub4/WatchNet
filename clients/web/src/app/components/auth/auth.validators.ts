@@ -26,6 +26,15 @@ export function usernameCharactersValidator(): ValidatorFn {
   };
 }
 
+export function fullNameValidator(): ValidatorFn {
+  const allowedPattern = /^[\p{L}\p{M}\s'-]+$/u;
+  return (control: AbstractControl<string>): ValidationErrors | null => {
+    const value = control.value?.trim();
+    if (!value) return null;
+    return allowedPattern.test(value) && /\p{L}/u.test(value) ? null : { invalidFullName: true };
+  };
+}
+
 export function strongPasswordValidator(): ValidatorFn {
   return (control: AbstractControl<string>): ValidationErrors | null => {
     const value = control.value;
@@ -54,5 +63,25 @@ export function passwordsMatchValidator(
     }
 
     return password === repeatPassword ? null : { passwordMismatch: true };
+  };
+}
+
+export function birthYearValidator(minYear: number, maxYear: number): ValidatorFn {
+  return (control: AbstractControl<number | string | null>): ValidationErrors | null => {
+    const rawValue = control.value;
+    if (rawValue === null || rawValue === undefined || rawValue === '') {
+      return null;
+    }
+
+    const parsed = typeof rawValue === 'number' ? rawValue : Number(rawValue);
+    if (!Number.isInteger(parsed)) {
+      return { invalidBirthYear: true };
+    }
+
+    if (parsed < minYear || parsed > maxYear) {
+      return { birthYearRange: { min: minYear, max: maxYear } };
+    }
+
+    return null;
   };
 }

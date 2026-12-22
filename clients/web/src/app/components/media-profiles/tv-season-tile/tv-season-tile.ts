@@ -6,7 +6,7 @@ import { extractYear, formatPolishPlural } from '../profile.utils';
 
 @Component({
   selector: 'wn-tv-season-tile',
-  imports: [NgOptimizedImage, DecimalPipe],
+  imports: [ NgOptimizedImage ],
   templateUrl: './tv-season-tile.html',
   styleUrl: './tv-season-tile.css',
 })
