@@ -1,22 +1,90 @@
+import { PRECONNECT_CHECK_BLOCKLIST } from '@angular/common';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { environment } from '@env/environment';
+import { TmdbTvSeasonDto } from '@models';
 import { TvSeasonProfile } from './tv-season-profile';
+
+const MOCK_SEASON: TmdbTvSeasonDto = {
+  id: 3572,
+  season_number: 1,
+  name: 'Sezon 1',
+  overview: 'Pierwszy sezon serialu.',
+  air_date: '2008-01-20',
+  poster_path: '/1BP4xYv9ZG4ZVHkL7ocOziBbSYH.jpg',
+  vote_average: 8.3,
+  episodes: [
+    {
+      id: 62085,
+      season_number: 1,
+      episode_number: 1,
+      name: 'Pilot',
+      air_date: '2008-01-20',
+      runtime: 58,
+      overview: 'Walter dowiaduje się o diagnozie.',
+      still_path: '/ydlY3iPfeOAvu8gVqrxPoMvzNCn.jpg',
+      vote_average: 8.5,
+    },
+    {
+      id: 62086,
+      season_number: 1,
+      episode_number: 2,
+      name: 'Cat’s in the Bag...',
+      air_date: '2008-01-27',
+      runtime: 48,
+      overview: null,
+      still_path: null,
+      vote_average: 8.2,
+    },
+  ],
+  credits: {
+    cast: [],
+    crew: [],
+  },
+};
 
 describe('TvSeasonProfile', () => {
   let component: TvSeasonProfile;
   let fixture: ComponentFixture<TvSeasonProfile>;
+  let httpTesting: HttpTestingController;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [TvSeasonProfile]
-    })
-      .compileComponents();
+      imports: [TvSeasonProfile],
+      providers: [
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: PRECONNECT_CHECK_BLOCKLIST, useValue: ['https://image.tmdb.org'] },
+      ],
+    }).compileComponents();
 
+    httpTesting = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(TvSeasonProfile);
+    fixture.componentRef.setInput('id', 1396);
+    fixture.componentRef.setInput('seasonNumber', 1);
     component = fixture.componentInstance;
+    TestBed.tick();
+
+    const req = httpTesting.expectOne(`${environment.apiUrl}/tv-series/1396/seasons/1`);
+    req.flush(MOCK_SEASON);
     await fixture.whenStable();
   });
 
-  it('should create', () => {
+  afterEach(() => {
+    httpTesting.verify();
+  });
+
+  it('should render read-only season preview with episodes and without rating or list controls', () => {
+    const el: HTMLElement = fixture.nativeElement;
     expect(component).toBeTruthy();
+    expect(el.querySelector('.hero-title')?.textContent?.trim()).toBe('Sezon 1');
+    expect(el.querySelector('.season-back-link')?.getAttribute('href')).toBe('/tv/1396');
+    expect(el.querySelectorAll('.episode-card').length).toBe(2);
+
+    expect(el.querySelector('wn-rating')).toBeNull();
+    expect(el.querySelector('.hero-side-actions')).toBeNull();
   });
 });

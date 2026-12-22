@@ -1,1 +1,264 @@
-<p>tv-season-profile works!</p>
+<section class="media-profile-page tv-season-profile" aria-labelledby="season-title">
+  <nav class="season-breadcrumb" aria-label="Nawigacja powrotna do serialu">
+    <a [routerLink]="['/tv', id()]" class="season-back-link">
+      <svg
+        viewBox="0 0 24 24"
+        width="17"
+        height="17"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="m15 18-6-6 6-6" />
+      </svg>
+      <span>
+        Powrót do serialu
+      </span>
+    </a>
+  </nav>
+
+  @if (seasonData.isLoading()) {
+    <div class="hero-card hero-skeleton wn-skeleton" aria-busy="true" aria-label="Ładowanie profilu sezonu"></div>
+    <div class="profile-body">
+      <div class="profile-main-col">
+        <div class="content-card card-skeleton wn-skeleton"></div>
+        <div class="content-card card-skeleton wn-skeleton"></div>
+      </div>
+      <div class="profile-side-col">
+        <div class="content-card card-skeleton wn-skeleton"></div>
+      </div>
+    </div>
+  } @else if (seasonData.error()) {
+    <div class="content-card profile-state-card" role="alert">
+      <h1 id="season-title" class="section-title">Nie udało się załadować szczegółów sezonu</h1>
+      <p class="profile-state-card__text">
+        Sprawdź poprawność numeru sezonu oraz identyfikatora serialu i spróbuj ponownie.
+      </p>
+      <button type="button" class="profile-retry-btn wn-btn-primary" (click)="reloadSeason()">
+        Spróbuj ponownie
+      </button>
+    </div>
+  } @else if (details(); as season) {
+    <header class="hero-card">
+      <div class="hero-backdrop" aria-hidden="true">
+        @if (backdropUrl(); as backdrop) {
+          <img
+            [ngSrc]="backdrop"
+            fill
+            priority
+            alt=""
+            class="hero-backdrop__img"
+          />
+        }
+        <div class="hero-backdrop__scrim"></div>
+      </div>
+
+      <div class="hero-content">
+        <div class="hero-poster-wrap">
+          <img
+            [ngSrc]="posterUrl()"
+            width="500"
+            height="750"
+            priority
+            [alt]="'Plakat: ' + season.name"
+            class="hero-poster"
+          />
+        </div>
+
+        <div class="hero-info">
+          <div class="hero-heading">
+            <div class="season-eyebrow-row">
+              @if (seriesName) {
+                <span class="season-series-name">{{ seriesName }}</span>
+              }
+            </div>
+
+            <h1 id="season-title" class="hero-title">{{ season.name }}</h1>
+          </div>
+
+          <div class="hero-meta">
+            @if (airYear(); as year) {
+              <span class="hero-year">{{ year }}</span>
+              <span class="hero-meta__dot" aria-hidden="true">•</span>
+            }
+
+            <span>{{ episodesCountLabel() }}</span>
+          </div>
+
+          @if (season.overview; as overview) {
+            <p class="season-hero-overview">{{ overview }}</p>
+          }
+        </div>
+      </div>
+    </header>
+
+    <div class="profile-body">
+      <div class="profile-main-col">
+        <section class="content-card" aria-labelledby="episodes-heading">
+          <div class="section-header-row">
+            <h2 id="episodes-heading" class="section-title">Odcinki</h2>
+            <span class="section-meta">{{ episodesCountLabel() }}</span>
+          </div>
+
+          @if (visibleEpisodes().length > 0) {
+            <ol class="episodes-list">
+              @for (ep of visibleEpisodes(); track ep.id) {
+                <li class="episode-card">
+                  <div class="episode-card__still-wrap">
+                    @if (episodeStillUrl(ep); as stillUrl) {
+                      <img
+                        [ngSrc]="stillUrl"
+                        width="300"
+                        height="169"
+                        [alt]="'Kadr z odcinka: ' + ep.name"
+                        class="episode-card__still"
+                      />
+                    } @else {
+                      <div class="episode-card__still-placeholder" aria-hidden="true">
+                        <span>{{ episodeCode(ep) }}</span>
+                      </div>
+                    }
+                    <span class="episode-card__code">{{ episodeCode(ep) }}</span>
+                  </div>
+
+                  <div class="episode-card__body">
+                    <div class="episode-card__header">
+                      <h3 class="episode-card__title">
+                        <span class="episode-card__num">{{ ep.episode_number }}.</span>
+                        {{ ep.name }}
+                      </h3>
+
+                      @if (ep.vote_average > 0) {
+                        <span class="episode-card__score" title="Ocena odcinka w TMDB">
+                          ★ {{ ep.vote_average | number: '1.1-1' }}
+                        </span>
+                      }
+                    </div>
+
+                    <div class="episode-card__meta">
+                      @if (episodeAirDate(ep); as airDate) {
+                        <span>{{ airDate }}</span>
+                      }
+                      @if (episodeAirDate(ep) && episodeRuntime(ep)) {
+                        <span class="hero-meta__dot" aria-hidden="true">•</span>
+                      }
+                      @if (episodeRuntime(ep); as runtime) {
+                        <span>{{ runtime }}</span>
+                      }
+                    </div>
+
+                    @if (ep.overview; as epOverview) {
+                      <p class="episode-card__overview">{{ epOverview }}</p>
+                    } @else {
+                      <p class="episode-card__overview episode-card__overview--muted">
+                        Brak opisu dla tego odcinka.
+                      </p>
+                    }
+                  </div>
+                </li>
+              }
+            </ol>
+
+            @if (hasExpandableEpisodes()) {
+              <div class="expandable-footer">
+                <button
+                  type="button"
+                  class="expand-toggle-btn"
+                  [attr.aria-expanded]="isEpisodesExpanded()"
+                  (click)="toggleEpisodesExpanded()"
+                >
+                  <span>
+                    {{
+                      isEpisodesExpanded()
+                        ? 'Zwiń listę odcinków'
+                        : 'Pokaż wszystkie odcinki (' + episodes().length + ')'
+                    }}
+                  </span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="expand-toggle-btn__chevron"
+                    [class.is-expanded]="isEpisodesExpanded()"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+              </div>
+            }
+          } @else {
+            <p class="episodes-empty">Brak opublikowanych odcinków dla tego sezonu.</p>
+          }
+        </section>
+
+        @if (allCast().length > 0) {
+          <section class="content-card" aria-labelledby="season-cast-heading">
+            <div class="section-header-row">
+              <h2 id="season-cast-heading" class="section-title">Obsada sezonu</h2>
+              <span class="section-meta">{{ allCast().length }} osób</span>
+            </div>
+
+            <div class="cast-section">
+              <ul class="cast-symbolic-list">
+                @for (actor of castPreview(); track actor.credit_id) {
+                  <li>
+                    <a [routerLink]="['/person', actor.id]" class="cast-symbolic-chip">
+                      <wn-cast-member-tile [actor]="actor" />
+                    </a>
+                  </li>
+                }
+              </ul>
+            </div>
+
+            @if (hasExpandableCast()) {
+              <div class="expandable-footer">
+                <button
+                  type="button"
+                  class="expand-toggle-btn"
+                  [attr.aria-expanded]="isCastExpanded()"
+                  (click)="toggleCastExpanded()"
+                >
+                  <span>
+                    {{ isCastExpanded() ? 'Zwiń obsadę' : 'Pokaż całą obsadę (' + allCast().length + ')' }}
+                  </span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="expand-toggle-btn__chevron"
+                    [class.is-expanded]="isCastExpanded()"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+              </div>
+            }
+          </section>
+        }
+
+      </div>
+
+      <aside class="profile-side-col" aria-label="Podsumowanie sezonu">
+        <wn-production-details
+          heading="Szczegóły sezonu"
+          [facts]="seasonFacts()"
+        />
+      </aside>
+    </div>
+  }
+</section>
