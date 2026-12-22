@@ -1,0 +1,68 @@
+@if (hasContent()) {
+  <section class="content-card side-card" aria-labelledby="wn-facts-heading">
+    <h2 id="wn-facts-heading" class="side-card__title">{{ heading() }}</h2>
+
+    @if (facts().length > 0) {
+      <dl class="facts-list">
+        @for (fact of facts(); track fact.label) {
+          <div>
+            <dt>{{ fact.label }}</dt>
+            <dd [class.uppercase-code]="fact.uppercase">
+              @if (fact.href; as link) {
+                <a
+                  [href]="link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="external-link"
+                >
+                  {{ fact.value }} ↗
+                </a>
+              } @else {
+                {{ fact.value }}
+              }
+            </dd>
+          </div>
+        }
+      </dl>
+    }
+
+    @if (companyLogoTiles().length > 0 || companiesWithoutLogos().length > 0) {
+      <div class="companies-block" [class.companies-block--standalone]="facts().length === 0">
+        <h3 class="provider-group__label">{{ companiesHeading() }}</h3>
+
+        @if (companyLogoTiles().length > 0) {
+          <div class="company-logos-grid">
+            @for (company of companyLogoTiles(); track company.id) {
+              <div class="company-logo-tile" [title]="company.name">
+                <div class="company-logo-tile__box">
+                  <img
+                    [ngSrc]="company.logoUrl"
+                    fill
+                    [alt]="company.name"
+                    class="company-logo-tile__img"
+                  />
+                </div>
+                <span>{{ company.name }}</span>
+              </div>
+            }
+          </div>
+        }
+
+        @if (companiesWithoutLogos().length > 0) {
+          <div class="companies-chips">
+            @for (company of companiesWithoutLogos(); track company.id) {
+              @if (company.name; as companyName) {
+                <span class="company-chip">
+                  {{ companyName }}
+                  @if (company.origin_country; as country) {
+                    <small>({{ country }})</small>
+                  }
+                </span>
+              }
+            }
+          </div>
+        }
+      </div>
+    }
+  </section>
+}

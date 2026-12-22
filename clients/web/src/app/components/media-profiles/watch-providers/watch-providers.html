@@ -1,0 +1,36 @@
+@if (groups().length > 0) {
+  <section class="content-card side-card" aria-labelledby="wn-providers-heading">
+    <div class="section-header-row">
+      <h2 id="wn-providers-heading" class="side-card__title">Gdzie obejrzeć</h2>
+      <img
+        ngSrc="/assets/attribution/justwatch-logo.svg"
+        width="66"
+        height="10"
+        alt="JustWatch"
+        class="justwatch-logo"
+      />
+    </div>
+
+    @for (group of groups(); track group.key) {
+      <div class="provider-group">
+        <span class="provider-group__label">{{ group.label }}</span>
+        <div class="provider-list">
+          @for (provider of group.items; track provider.id) {
+            <div class="provider-pill" [title]="provider.name">
+              @if (provider.logoUrl; as logo) {
+                <img
+                  [ngSrc]="logo"
+                  width="24"
+                  height="24"
+                  [alt]="provider.name"
+                  class="provider-pill__logo"
+                />
+              }
+              <span>{{ provider.name }}</span>
+            </div>
+          }
+        </div>
+      </div>
+    }
+  </section>
+}
