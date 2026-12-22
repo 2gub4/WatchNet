@@ -1,0 +1,12 @@
+@if (creators().length > 0) {
+  <div class="creators-block">
+    <h3 class="subsection-title">Twórcy</h3>
+    <ul class="creators-grid">
+      @for (creator of creators(); track creator.id) {
+        <li class="creator-item">
+          <wn-creator-tile [creator]="creator" />
+        </li>
+      }
+    </ul>
+  </div>
+}

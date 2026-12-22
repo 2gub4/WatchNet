@@ -1,0 +1,17 @@
+@if (creator(); as item) {
+  <article class="creator-tile">
+    <a [routerLink]="['/person', item.id]" class="creator-tile__link">
+      <img
+        [ngSrc]="profilePicUrl()"
+        width="138"
+        height="175"
+        [alt]="item.name"
+        class="creator-tile__photo"
+      />
+      <span class="creator-tile__name">{{ item.name }}</span>
+    </a>
+    @if (item.jobs) {
+      <span class="creator-tile__jobs">{{ item.jobs }}</span>
+    }
+  </article>
+}

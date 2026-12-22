@@ -1,0 +1,22 @@
+<article class="cast-member">
+  @if (actor(); as actor) {
+    <div class="cast-member__photo-wrap">
+      <img
+        [ngSrc]="profilePicUrl()"
+        width="138"
+        height="175"
+        [alt]="actor.name"
+        class="cast-member__photo"
+      />
+    </div>
+    <div class="cast-member__info">
+      <span class="cast-member__name">{{ actor.name }}</span>
+      @if (actor.character; as role) {
+        <span class="cast-member__role">{{ role }}</span>
+      }
+      @if (actor.total_episode_count; as epCount) {
+        <span class="cast-member__episodes">{{ epCount }} odc.</span>
+      }
+    </div>
+  }
+</article>
