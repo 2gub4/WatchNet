@@ -1,1 +1,367 @@
-<p>movie-profile works!</p>
+@let ownRating = userRating();
+
+<section class="media-profile-page movie-profile" aria-labelledby="movie-title">
+  <div class="dev-flag-bar" role="region" aria-label="Tymczasowy podgląd flagi UserType">
+    <span>MOCK <code>UserType</code>:</span>
+    <div class="dev-flag-bar__pills" role="group" aria-label="Wybierz stan UserType">
+      @for (type of userTypes; track type) {
+        <button
+          type="button"
+          class="dev-flag-pill"
+          [class.is-active]="userType() === type"
+          (click)="setUserType(type)"
+        >
+          {{ type }}
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (profileData.isLoading()) {
+    <div class="hero-card hero-skeleton wn-skeleton" aria-busy="true" aria-label="Ładowanie profilu filmu"></div>
+    <div class="profile-body">
+      <div class="profile-main-col">
+        <div class="content-card card-skeleton wn-skeleton"></div>
+        <div class="content-card card-skeleton wn-skeleton"></div>
+      </div>
+      <div class="profile-side-col">
+        <div class="content-card card-skeleton wn-skeleton"></div>
+        <div class="content-card card-skeleton wn-skeleton"></div>
+      </div>
+    </div>
+  } @else if (profileData.error()) {
+    <div class="content-card profile-state-card" role="alert">
+      <h1 id="movie-title" class="section-title">Nie udało się załadować profilu filmu</h1>
+      <p class="profile-state-card__text">
+        Sprawdź połączenie z serwerem lub poprawność identyfikatora filmu i spróbuj ponownie.
+      </p>
+      <button type="button" class="profile-retry-btn wn-btn-primary" (click)="reloadProfile()">
+        Spróbuj ponownie
+      </button>
+    </div>
+  } @else if (details(); as movie) {
+    <header class="hero-card">
+      <div class="hero-backdrop" aria-hidden="true">
+        @if (backdropUrl(); as backdrop) {
+          <img
+            [ngSrc]="backdrop"
+            fill
+            priority
+            alt=""
+            class="hero-backdrop__img"
+          />
+        }
+        <div class="hero-backdrop__scrim"></div>
+      </div>
+
+      <div class="hero-content" [class.hero-content--with-actions]="!isVisitor()">
+        <div class="hero-poster-wrap">
+          <img
+            [ngSrc]="posterUrl()"
+            width="500"
+            height="750"
+            priority
+            [alt]="'Plakat: ' + movie.title"
+            class="hero-poster"
+          />
+        </div>
+
+        <div class="hero-info">
+          <div class="hero-heading">
+            <h1 id="movie-title" class="hero-title">{{ movie.title }}</h1>
+
+            @if (showOriginalTitle() || releaseYear()) {
+              <p class="hero-original-title">
+                @if (showOriginalTitle()) {
+                  <span>{{ movie.original_title }}</span>
+                }
+                @if (showOriginalTitle() && releaseYear()) {
+                  <span class="hero-meta__dot" aria-hidden="true">•</span>
+                }
+                @if (releaseYear(); as year) {
+                  <span class="hero-year">{{ year }}</span>
+                }
+              </p>
+            }
+          </div>
+
+          <div class="hero-meta">
+            @if (genresLine(); as genres) {
+              <span>{{ genres }}</span>
+            }
+
+            @if (genresLine() && formattedRuntime()) {
+              <span class="hero-meta__dot" aria-hidden="true">•</span>
+            }
+
+            @if (formattedRuntime(); as runtime) {
+              <span>{{ runtime }}</span>
+            }
+          </div>
+        </div>
+
+        @if (!isVisitor()) {
+          <div
+            class="hero-side-actions"
+            [class.wn-locked-tooltip]="isLimited()"
+            [class.wn-locked-tooltip--right]="isLimited()"
+            [attr.data-tooltip]="isLimited() ? limitedTooltip : null"
+            [attr.title]="isLimited() ? limitedTooltip : null"
+          >
+            <div
+              class="list-actions"
+              [class.is-locked]="isLimited()"
+              role="group"
+              aria-label="Zarządzanie listami WatchNet"
+            >
+              <button
+                type="button"
+                class="list-action-btn"
+                [class.is-active]="isConfirmed() && isFavorite()"
+                [disabled]="isLimited()"
+                [attr.aria-pressed]="isConfirmed() && isFavorite()"
+                [title]="isLimited() ? limitedTooltip : isFavorite() ? 'Usuń z Ulubionych' : 'Dodaj do Ulubionych'"
+                aria-label="Ulubione"
+              >
+                @if (isConfirmed() && isFavorite()) {
+                  <svg viewBox="0 0 960 960" width="22" height="22" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M440,840L313,726q-72,-65 -123.5,-116t-85,-96q-33.5,-45 -49,-87T40,339q0,-94 63,-156.5T260,120q52,0 99,22t81,62q34,-40 81,-62t99,-22q84,0 153,59t69,160q0,14 -2,29.5t-6,31.5h-85q5,-18 8,-34t3,-30q0,-75 -50,-105.5T620,200q-51,0 -88,27.5T463,300h-46q-31,-45 -70.5,-72.5T260,200q-57,0 -98.5,39.5T120,339q0,33 14,67t50,78.5q36,44.5 98,104T440,732q26,-23 61,-53t56,-50l9,9 19.5,19.5L605,677l9,9q-22,20 -56,49.5T498,788l-58,52ZM600,560v-80h320v80L600,560Z"
+                    />
+                  </svg>
+                } @else {
+                  <svg viewBox="0 0 960 960" width="22" height="22" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M718,647 L604,534l57,-56 57,56 141,-141 57,56 -198,198ZM440,840L313,726q-72,-65 -123.5,-116t-85,-96q-33.5,-45 -49,-87T40,339q0,-94 63,-156.5T260,120q52,0 99,22t81,62q34,-40 81,-62t99,-22q81,0 136,45.5T831,280h-85q-18,-40 -53,-60t-73,-20q-51,0 -88,27.5T463,300h-46q-31,-45 -70.5,-72.5T260,200q-57,0 -98.5,39.5T120,339q0,33 14,67t50,78.5q36,44.5 98,104T440,732q26,-23 61,-53t56,-50l9,9 19.5,19.5L605,677l9,9q-22,20 -56,49.5T498,788l-58,52Z"
+                    />
+                  </svg>
+                }
+              </button>
+
+              <button
+                type="button"
+                class="list-action-btn"
+                [class.is-active]="isConfirmed() && isToWatch()"
+                [disabled]="isLimited() || isWatched()"
+                [attr.aria-pressed]="isConfirmed() && isToWatch()"
+                [title]="
+                  isLimited()
+                    ? limitedTooltip
+                    : isWatched()
+                      ? 'Film jest już oznaczony jako obejrzany'
+                      : isToWatch()
+                        ? 'Usuń z listy Do obejrzenia'
+                        : 'Dodaj do listy Do obejrzenia'
+                "
+                aria-label="Do obejrzenia"
+              >
+                @if (isConfirmed() && isToWatch()) {
+                  <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M14.77 2.22a10 10 0 0 0-3.54 0l.4 1.96a8 8 0 0 1 2.74 0l.4-1.96ZM6.39 3.74A10.05 10.05 0 0 0 3.74 6.4l1.66 1.11a8.07 8.07 0 0 1 2.1-2.1L6.39 3.74ZM2.22 9.23a10 10 0 0 0 0 5.54l1.96-.4a8 8 0 0 1 0-4.74l-1.96-.4Zm1.52 8.38a10.05 10.05 0 0 0 2.65 2.65l1.11-1.66a8.07 8.07 0 0 1-2.1-2.1l-1.66 1.11ZM12 7v5.41l3.79 3.8 1.42-1.42L14 11.59V7h-2Zm8.26-3.26a10 10 0 0 1 0 16.52 10 10 0 0 1-11.03 1.52l.82-1.83a8 8 0 1 0 6.53-14.55l1.11-1.66h2.57Z"
+                    />
+                  </svg>
+                } @else {
+                  <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M10 8v6l4.7 2.9.8-1.2-4-2.4V8H10Zm7.92 4A6.96 6.96 0 0 1 11 20a7 7 0 0 1 0-14c.7 0 1.37.1 2 .29V4.23A9 9 0 1 0 19.77 13h-1.85ZM20 5V2h-2v3h-3v2h3v3h2V7h3V5h-3Z"
+                    />
+                  </svg>
+                }
+              </button>
+
+              <button
+                type="button"
+                class="list-action-btn"
+                [disabled]="isLimited()"
+                [title]="isLimited() ? limitedTooltip : 'Dodaj do autorskich list'"
+                aria-label="Dodaj do wybranej listy"
+              >
+                <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true">
+                  <path
+                    d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm5 11h-4v4h-2v-4H7v-2h4V7h2v4h4v2Z"
+                  />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                class="list-action-btn"
+                [class.is-active]="isConfirmed() && isWatched()"
+                [disabled]="isLimited()"
+                [attr.aria-pressed]="isConfirmed() && isWatched()"
+                [title]="isLimited() ? limitedTooltip : isWatched() ? 'Oznacz jako nieobejrzane' : 'Oznacz jako obejrzane'"
+                aria-label="Obejrzane"
+              >
+                @if (isConfirmed() && isWatched()) {
+                  <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M12 7c2.76 0 5 2.24 5 5 0 .65-.13 1.26-.36 1.83l2.92 2.92c1.51-1.26 2.7-2.89 3.43-4.75-1.73-4.39-6-7.5-11-7.5-1.4 0-2.74.25-3.98.7l2.16 2.16C10.74 7.13 11.35 7 12 7ZM2 4.27l2.28 2.28.46.46A11.8 11.8 0 0 0 1 12c1.73 4.39 6 7.5 11 7.5 1.55 0 3.03-.3 4.38-.84l.42.42L19.73 22 21 20.73 3.27 3 2 4.27ZM7.53 9.8l1.55 1.55c-.05.21-.08.43-.08.65 0 1.66 1.34 3 3 3 .22 0 .44-.03.65-.08l1.55 1.55c-.67.33-1.41.53-2.2.53-2.76 0-5-2.24-5-5 0-.79.2-1.53.53-2.2Zm4.31-.78 3.15 3.15.02-.16c0-1.66-1.34-3-3-3l-.17.01Z"
+                    />
+                  </svg>
+                } @else {
+                  <svg viewBox="0 0 24 24" width="21" height="21" fill="currentColor" aria-hidden="true">
+                    <path
+                      d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5ZM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5Zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3Z"
+                    />
+                  </svg>
+                }
+              </button>
+            </div>
+
+            @if (safeStreamingLink(); as streamUrl) {
+              @if (isConfirmed()) {
+                <a
+                  [href]="streamUrl"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="play-source-btn wn-btn-primary"
+                >
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                    <path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.85-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14Z" />
+                  </svg>
+                  <span>Obejrzyj</span>
+                </a>
+              } @else {
+                <button
+                  type="button"
+                  class="play-source-btn play-source-btn--locked"
+                  disabled
+                  [title]="limitedTooltip"
+                >
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                    <path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.85-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14Z" />
+                  </svg>
+                  <span>Obejrzyj</span>
+                </button>
+              }
+            }
+          </div>
+        }
+      </div>
+    </header>
+
+    <div class="profile-body">
+      <div class="profile-main-col">
+        <article class="editorial-section" aria-label="Opis i twórcy filmu">
+          @if (movie.overview; as overview) {
+            <p class="movie-overview">{{ overview }}</p>
+          } @else {
+            <p class="movie-overview">Brak opisu dla tego tytułu.</p>
+          }
+
+          <wn-creators [crew]="movie.credits?.crew ?? null" />
+        </article>
+
+        @if (allCast().length > 0) {
+          <section class="content-card" aria-labelledby="cast-heading">
+            <div class="section-header-row">
+              <h2 id="cast-heading" class="section-title">Obsada</h2>
+              <span class="section-meta">{{ allCast().length }} osób</span>
+            </div>
+
+            <div class="cast-section">
+              <ul class="cast-symbolic-list">
+                @for (actor of castPreview(); track actor.credit_id) {
+                  <li>
+                    <a [routerLink]="['/person', actor.id]" class="cast-symbolic-chip">
+                      <wn-cast-member-tile [actor]="actor" />
+                    </a>
+                  </li>
+                }
+              </ul>
+            </div>
+
+            @if (hasExpandableCast()) {
+              <div class="expandable-footer">
+                <button
+                  type="button"
+                  class="expand-toggle-btn"
+                  [attr.aria-expanded]="isCastExpanded()"
+                  (click)="toggleCastExpanded()"
+                >
+                  <span>
+                    {{ isCastExpanded() ? 'Zwiń obsadę' : 'Pokaż całą obsadę (' + allCast().length + ')' }}
+                  </span>
+                  <svg
+                    viewBox="0 0 24 24"
+                    width="16"
+                    height="16"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    class="expand-toggle-btn__chevron"
+                    [class.is-expanded]="isCastExpanded()"
+                    aria-hidden="true"
+                  >
+                    <path d="m6 9 6 6 6-6" />
+                  </svg>
+                </button>
+              </div>
+            }
+          </section>
+        }
+
+        @if (shouldShowOpinionBox()) {
+          <wn-rating
+            [existingRating]="isConfirmed() ? ownRating : null"
+            [locked]="isLimited()"
+            [lockedTooltip]="limitedTooltip"
+            (ratingSaved)="onRatingSaved($event)"
+            (ratingDeleted)="deleteUserOpinion()"
+            (editCancelled)="cancelOpinionEdit()"
+          />
+        }
+
+        <section class="content-card" aria-labelledby="reviews-heading">
+          <div class="section-header-row">
+            <h2 id="reviews-heading" class="section-title">Opinie użytkowników</h2>
+            @if (watchNetRatingStats(); as stats) {
+              <span class="section-meta">{{ stats.count }} ocen łącznie</span>
+            }
+          </div>
+
+          @if (isConfirmed() && ownRating) {
+            <wn-rating-display
+              [rating]="ownRating"
+              [isOwn]="true"
+              [showEditButton]="!isOpinionEditorOpen()"
+              (editRequested)="openOpinionEditor()"
+            />
+          }
+
+          @if (communityRatings().length > 0) {
+            <div class="community-reviews" [class.community-reviews--spaced]="isConfirmed() && !!ownRating">
+              @for (review of communityRatings(); track review.id) {
+                <wn-rating-display [rating]="review" />
+              }
+            </div>
+          } @else { 
+              <span style="color: rgba(255, 255, 255, 0.434); font-size: 0.8rem;">
+                Ta produkcja nie ma jeszcze żadnych ocen.
+              </span> 
+            }
+        </section>
+      </div>
+
+      <aside class="profile-side-col" aria-label="Oceny, szczegóły produkcji i dostępność VOD">
+        <wn-ratings-summary
+          [omdbRatings]="omdbRatings()"
+          [tmdbScore]="tmdbScore()"
+          [watchNetStats]="watchNetRatingStats()"
+          [userScore]="isConfirmed() ? (ownRating?.overallScore ?? null) : null"
+          [missingTooltip]="missingRatingTooltip"
+        />
+
+        <wn-production-details
+          [facts]="productionFacts()"
+          [companies]="movie.production_companies"
+        />
+
+        <wn-watch-providers [providers]="movie.watchProviders" />
+      </aside>
+    </div>
+  }
+</section>
