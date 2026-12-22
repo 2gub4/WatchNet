@@ -56,30 +56,28 @@ export const routes: Routes = [
   {
     path: `${MEDIA_TYPE_PROFILE_SEGMENT[MediaType.Movie]}/:id`,
     title: `${baseTitle} | Film`,
-    data: { mediaType: MediaType.Movie },
+    data: { mediaType: MediaType.Movie, isProfilePage: true },
     loadComponent: () =>
       import('./components/media-profiles/movie-profile/movie-profile').then((c) => c.MovieProfile),
   },
   {
     path: `${MEDIA_TYPE_PROFILE_SEGMENT[MediaType.TvSeries]}/:id`,
     title: `${baseTitle} | Serial`,
-    data: { mediaType: MediaType.TvSeries },
+    data: { mediaType: MediaType.TvSeries, isProfilePage: true },
     loadComponent: () =>
       import('./components/media-profiles/tv-profile/tv-profile').then((c) => c.TvProfile),
-    children: [
-      {
-        path: `season/:seasonNumber`,
-        pathMatch: 'full',
-        title: `${baseTitle} | Sezon`,
-        loadComponent: () =>
-          import('./components/media-profiles/tv-season-profile/tv-season-profile').then((c) => c.TvSeasonProfile),
-      }
-    ]
+  },
+  {
+    path: `${MEDIA_TYPE_PROFILE_SEGMENT[MediaType.TvSeries]}/:id/season/:seasonNumber`,
+    title: `${baseTitle} | Sezon`,
+    data: { mediaType: MediaType.TvSeries, isProfilePage: true },
+    loadComponent: () =>
+      import('./components/media-profiles/tv-season-profile/tv-season-profile').then((c) => c.TvSeasonProfile),
   },
   {
     path: `${MEDIA_TYPE_PROFILE_SEGMENT[MediaType.Person]}/:id`,
     title: `${baseTitle} | Osoba`,
-    data: { mediaType: MediaType.Person },
+    data: { mediaType: MediaType.Person, isProfilePage: true },
     loadComponent: () =>
       import('./components/media-profiles/person-profile/person-profile').then((c) => c.PersonProfile),
   },
@@ -91,7 +89,7 @@ export const routes: Routes = [
       import('./components/lists/user-lists/user-lists').then((c) => c.UserLists),
   },
   {
-    path: 'list/:id', //można zmienić na resolver z nazwą w adresie
+    path: 'list/:id',
     title: `${baseTitle} | Lista`,
     loadComponent: () =>
       import('./components/lists/list-details/list-details').then((c) => c.ListDetails),
