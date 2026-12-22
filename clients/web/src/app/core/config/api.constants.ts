@@ -7,5 +7,7 @@ export const TMDB_IMAGE_SIZES = {
   backdropMedium: 'w780',
   backdropLarge: 'w1280',
   profileSmall: 'w185',
+  profileLarge: 'h632',
+  stillMedium: 'w300',
   original: 'original',
 } as const;
