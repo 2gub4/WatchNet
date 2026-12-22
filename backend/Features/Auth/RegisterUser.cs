@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
+using System.Security.Claims;
 using Hangfire;
 using Microsoft.AspNetCore.Identity;
 using WatchNet.Data;
@@ -37,6 +38,50 @@ public static class RegisterUser
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             var currentYear = DateTime.UtcNow.Year;
+
+            if (
+                BirthYear is int year
+                && (year < UserConstraints.MinBirthYear || year > currentYear)
+            )
+            {
+                yield return new ValidationResult(
+                    $"Birth year must be between {UserConstraints.MinBirthYear} and {currentYear}.",
+                    [nameof(BirthYear)]
+                );
+            }
+        }
+    }
+
+    public record AccountCompletionRequest(
+        [property: StringLength(
+            UserConstraints.UserNameMaxLength,
+            MinimumLength = UserConstraints.UserNameMinLength
+        )]
+            string? Username = null,
+        [property: MaxLength(UserConstraints.FullNameMaxLength)] string? FullName = null,
+        [property: EnumDataType(typeof(Gender))] Gender? Gender = null,
+        int? BirthYear = null,
+        bool? SubscribesNewsletter = null,
+        bool? IsProfilePublic = null
+    ) : IValidatableObject
+    {
+        public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
+        {
+            var currentYear = DateTime.UtcNow.Year;
+
+            if (
+                Username is not null
+                && (
+                    string.IsNullOrWhiteSpace(Username)
+                    || Username.Trim().Length < UserConstraints.UserNameMinLength
+                )
+            )
+            {
+                yield return new ValidationResult(
+                    $"Username must be at least {UserConstraints.UserNameMinLength} non-whitespace characters.",
+                    [nameof(Username)]
+                );
+            }
 
             if (
                 BirthYear is int year
@@ -134,5 +179,83 @@ public static class RegisterUser
                 return Results.Ok("User successfully registered");
             }
         );
+
+        app.MapPatch(
+                "/auth/complete-registration",
+                async (
+                    ClaimsPrincipal principal,
+                    AccountCompletionRequest request,
+                    UserManager<WatchNetUser> userManager,
+                    ITokenService tokenService
+                ) =>
+                {
+                    var userId = principal.GetUserId();
+                    if (userId is null)
+                        return Results.Unauthorized();
+
+                    var user = await userManager.FindByIdAsync(userId);
+                    if (user is null)
+                        return Results.Unauthorized();
+
+                    if (request.Username is not null)
+                    {
+                        var trimmedUsername = request.Username.Trim();
+                        var existingUsername = await userManager.FindByNameAsync(trimmedUsername);
+
+                        if (existingUsername is not null && existingUsername.Id != user.Id)
+                            return Results.Conflict("Username already in use");
+
+                        user.UserName = trimmedUsername;
+                    }
+
+                    if (request.FullName is not null)
+                    {
+                        user.FullName = string.IsNullOrWhiteSpace(request.FullName)
+                            ? null
+                            : request.FullName.Trim();
+                    }
+
+                    if (request.Gender is Gender gender)
+                        user.Gender = gender;
+
+                    if (request.BirthYear is int birthYear)
+                        user.BirthYear = birthYear;
+
+                    if (request.SubscribesNewsletter is bool subscribesNewsletter)
+                        user.SubscribesNewsletter = subscribesNewsletter;
+
+                    if (request.IsProfilePublic is bool isProfilePublic)
+                        user.IsProfilePublic = isProfilePublic;
+
+                    var updateResult = await userManager.UpdateAsync(user);
+                    if (!updateResult.Succeeded)
+                    {
+                        if (
+                            updateResult.Errors.Any(e =>
+                                e.Code == nameof(IdentityErrorDescriber.DuplicateUserName)
+                            )
+                        )
+                        {
+                            return Results.Conflict("Username already exists");
+                        }
+
+                        return Results.BadRequest(updateResult.Errors);
+                    }
+
+                    var roles = await userManager.GetRolesAsync(user);
+                    var accessToken = tokenService.GenerateJwtToken(user, roles);
+                    var userLang = user.PreferredLanguage.ToLangString();
+
+                    return Results.Ok(
+                        new
+                        {
+                            accessToken.TokenValue,
+                            accessToken.ExpirationTime,
+                            userLang,
+                        }
+                    );
+                }
+            )
+            .RequireAuthorization();
     }
 }
