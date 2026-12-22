@@ -1,0 +1,46 @@
+@let item = rating();
+
+<article class="review-card" [class.review-card--own]="isOwn()">
+  <div class="review-card__header">
+    <div class="review-card__identity">
+      @if (isOwn()) {
+        <span class="review-card__badge">Twoja opinia</span>
+      }
+      <span class="review-card__author">&#64;{{ authorHandle() }}</span>
+      <span class="review-card__dates">
+        <span>{{ formattedCreatedAt() }}</span>
+        @if (formattedUpdatedAt(); as editedDate) {
+          <span class="review-card__dot" aria-hidden="true">•</span>
+          <span>edytowano {{ editedDate }}</span>
+        }
+      </span>
+    </div>
+
+    <div class="review-card__right">
+      <span class="review-card__score">
+        <span aria-hidden="true">★</span>
+        {{ item.overallScore | number: '1.0-1' }} / {{ constraints.maxOverallScore }}
+      </span>
+      @if (isOwn() && showEditButton()) {
+        <button type="button" class="review-edit-btn" (click)="onEditClick()">
+          Edytuj
+        </button>
+      }
+    </div>
+  </div>
+
+  @if (item.comment; as comment) {
+    <p class="review-card__comment">{{ comment }}</p>
+  }
+
+  @if (item.subscores.length > 0) {
+    <div class="subscores-row">
+      @for (sub of item.subscores; track sub.criterion) {
+        <span class="subscore-chip">
+          <span>{{ criterionLabel(sub.criterion) }}</span>
+          <strong class="subscore-chip__val">{{ sub.value }}/{{ constraints.maxSubscoreValue }}</strong>
+        </span>
+      }
+    </div>
+  }
+</article>

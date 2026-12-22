@@ -1,0 +1,174 @@
+<section
+  class="content-card opinion-box"
+  [class.opinion-box--locked]="locked()"
+  [class.wn-locked-tooltip]="locked()"
+  [attr.data-tooltip]="locked() ? lockedTooltip() : null"
+  [attr.title]="locked() ? lockedTooltip() : null"
+  aria-labelledby="wn-rating-heading"
+>
+  <div class="section-header-row">
+    <h2 id="wn-rating-heading" class="section-title">
+      {{ isEditingExisting() ? 'Edytuj swoją opinię' : 'Dodaj swoją opinię' }}
+    </h2>
+
+    @if (locked()) {
+      <span class="locked-notice-pill">Po aktywacji konta uzyskasz dostęp</span>
+    } @else if (displayedMainScore() > 0) {
+      <span class="opinion-score-preview">
+        Twoja ocena:
+        <strong>{{ displayedMainScore() | number: '1.0-1' }} / {{ constraints.maxOverallScore }} ★</strong>
+      </span>
+    }
+  </div>
+
+  <form
+    class="opinion-box__controls"
+    [class.is-locked]="locked()"
+    [formGroup]="ratingForm"
+    (ngSubmit)="onSubmit()"
+    novalidate
+  >
+    <div
+      class="star-rating-row"
+      role="slider"
+      tabindex="0"
+      aria-label="Ocena główna w gwiazdkach"
+      [attr.aria-valuemin]="constraints.minOverallScore"
+      [attr.aria-valuemax]="constraints.maxOverallScore"
+      [attr.aria-valuenow]="overallScore()"
+      [attr.aria-disabled]="locked()"
+      (mouseleave)="clearMainStarHover()"
+      (keydown)="onMainStarKeydown($event)"
+    >
+      @for (star of starValues; track star) {
+        @let state = getMainStarState(star);
+        <button
+          type="button"
+          class="star-btn"
+          [class.is-filled]="state === 'full'"
+          [class.is-half]="state === 'half'"
+          [disabled]="locked()"
+          tabindex="-1"
+          [attr.aria-label]="star + ' na ' + constraints.maxOverallScore + ' gwiazdek'"
+          (mousemove)="onMainStarMouseMove(star, $event)"
+          (click)="onMainStarClick(star, $event)"
+        >
+          <span class="star-icon" aria-hidden="true">
+            <svg class="star-svg star-svg--base" viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+              <path
+                d="M12 2.25l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.14l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.25z"
+              />
+            </svg>
+            <svg class="star-svg star-svg--fill" viewBox="0 0 24 24" width="26" height="26" fill="currentColor">
+              <path
+                d="M12 2.25l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.14l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.25z"
+              />
+            </svg>
+          </span>
+        </button>
+      }
+    </div>
+
+    @if (isDetailsExpanded()) {
+      <div class="opinion-expanded-body">
+        <div class="subscores-editor" formGroupName="subscores">
+          @for (crit of allCriteria; track crit) {
+            @let enabled = isCriterionEnabled(crit);
+            @let currentVal = getCriterionScore(crit);
+            <div class="subscore-editor-row" [class.is-enabled]="enabled">
+              <button
+                type="button"
+                class="criterion-radio-toggle"
+                [class.is-enabled]="enabled"
+                [attr.aria-pressed]="enabled"
+                (click)="toggleCriterionEnabled(crit)"
+              >
+                <span class="criterion-radio-ring" aria-hidden="true">
+                  <span class="criterion-radio-dot"></span>
+                </span>
+                <span class="criterion-radio-label">{{ criterionLabel(crit) }}</span>
+              </button>
+
+              <div
+                class="subscore-stars-wrap"
+                [class.is-inactive]="!enabled"
+                (mouseleave)="setHoveredCriterionStar(crit, 0)"
+              >
+                <div class="star-rating-row" role="group" [attr.aria-label]="criterionLabel(crit)">
+                  @for (star of starValues; track star) {
+                    <button
+                      type="button"
+                      class="star-btn star-btn--sub"
+                      [class.is-filled]="isCriterionStarFilled(crit, star)"
+                      [disabled]="!enabled"
+                      [attr.aria-label]="criterionLabel(crit) + ': ' + star + ' gwiazdek'"
+                      (mouseenter)="setHoveredCriterionStar(crit, star)"
+                      (click)="selectCriterionStar(crit, star)"
+                    >
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
+                        <path
+                          d="M12 2.25l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.14l-5.84 3.07 1.11-6.5-4.72-4.6 6.53-.95L12 2.25z"
+                        />
+                      </svg>
+                    </button>
+                  }
+                </div>
+                <span class="subscore-value-readout">
+                  {{ enabled && currentVal > 0 ? currentVal + '/' + constraints.maxSubscoreValue : '--' }}
+                </span>
+              </div>
+            </div>
+          }
+        </div>
+
+        @let commentCtrl = ratingForm.controls.comment;
+        <div class="opinion-comment-wrap">
+          <textarea
+            class="opinion-textarea"
+            [class.is-invalid]="commentCtrl.invalid && (commentCtrl.touched || commentCtrl.dirty)"
+            rows="3"
+            formControlName="comment"
+            [attr.maxlength]="constraints.commentMaxLength"
+            (input)="onCommentInput($event)"
+            placeholder="Podziel się wrażeniami z seansu (opcjonalny komentarz)..."
+          ></textarea>
+          <div class="opinion-comment-footer">
+            @if (commentCtrl.hasError('maxlength')) {
+              <span class="opinion-field-error" role="alert">
+                Komentarz może mieć maksymalnie {{ constraints.commentMaxLength }} znaków.
+              </span>
+            }
+            <span
+              class="opinion-char-counter"
+              [class.is-near-limit]="isNearCommentLimit()"
+              [class.is-at-limit]="isAtCommentLimit()"
+              aria-live="polite"
+            >
+              {{ usedCommentChars() }} / {{ constraints.commentMaxLength }}
+            </span>
+          </div>
+        </div>
+
+        <div class="opinion-box__actions">
+          <button type="button" class="opinion-cancel-btn" (click)="onCancel()">
+            Anuluj
+          </button>
+
+          @if (isEditingExisting()) {
+            <button type="button" class="opinion-delete-btn" (click)="onDelete()">
+              Usuń opinię
+            </button>
+          }
+
+          <button
+            type="submit"
+            class="opinion-submit-btn wn-btn-primary"
+            [disabled]="!canSubmit()"
+          >
+            {{ isEditingExisting() ? 'Zaktualizuj opinię' : 'Opublikuj opinię' }}
+          </button>
+        </div>
+      </div>
+    }
+  </form>
+</section>

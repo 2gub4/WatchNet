@@ -1,0 +1,124 @@
+:host {
+  display: block;
+}
+
+.ratings-tile__list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.rating-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.68rem;
+  padding: 0.46rem 0.82rem 0.46rem 0.56rem;
+  border-radius: 0.92rem;
+  background: rgba(18, 16, 28, 0.74);
+  border: 1px solid var(--pill-border, rgba(255, 255, 255, 0.14));
+}
+
+.rating-pill--missing {
+  opacity: 0.68;
+}
+
+.rating-pill__ring,
+.imdb-tag,
+.brand-logo-badge {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.rating-pill__ring {
+  width: 2.35rem;
+  height: 2.35rem;
+  border-radius: 50%;
+  background: rgba(127, 82, 255, 0.25);
+  border: 2px solid var(--color-brand-purple-hover);
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.rating-pill__star {
+  width: 2.35rem;
+  text-align: center;
+  font-size: 1.35rem;
+  color: var(--color-brand-purple-hover);
+  flex-shrink: 0;
+}
+
+.imdb-tag,
+.brand-logo-badge {
+  width: 2.35rem;
+  height: 2.1rem;
+  border-radius: 0.48rem;
+}
+
+.imdb-tag {
+  background: #f5c518;
+  color: #121212;
+  font-size: 0.72rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.brand-logo-badge--rt {
+  background: rgba(250, 50, 10, 0.16);
+  border: 1px solid rgba(250, 50, 10, 0.4);
+}
+
+.brand-logo-badge--meta {
+  background: #66cc33;
+  color: #111610;
+  font-size: 1.05rem;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.brand-logo-badge--tmdb {
+  padding: 0 0.28rem;
+  background: #0d253f;
+  border: 1px solid rgba(1, 180, 228, 0.45);
+}
+
+.brand-logo-badge--tmdb img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.rating-pill__body {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.rating-pill__source {
+  font-size: 0.76rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.86);
+}
+
+.rating-pill__value {
+  font-size: 0.9rem;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.rating-pill__value small,
+.rating-pill__sub {
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--color-text-secondary);
+}
+
+@media (max-width: 920px) {
+  .ratings-tile__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  }
+}

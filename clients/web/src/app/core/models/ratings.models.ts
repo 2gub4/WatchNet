@@ -1,5 +1,25 @@
 import { RatingCriterion } from './enums.models';
 
+export const ALL_RATING_CRITERIA: readonly RatingCriterion[] = [
+  RatingCriterion.Plot,
+  RatingCriterion.Characters,
+  RatingCriterion.Acting,
+  RatingCriterion.Music,
+  RatingCriterion.Sfx,
+];
+
+export const RATING_CRITERION_LABELS: Readonly<Record<RatingCriterion, string>> = {
+  [RatingCriterion.Plot]: 'Fabuła',
+  [RatingCriterion.Characters]: 'Postacie',
+  [RatingCriterion.Acting]: 'Gra aktorska',
+  [RatingCriterion.Music]: 'Muzyka',
+  [RatingCriterion.Sfx]: 'Efekty / SFX',
+};
+
+export function getRatingCriterionLabel(criterion: RatingCriterion): string {
+  return RATING_CRITERION_LABELS[criterion] ?? `Kryterium #${criterion}`;
+}
+
 export interface RatingSubscoreDto {
   readonly criterion: RatingCriterion;
   readonly value: number;

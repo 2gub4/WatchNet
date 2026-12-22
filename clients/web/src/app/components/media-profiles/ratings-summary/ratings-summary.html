@@ -1,0 +1,67 @@
+<section class="content-card ratings-tile" aria-labelledby="ratings-tile-heading">
+  <h2 id="ratings-tile-heading" class="side-card__title">Oceny</h2>
+
+  <div class="ratings-tile__list">
+    @for (row of rows(); track row.key) {
+      <div
+        [class]="'rating-pill rating-pill--' + row.key"
+        [class.rating-pill--missing]="row.isMissing"
+        [class.wn-locked-tooltip]="row.isMissing"
+        [class.wn-locked-tooltip--right]="row.isMissing"
+        [style.--pill-border]="row.borderColor"
+        [attr.data-tooltip]="row.isMissing ? missingTooltip() : null"
+        [attr.title]="row.isMissing ? missingTooltip() : row.titleAttr ?? null"
+      >
+        @switch (row.key) {
+          @case ('watchnet') {
+            <span class="rating-pill__ring">{{ row.ringScore }}</span>
+          }
+          @case ('user') {
+            <span class="rating-pill__star" aria-hidden="true">★</span>
+          }
+          @case ('imdb') {
+            <span class="imdb-tag">IMDb</span>
+          }
+          @case ('rt') {
+            <span class="brand-logo-badge brand-logo-badge--rt" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18">
+                <path
+                  fill="#4caf50"
+                  d="M12 2.2c-.7 1.3-1.9 2.1-3.4 2.2 1.2.8 2.4.9 3.4.4 1 .5 2.2.4 3.4-.4-1.5-.1-2.7-.9-3.4-2.2z"
+                />
+                <ellipse cx="12" cy="13.4" rx="8.2" ry="7.4" fill="#fa320a" />
+              </svg>
+            </span>
+          }
+          @case ('meta') {
+            <span class="brand-logo-badge brand-logo-badge--meta" aria-hidden="true">m</span>
+          }
+          @case ('tmdb') {
+            <span class="brand-logo-badge brand-logo-badge--tmdb" aria-hidden="true">
+              <img
+                ngSrc="/assets/attribution/tmdb-logo-short.svg"
+                width="273"
+                height="36"
+                alt=""
+              />
+            </span>
+          }
+        }
+
+        <div class="rating-pill__body">
+          <span class="rating-pill__source">{{ row.sourceName }}</span>
+          @if (row.subText; as sub) {
+            <span class="rating-pill__sub">{{ sub }}</span>
+          } @else {
+            <span class="rating-pill__value">
+              {{ row.mainText }}
+              @if (row.suffixText; as suffix) {
+                <small>{{ suffix }}</small>
+              }
+            </span>
+          }
+        </div>
+      </div>
+    }
+  </div>
+</section>
