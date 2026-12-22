@@ -1,0 +1,47 @@
+@let item = season();
+
+<article class="season-tile">
+  <div class="season-tile__poster-wrap">
+    <img
+      [ngSrc]="posterUrl()"
+      width="185"
+      height="278"
+      [alt]="'Plakat: ' + item.name"
+      class="season-tile__poster"
+    />
+  </div>
+
+  <div class="season-tile__body">
+    <div class="season-tile__top">
+      <div class="season-tile__heading">
+        @if (showSeparateBadge()) {
+          <span class="season-tile__badge">{{ seasonBadge() }}</span>
+        }
+        <h3 class="season-tile__title">{{ item.name }}</h3>
+      </div>
+    </div>
+
+    <div class="season-tile__meta">
+      @if (airYear(); as year) {
+        <span>{{ year }}</span>
+        <span class="season-tile__dot" aria-hidden="true">•</span>
+      }
+      <span>{{ episodesLabel() }}</span>
+    </div>
+  </div>
+
+  <span class="season-tile__chevron" aria-hidden="true">
+    <svg
+      viewBox="0 0 24 24"
+      width="18"
+      height="18"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    >
+      <path d="m9 18 6-6-6-6" />
+    </svg>
+  </span>
+</article>
