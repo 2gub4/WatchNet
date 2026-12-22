@@ -8,11 +8,12 @@ import {
   mapCategoryBetweenMediaTypes,
   resolveCategoryForMediaType,
 } from '@models';
-import { filter, map, startWith } from 'rxjs';
+import { filter, map, startWith, tap } from 'rxjs';
 
 interface RouteNavigationSnapshot {
   readonly mediaType: MediaType | null;
   readonly isFeedPage: boolean;
+  readonly isProfilePage: boolean;
   readonly rawCategory: string | null;
 }
 
@@ -23,6 +24,9 @@ export class NavigationContextService {
   readonly #routeSnapshot = toSignal(
     this.router.events.pipe(
       filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      tap(() => {
+        this.#isNavbarHidden.set(false);
+      }),
       startWith(null),
       map(() => this.extractSnapshot()),
     ),
@@ -30,11 +34,13 @@ export class NavigationContextService {
   );
 
   readonly #isScrolled = signal<boolean>(false);
+  readonly #isNavbarHidden = signal<boolean>(false);
   readonly #searchExpanded = signal<boolean>(false);
   readonly #searchQuery = signal<string>('');
 
   readonly activeMediaType = computed<MediaType | null>(() => this.#routeSnapshot().mediaType);
   readonly isFeedPage = computed<boolean>(() => this.#routeSnapshot().isFeedPage);
+  readonly isProfilePage = computed<boolean>(() => this.#routeSnapshot().isProfilePage);
 
   readonly activeCategory = computed<FeedCategory>(() => {
     const mediaType = this.activeMediaType() ?? MediaType.Movie;
@@ -42,11 +48,16 @@ export class NavigationContextService {
   });
 
   readonly isScrolled = this.#isScrolled.asReadonly();
+  readonly isNavbarHidden = this.#isNavbarHidden.asReadonly();
   readonly searchExpanded = this.#searchExpanded.asReadonly();
   readonly searchQuery = this.#searchQuery.asReadonly();
 
   setScrolled(scrolled: boolean): void {
     this.#isScrolled.set(scrolled);
+  }
+
+  setNavbarHidden(hidden: boolean): void {
+    this.#isNavbarHidden.set(hidden);
   }
 
   toggleSearch(): void {
@@ -79,6 +90,7 @@ export class NavigationContextService {
     let current: ActivatedRouteSnapshot | null = this.router.routerState.snapshot.root;
     let mediaType: MediaType | null = null;
     let isFeedPage = false;
+    let isProfilePage = false;
     let leaf: ActivatedRouteSnapshot = current;
 
     while (current) {
@@ -90,12 +102,16 @@ export class NavigationContextService {
       if (current.data['isFeedPage'] === true) {
         isFeedPage = true;
       }
+      if (current.data['isProfilePage'] === true) {
+        isProfilePage = true;
+      }
       current = current.firstChild;
     }
 
     return {
       mediaType,
       isFeedPage,
+      isProfilePage,
       rawCategory: leaf.queryParamMap.get('category'),
     };
   }

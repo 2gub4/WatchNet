@@ -36,6 +36,7 @@ describe('NavBar', () => {
         provideRouter([
           { path: 'movies', component: NavBar, data: { mediaType: MediaType.Movie, isFeedPage: true } },
           { path: 'tv', component: NavBar, data: { mediaType: MediaType.TvSeries, isFeedPage: true } },
+          { path: 'movie/:id', component: NavBar, data: { mediaType: MediaType.Movie, isProfilePage: true } },
         ]),
         { provide: LocalStorageService, useValue: createLocalStorageMock() },
       ],
@@ -78,5 +79,28 @@ describe('NavBar', () => {
     expect(navContext.getMediaSwitchQueryParams(MediaType.Movie)).toEqual({
       category: 'now_playing',
     });
+  });
+
+  it('should slide navbar up on scroll down and reveal on minimal scroll up on profile pages without pill mode', async () => {
+    await router.navigate(['/movie', 11]);
+    await fixture.whenStable();
+
+    const headerEl: HTMLElement = fixture.nativeElement.querySelector('.nav-header');
+
+    Object.defineProperty(window, 'scrollY', { value: 140, configurable: true });
+    component.onWindowScroll();
+    await fixture.whenStable();
+
+    expect(headerEl.classList.contains('is-hidden')).toBe(true);
+    expect(headerEl.classList.contains('scrolled')).toBe(false);
+
+    Object.defineProperty(window, 'scrollY', { value: 136, configurable: true });
+    component.onWindowScroll();
+    await fixture.whenStable();
+
+    expect(headerEl.classList.contains('is-hidden')).toBe(false);
+    expect(headerEl.classList.contains('scrolled')).toBe(false);
+
+    Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
   });
 });

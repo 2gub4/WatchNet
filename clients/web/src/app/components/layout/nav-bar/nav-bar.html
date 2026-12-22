@@ -1,4 +1,9 @@
-<header class="nav-header" [class.scrolled]="isScrolled()">
+<header
+  class="nav-header"
+  [class.scrolled]="isPillScrolled()"
+  [class.is-hidden]="isSlideHidden()"
+  [inert]="isSlideHidden()"
+>
   <nav class="nav" aria-label="Nawigacja główna">
     <div class="nav-left">
       <a
@@ -11,7 +16,7 @@
         <span class="nav-brand__text">WatchNet</span>
       </a>
 
-      <div class="nav-tmdb-group" [attr.aria-hidden]="isScrolled()">
+      <div class="nav-tmdb-group" [attr.aria-hidden]="isPillScrolled()">
         <span class="nav-divider" aria-hidden="true"></span>
 
         <a
@@ -20,7 +25,7 @@
           rel="noopener noreferrer"
           class="nav-tmdb"
           aria-label="Dane dostarcza The Movie Database (TMDB)"
-          [tabIndex]="isScrolled() ? -1 : 0"
+          [tabIndex]="isPillScrolled() ? -1 : 0"
         >
           <span class="nav-tmdb__text">Powered by</span>
           <img
