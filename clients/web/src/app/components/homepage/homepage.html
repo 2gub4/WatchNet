@@ -8,8 +8,12 @@
   </div>
 
   <div class="media-grid">
-    @for (item of feed().items; track item.id) {
-      <wn-media-tile [media]="item" [mediaType]="mediaType()" />
+    @for (item of feed().items; track item.id; let idx = $index) {
+      <wn-media-tile
+        [media]="item"
+        [mediaType]="mediaType()"
+        [priority]="idx < 6"
+      />
     }
   </div>
 

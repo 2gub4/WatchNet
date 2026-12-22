@@ -1,24 +1,27 @@
+import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { Router } from '@angular/router';
-import { TMDB_IMAGE_BASE_URL, TMDB_IMAGE_SIZES } from '@core/config/api.constants';
 import {
   MediaType,
   TmdbMediaPreviewDto,
   getMediaProfileRoute,
   parseMediaType,
 } from '@models';
+import { TmdbImageService } from '@shared/tmdb-image.service';
 
 @Component({
-  imports: [],
+  imports: [NgOptimizedImage],
   selector: 'wn-media-tile',
   styleUrl: './media-tile.css',
   templateUrl: './media-tile.html',
 })
 export class MediaTile {
   private readonly router = inject(Router);
+  private readonly tmdbImage = inject(TmdbImageService);
 
   readonly media = input.required<TmdbMediaPreviewDto>();
   readonly mediaType = input<MediaType>();
+  readonly priority = input<boolean>(false);
 
   readonly resolvedMediaType = computed<MediaType>(
     () => this.mediaType() ?? parseMediaType(this.media().media_type) ?? MediaType.Movie,
@@ -29,18 +32,9 @@ export class MediaTile {
     return item.title ?? item.name ?? 'Bez tytułu';
   });
 
-  readonly posterUrl = computed<string>(() => {
-    const item = this.media();
-    const path =
-      this.resolvedMediaType() === MediaType.Person
-        ? (item.profile_path ?? item.poster_path)
-        : (item.poster_path ?? item.profile_path);
-
-    if (!path) {
-      return '/assets/no-poster.png';
-    }
-    return `${TMDB_IMAGE_BASE_URL}/${TMDB_IMAGE_SIZES.posterMedium}${path}`;
-  });
+  readonly posterUrl = computed<string>(() =>
+    this.tmdbImage.getMediaPreviewUrl(this.media(), this.resolvedMediaType()),
+  );
 
   readonly altText = computed<string>(() =>
     this.resolvedMediaType() === MediaType.Person

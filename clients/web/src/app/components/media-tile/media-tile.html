@@ -6,10 +6,11 @@
   (keydown.space)="$event.preventDefault(); goToProfile()"
 >
   <img
-    [src]="posterUrl()"
+    [ngSrc]="posterUrl()"
+    width="342"
+    height="513"
+    [priority]="priority()"
     [alt]="altText()"
-    loading="lazy"
-    decoding="async"
     class="media-tile__poster"
   />
   <div class="media-tile__overlay">
