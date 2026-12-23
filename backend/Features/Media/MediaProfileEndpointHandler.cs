@@ -3,6 +3,7 @@ using WatchNet.Data;
 using WatchNet.Data.Enums;
 using WatchNet.Data.Queries;
 using WatchNet.Models.Dtos;
+using WatchNet.Models.Dtos.Omdb;
 using WatchNet.Models.Media;
 using WatchNet.Shared.ApiClients.OmdbApi;
 using WatchNet.Shared.ApiClients.TmdbApi;
@@ -38,6 +39,10 @@ public static class MediaProfileEndpointHandler
             if (media is null)
                 return Results.NotFound();
 
+            var externalRatingsTask = !string.IsNullOrWhiteSpace(media.ImdbId)
+                ? omdbClient.GetRatingsAsync(media.ImdbId, ct)
+                : Task.FromResult<OmdbRatingsDto?>(null);
+
             await dbContext.EnsureMediaItemExistsAsync(MediaItemDto.FromTmdb(media, mediaType), ct);
 
             var streamingUrl = parser.ParseStreamingUrl(
@@ -45,10 +50,6 @@ public static class MediaProfileEndpointHandler
                 media.Title ?? string.Empty,
                 media.TmdbId
             );
-
-            var externalRatings = !string.IsNullOrWhiteSpace(media.ImdbId)
-                ? await omdbClient.GetRatingsAsync(media.ImdbId, ct)
-                : null;
 
             var userId = principal.GetUserId();
 
@@ -72,6 +73,8 @@ public static class MediaProfileEndpointHandler
                 excludeUserId: userId,
                 ct
             );
+
+            var externalRatings = await externalRatingsTask;
 
             return Results.Ok(
                 new MediaProfile<TDto>(media)

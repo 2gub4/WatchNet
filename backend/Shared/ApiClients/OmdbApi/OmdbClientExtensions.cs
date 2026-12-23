@@ -24,11 +24,18 @@ public static class OmdbClientExtensions
                     client.DefaultRequestHeaders.Add("Accept", "application/json");
                 }
             )
-            .AddStandardResilienceHandler();
+            .AddStandardResilienceHandler(options =>
+            {
+                options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(2);
+                options.TotalRequestTimeout.Timeout = TimeSpan.FromMilliseconds(3500);
+                options.Retry.MaxRetryAttempts = 1;
+                options.Retry.Delay = TimeSpan.FromMilliseconds(200);
+            });
 
         builder.Services.AddTransient<IOmdbClient>(serviceProvider => new OmdbCacher(
             serviceProvider.GetRequiredService<OmdbClient>(),
-            serviceProvider.GetRequiredService<HybridCache>()
+            serviceProvider.GetRequiredService<HybridCache>(),
+            serviceProvider.GetRequiredService<ILogger<OmdbCacher>>()
         ));
 
         return builder;
