@@ -1,23 +1,58 @@
 import { Service, inject, computed } from '@angular/core';
 import { httpResource } from '@angular/common/http';
 import { AuthService } from '@core/auth/auth.service';
-import { CurrentUserClaims, CurrentUserData } from '@core/models';
+import { CurrentUserData, UserType } from '@core/models';
 import { environment } from '@env/environment';
 
 @Service()
 export class CurrentUserService {
   private readonly authService = inject(AuthService);
 
-  readonly #userRes = httpResource<CurrentUserData| null>(
-    () => (this.authService.isAuthenticated() ? `${environment.apiUrl}/me` : undefined),
+  readonly #userRes = httpResource<CurrentUserData | null>(
+    () => {
+      const uid = this.authService.userId();
+      return uid ? `${environment.apiUrl}/me` : undefined;
+    },
     { defaultValue: null },
   );
 
+  readonly isAuthenticated = this.authService.isAuthenticated;
+
   readonly user = computed<CurrentUserData | null>(() =>
-    this.#userRes.hasValue() ? this.#userRes.value() : null,
+    this.authService.isAuthenticated() && this.#userRes.hasValue()
+      ? this.#userRes.value()
+      : null,
   );
 
-  readonly username = this.authService.username;
+  readonly username = computed<string | null>(
+    () => this.user()?.userInfo.userName ?? this.authService.username(),
+  );
+
+  readonly email = computed<string | null>(() => this.user()?.userInfo.email ?? null);
+
+  readonly emailConfirmed = computed<boolean>(
+    () => this.user()?.userInfo.emailConfirmed ?? false,
+  );
+
+  readonly hasPassword = computed<boolean>(
+    () => this.user()?.userInfo.hasPassword ?? false,
+  );
+
+  readonly avatarUrl = computed<string | null>(
+    () => this.user()?.userInfo.profilePicturePath ?? null,
+  );
+
+  readonly initials = computed<string>(() => {
+    const name = this.username()?.trim();
+    return name ? name.slice(0, 2).toUpperCase() : '?';
+  });
+
+  readonly userType = computed<UserType>(() => {
+    if (!this.authService.isAuthenticated()) return 'visitor';
+    const info = this.user()?.userInfo;
+    if (!info) return 'confirmed';
+    return info.emailConfirmed ? 'confirmed' : 'limited';
+  });
 
   readonly isLoading = this.#userRes.isLoading;
   readonly error = this.#userRes.error;

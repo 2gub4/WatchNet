@@ -1,6 +1,7 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
 import { Service, computed, inject, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
+import { SKIP_ERROR_TOAST } from '@core/http/interceptors/error.interceptor';
 import { environment } from '@env/environment';
 import { LoginRequest, LoginResponse, RegistrationRequest } from '@models';
 import { LocalStorageService } from '@shared/storage/local-storage.service';
@@ -80,7 +81,9 @@ export class AuthService {
 
   login(payload: LoginRequest): Observable<LoginResponse> {
     return this.http
-      .post<LoginResponse>(`${environment.apiUrl}/auth/login`, payload)
+      .post<LoginResponse>(`${environment.apiUrl}/auth/login`, payload, {
+        context: new HttpContext().set(SKIP_ERROR_TOAST, true),
+      })
       .pipe(tap((res) => this.setSession(res)));
   }
 

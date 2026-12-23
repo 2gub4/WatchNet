@@ -1,5 +1,7 @@
 import { Gender, Language } from './enums.models';
 
+export type UserType = 'visitor' | 'limited' | 'confirmed';
+
 export interface LoginRequest {
   readonly identifier: string;
   readonly password: string;
@@ -13,14 +15,11 @@ export interface LoginResponse {
   readonly returnUrl?: string | null;
 }
 
-export interface ExternalAuthExchangeRequest {
-  readonly code: string;
-}
-
 export interface AccountCompletionRequest {
   readonly username?: string | null;
   readonly fullName?: string | null;
   readonly gender?: Gender | null;
+  readonly preferredLanguage?: Language | null;
   readonly birthYear?: number | null;
   readonly subscribesNewsletter?: boolean | null;
   readonly isProfilePublic?: boolean | null;
