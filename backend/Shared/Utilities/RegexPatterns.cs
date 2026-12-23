@@ -9,4 +9,7 @@ public static partial class RegexPatterns
 
     [GeneratedRegex(@"\{\{\s*(?<key>[A-Za-z0-9_]+)\s*\}\}")]
     public static partial Regex Placeholder();
+
+    [GeneratedRegex(@"^(?=.*\p{L})[\p{L}\p{M}\s'-]+$")]
+    public static partial Regex FullName();
 }
