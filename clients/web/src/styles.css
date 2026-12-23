@@ -42,15 +42,22 @@
 body {
   min-height: 100dvh;
   background-color: var(--color-canvas);
+  color: var(--color-text-primary);
+  -webkit-font-smoothing: antialiased;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
   background-image: linear-gradient(
     180deg,
     var(--color-canvas) 0%,
     #18181c 45%,
     var(--color-surface) 100%
   );
-  background-attachment: fixed;
-  color: var(--color-text-primary);
-  -webkit-font-smoothing: antialiased;
 }
 
 :focus-visible {

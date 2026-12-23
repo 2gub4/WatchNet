@@ -1,51 +1,75 @@
-import { Directive, output, input, inject, ElementRef, afterRenderEffect, untracked } from "@angular/core";
+import { Directive, ElementRef, afterRenderEffect, inject, input, output } from '@angular/core';
 
 @Directive({
   selector: '[wnInfiniteScroll]',
 })
 export class InfiniteScroll {
-  
   readonly canLoad = input<boolean>(true);
   readonly marginPx = input<number>(400);
   readonly recheckOn = input<unknown>();
 
-  protected reached = output<void>();
-  protected domElement = inject(ElementRef<HTMLElement>);
+  protected readonly reached = output<void>();
+  protected readonly domElement = inject(ElementRef<HTMLElement>);
+
+  private observer: IntersectionObserver | null = null;
+  private isIntersecting = false;
+  private hasInitializedRecheck = false;
+  private lastRecheckToken: unknown = undefined;
+  private pendingRecheck = false;
 
   constructor() {
     afterRenderEffect({
       read: (onCleanup) => {
         if (typeof IntersectionObserver === 'undefined') return;
 
+        const element = this.domElement.nativeElement;
         const observer = new IntersectionObserver(
           (entries) => {
-            if (entries[0]?.isIntersecting && this.canLoad()) {
+            const intersecting = entries[0]?.isIntersecting ?? false;
+            this.isIntersecting = intersecting;
+            if (intersecting && this.canLoad()) {
               this.reached.emit();
             }
           },
-          { rootMargin: `${this.marginPx()}px 0px` }
+          { rootMargin: `${this.marginPx()}px 0px` },
         );
 
-        observer.observe(this.domElement.nativeElement);
-        onCleanup(() => observer.disconnect());
-      }
+        this.observer = observer;
+        observer.observe(element);
+
+        onCleanup(() => {
+          observer.disconnect();
+          if (this.observer === observer) {
+            this.observer = null;
+          }
+        });
+      },
     });
 
     afterRenderEffect({
       read: () => {
-        this.recheckOn();
-        
-        if (!this.canLoad()) return;
+        const token = this.recheckOn();
+        const canLoadNow = this.canLoad();
 
-        const rect = this.domElement.nativeElement.getBoundingClientRect();
-
-        if (rect.top <= window.innerHeight + this.marginPx()) {
-          untracked(() => this.reached.emit());
+        if (!this.hasInitializedRecheck) {
+          this.hasInitializedRecheck = true;
+          this.lastRecheckToken = token;
+          return;
         }
 
-      }
-    });
+        if (token !== this.lastRecheckToken) {
+          this.lastRecheckToken = token;
+          this.pendingRecheck = true;
+        }
 
+        if (!canLoadNow || !this.observer) return;
+        if (!this.pendingRecheck && !this.isIntersecting) return;
+
+        this.pendingRecheck = false;
+        const element = this.domElement.nativeElement;
+        this.observer.unobserve(element);
+        this.observer.observe(element);
+      },
+    });
   }
-  
 }

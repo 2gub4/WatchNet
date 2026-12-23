@@ -121,6 +121,11 @@
   gap: 1.5rem;
 }
 
+.person-filmography > .content-card {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 480px;
+}
+
 .person-known-for-card {
   border-color: rgba(127, 82, 255, 0.34);
   background: linear-gradient(
