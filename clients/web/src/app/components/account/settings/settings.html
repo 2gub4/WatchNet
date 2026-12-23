@@ -1,1 +1,409 @@
-<p>settings works!</p>
+<section class="settings-page" aria-labelledby="settings-heading">
+  <header class="settings-header">
+    <h1 id="settings-heading" class="settings-title">Ustawienia konta</h1>
+    <p class="settings-subtitle">
+      Zarządzaj danymi profilu, prywatnością oraz bezpieczeństwem logowania.
+    </p>
+  </header>
+
+  @if (currentUser.isLoading() && !currentUser.hasUser()) {
+    <div class="settings-card settings-skeleton wn-skeleton" aria-busy="true"></div>
+    <div class="settings-card settings-skeleton settings-skeleton--sm wn-skeleton"></div>
+  } @else {
+    <section class="settings-card" aria-labelledby="profile-settings-heading">
+      <div class="settings-card__header">
+        <h2 id="profile-settings-heading" class="settings-card__title">Dane profilu i preferencje</h2>
+        <p class="settings-card__desc">Informacje wyświetlane w Twoim profilu WatchNet.</p>
+      </div>
+
+      <div class="email-row">
+        <div class="email-row__info">
+          <span class="field-label">Adres e-mail</span>
+          <div class="email-row__value-wrap">
+            <span class="email-row__value">{{ currentUser.email() ?? '—' }}</span>
+            @if (currentUser.hasUser()) {
+              @if (currentUser.emailConfirmed()) {
+                <span class="status-badge status-badge--ok">Potwierdzony</span>
+              } @else {
+                <span class="status-badge status-badge--warn">Niepotwierdzony</span>
+              }
+            }
+          </div>
+        </div>
+
+        @if (currentUser.hasUser() && !currentUser.emailConfirmed()) {
+          <button
+            type="button"
+            class="secondary-btn"
+            [disabled]="sendingEmailLink()"
+            (click)="onResendConfirmation()"
+          >
+            {{ sendingEmailLink() ? 'Wysyłanie…' : 'Wyślij link ponownie' }}
+          </button>
+        }
+      </div>
+
+      <form class="auth-form" [formGroup]="profileForm" (ngSubmit)="onSaveProfile()" novalidate>
+        @let usernameCtrl = profileForm.controls.username;
+        <div class="form-field">
+          <label class="field-label" for="wn-settings-username">Nazwa użytkownika</label>
+          <input
+            id="wn-settings-username"
+            type="text"
+            formControlName="username"
+            autocomplete="username"
+            class="field-input"
+            [class.is-invalid]="hasError(usernameCtrl)"
+            [attr.aria-invalid]="hasError(usernameCtrl)"
+          />
+          @if (hasError(usernameCtrl)) {
+            <div class="field-errors" role="alert">
+              @if (usernameCtrl.hasError('required') || usernameCtrl.hasError('whitespace')) {
+                <p class="field-error">Nazwa użytkownika jest wymagana.</p>
+              } @else if (usernameCtrl.hasError('usernameTaken')) {
+                <p class="field-error">Ta nazwa użytkownika jest już zajęta.</p>
+              } @else {
+                @if (usernameCtrl.hasError('minlength')) {
+                  <p class="field-error">
+                    Minimum {{ constraints.userNameMinLength }} znaki.
+                  </p>
+                }
+                @if (usernameCtrl.hasError('maxlength')) {
+                  <p class="field-error">
+                    Maksymalnie {{ constraints.userNameMaxLength }} znaki.
+                  </p>
+                }
+                @if (usernameCtrl.hasError('invalidUsernameChars')) {
+                  <p class="field-error">
+                    Dozwolone są litery (A–Z), cyfry oraz znaki „-” i „_”.
+                  </p>
+                }
+              }
+            </div>
+          }
+        </div>
+
+        @let fullNameCtrl = profileForm.controls.fullName;
+        <div class="form-field">
+          <label class="field-label" for="wn-settings-fullname">
+            Imię i nazwisko <span class="field-label-optional">(opcjonalnie)</span>
+          </label>
+          <input
+            id="wn-settings-fullname"
+            type="text"
+            formControlName="fullName"
+            autocomplete="name"
+            class="field-input"
+            [class.is-invalid]="hasError(fullNameCtrl)"
+            [attr.aria-invalid]="hasError(fullNameCtrl)"
+          />
+          @if (hasError(fullNameCtrl)) {
+            <div class="field-errors" role="alert">
+              @if (fullNameCtrl.hasError('whitespace')) {
+                <p class="field-error">Pole nie może składać się z samych spacji.</p>
+              } @else {
+                @if (fullNameCtrl.hasError('invalidFullName')) {
+                  <p class="field-error">
+                    Dozwolone są wyłącznie litery, spacje, myślniki oraz apostrofy.
+                  </p>
+                }
+                @if (fullNameCtrl.hasError('maxlength')) {
+                  <p class="field-error">
+                    Maksymalnie {{ constraints.fullNameMaxLength }} znaków.
+                  </p>
+                }
+              }
+            </div>
+          }
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label class="field-label" for="wn-settings-gender">Płeć</label>
+            <div class="select-wrapper">
+              <select
+                id="wn-settings-gender"
+                formControlName="gender"
+                class="field-input field-select"
+              >
+                @for (option of genderOptions; track option.value) {
+                  <option [ngValue]="option.value">{{ option.label }}</option>
+                }
+              </select>
+              <svg
+                class="select-chevron"
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                aria-hidden="true"
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </div>
+          </div>
+
+          @let birthYearCtrl = profileForm.controls.birthYear;
+          <div class="form-field">
+            <label class="field-label" for="wn-settings-birth-year">
+              Rok urodzenia <span class="field-label-optional">(opcjonalnie)</span>
+            </label>
+            <div class="input-wrapper">
+              <input
+                id="wn-settings-birth-year"
+                type="number"
+                formControlName="birthYear"
+                inputmode="numeric"
+                [min]="constraints.minBirthYear"
+                [max]="currentYear"
+                step="1"
+                class="field-input field-input--number"
+                [class.is-invalid]="hasError(birthYearCtrl)"
+                [attr.aria-invalid]="hasError(birthYearCtrl)"
+              />
+              <div class="year-stepper">
+                <button
+                  type="button"
+                  class="year-stepper-btn"
+                  (click)="stepBirthYear(1)"
+                  aria-label="Zwiększ rok urodzenia"
+                  tabindex="-1"
+                >
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="18 15 12 9 6 15" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="year-stepper-btn"
+                  (click)="stepBirthYear(-1)"
+                  aria-label="Zmniejsz rok urodzenia"
+                  tabindex="-1"
+                >
+                  <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <polyline points="6 9 12 15 18 9" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+            @if (hasError(birthYearCtrl)) {
+              <div class="field-errors" role="alert">
+                @if (birthYearCtrl.hasError('invalidBirthYear')) {
+                  <p class="field-error">Podaj poprawny rok jako liczbę całkowitą.</p>
+                } @else if (birthYearCtrl.hasError('birthYearRange')) {
+                  <p class="field-error">
+                    Rok musi mieścić się w przedziale {{ constraints.minBirthYear }}–{{ currentYear }}.
+                  </p>
+                }
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="preferences-group">
+          <label class="toggle-card" for="wn-settings-public">
+            <span class="toggle-copy">
+              <span class="toggle-title">Profil publiczny</span>
+              <span class="toggle-description">
+                Inni użytkownicy będą mogli przeglądać Twoje listy i oceny.
+              </span>
+            </span>
+            <input
+              id="wn-settings-public"
+              type="checkbox"
+              role="switch"
+              formControlName="isProfilePublic"
+              class="toggle-input"
+            />
+          </label>
+
+          <label class="toggle-card" for="wn-settings-newsletter">
+            <span class="toggle-copy">
+              <span class="toggle-title">Newsletter WatchNet</span>
+              <span class="toggle-description">
+                Miesięczne podsumowania aktywności oraz nadchodzące premiery.
+              </span>
+            </span>
+            <input
+              id="wn-settings-newsletter"
+              type="checkbox"
+              role="switch"
+              formControlName="subscribesNewsletter"
+              class="toggle-input"
+            />
+          </label>
+        </div>
+
+        <div class="settings-actions">
+          <button
+            type="submit"
+            class="save-btn wn-btn-primary"
+            [disabled]="savingProfile() || profileForm.pristine"
+            [attr.aria-busy]="savingProfile()"
+          >
+            {{ savingProfile() ? 'Zapisywanie…' : 'Zapisz zmiany' }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="settings-card" aria-labelledby="security-settings-heading">
+      <div class="settings-card__header">
+        <h2 id="security-settings-heading" class="settings-card__title">Bezpieczeństwo i hasło</h2>
+        <p class="settings-card__desc">
+          @if (currentUser.hasPassword()) {
+            Zmień hasło używane do tradycyjnego logowania.
+          } @else {
+            Twoje konto nie ma obecnie ustawionego lokalnego hasła (logowanie zewnętrzne).
+          }
+        </p>
+      </div>
+
+      @if (currentUser.hasPassword()) {
+        <form class="auth-form" [formGroup]="passwordForm" (ngSubmit)="onChangePassword()" novalidate>
+          @let currCtrl = passwordForm.controls.currentPassword;
+          <div class="form-field">
+            <label class="field-label" for="wn-settings-current-password">Obecne hasło</label>
+            <div class="input-wrapper">
+              <input
+                id="wn-settings-current-password"
+                [type]="showCurrentPassword() ? 'text' : 'password'"
+                formControlName="currentPassword"
+                autocomplete="current-password"
+                class="field-input field-input--password"
+                [class.is-invalid]="hasError(currCtrl)"
+              />
+              <button
+                type="button"
+                class="password-toggle-btn"
+                (click)="togglePassword('current')"
+                [attr.aria-label]="showCurrentPassword() ? 'Ukryj hasło' : 'Pokaż hasło'"
+              >
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+            @if (hasError(currCtrl)) {
+              <p class="field-error" role="alert">Obecne hasło jest wymagane.</p>
+            }
+          </div>
+
+          @let newCtrl = passwordForm.controls.newPassword;
+          <div class="form-field">
+            <label class="field-label" for="wn-settings-new-password">Nowe hasło</label>
+            <div class="input-wrapper">
+              <input
+                id="wn-settings-new-password"
+                [type]="showNewPassword() ? 'text' : 'password'"
+                formControlName="newPassword"
+                autocomplete="new-password"
+                class="field-input field-input--password"
+                [class.is-invalid]="hasError(newCtrl)"
+              />
+              <button
+                type="button"
+                class="password-toggle-btn"
+                (click)="togglePassword('new')"
+                [attr.aria-label]="showNewPassword() ? 'Ukryj hasło' : 'Pokaż hasło'"
+              >
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+            @if (hasError(newCtrl)) {
+              <div class="field-errors" role="alert">
+                @if (newCtrl.hasError('required')) {
+                  <p class="field-error">Nowe hasło jest wymagane.</p>
+                } @else {
+                  @if (newCtrl.hasError('minlength')) {
+                    <p class="field-error">Minimum {{ constraints.passwordMinLength }} znaków.</p>
+                  }
+                  @if (newCtrl.hasError('missingLowercase')) {
+                    <p class="field-error">Brakuje małej litery (a–z).</p>
+                  }
+                  @if (newCtrl.hasError('missingUppercase')) {
+                    <p class="field-error">Brakuje wielkiej litery (A–Z).</p>
+                  }
+                  @if (newCtrl.hasError('missingDigit')) {
+                    <p class="field-error">Brakuje cyfry (0–9).</p>
+                  }
+                  @if (newCtrl.hasError('missingSpecial')) {
+                    <p class="field-error">Brakuje znaku specjalnego.</p>
+                  }
+                }
+              </div>
+            }
+          </div>
+
+          @let confirmCtrl = passwordForm.controls.confirmPassword;
+          @let confirmInvalid = hasError(confirmCtrl) || hasPasswordMismatch();
+          <div class="form-field">
+            <label class="field-label" for="wn-settings-confirm-password">Powtórz nowe hasło</label>
+            <div class="input-wrapper">
+              <input
+                id="wn-settings-confirm-password"
+                [type]="showConfirmPassword() ? 'text' : 'password'"
+                formControlName="confirmPassword"
+                autocomplete="new-password"
+                class="field-input field-input--password"
+                [class.is-invalid]="confirmInvalid"
+              />
+              <button
+                type="button"
+                class="password-toggle-btn"
+                (click)="togglePassword('confirm')"
+                [attr.aria-label]="showConfirmPassword() ? 'Ukryj hasło' : 'Pokaż hasło'"
+              >
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </button>
+            </div>
+            @if (confirmInvalid) {
+              <div class="field-errors" role="alert">
+                @if (confirmCtrl.hasError('required')) {
+                  <p class="field-error">Potwierdzenie hasła jest wymagane.</p>
+                } @else if (hasPasswordMismatch()) {
+                  <p class="field-error">Hasła muszą być identyczne.</p>
+                }
+              </div>
+            }
+          </div>
+
+          <div class="settings-actions">
+            <button
+              type="submit"
+              class="save-btn wn-btn-primary"
+              [disabled]="savingPassword()"
+              [attr.aria-busy]="savingPassword()"
+            >
+              {{ savingPassword() ? 'Zmienianie…' : 'Zmień hasło' }}
+            </button>
+          </div>
+        </form>
+      } @else {
+        <div class="passwordless-box">
+          <p class="passwordless-box__text">
+            Możesz dalej logować się przez Google. Jeśli chcesz mieć również dostęp e-mail + hasło,
+            wyślemy Ci link do ustawienia nowego hasła.
+          </p>
+          <button
+            type="button"
+            class="secondary-btn"
+            [disabled]="sendingPasswordReset() || !currentUser.email()"
+            (click)="onSendPasswordSetupLink()"
+          >
+            {{ sendingPasswordReset() ? 'Wysyłanie…' : 'Wyślij link do ustawienia hasła' }}
+          </button>
+        </div>
+      }
+    </section>
+  }
+</section>
