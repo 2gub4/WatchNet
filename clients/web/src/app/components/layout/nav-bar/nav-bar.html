@@ -11,7 +11,7 @@
         [queryParams]="{ category: null }"
         class="nav-brand"
         aria-label="WatchNet — strona główna"
-        (click)="closeMobileMenu()"
+        (click)="closeAllMenus()"
       >
         <span class="nav-brand__text">WatchNet</span>
       </a>
@@ -75,14 +75,122 @@
       </div>
 
       <div class="nav-actions">
-        @if (username(); as name) {
-          <a
-            [routerLink]="['/user', name]"
-            class="nav-user-pill"
-            (click)="closeMobileMenu()"
-          >
-            {{ name }}
-          </a>
+        @if (isAuthenticated()) {
+          <div class="nav-user-menu-wrap">
+            <button
+              type="button"
+              class="nav-avatar-btn"
+              (click)="toggleUserMenu()"
+              [attr.aria-expanded]="isUserMenuOpen()"
+              aria-haspopup="menu"
+              aria-label="Menu użytkownika"
+            >
+              <span class="nav-avatar" aria-hidden="true">
+                @if (avatarUrl(); as avatar) {
+                  <img [src]="avatar" alt="" class="nav-avatar__img" />
+                } @else {
+                  {{ initials() }}
+                }
+              </span>
+              @if (username(); as name) {
+                <span class="nav-avatar__name">{{ name }}</span>
+              }
+              <svg
+                viewBox="0 0 24 24"
+                width="15"
+                height="15"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                class="nav-avatar__chevron"
+                [class.is-open]="isUserMenuOpen()"
+                aria-hidden="true"
+              >
+                <polyline points="6 9 12 15 18 9" />
+              </svg>
+            </button>
+
+            @if (isUserMenuOpen()) {
+              <div class="user-dropdown" role="menu" aria-label="Opcje konta">
+                <div class="user-dropdown__header">
+                  @if (username(); as name) {
+                    <span class="user-dropdown__name">{{ name }}</span>
+                  }
+                  @if (email(); as userEmail) {
+                    <span class="user-dropdown__email">{{ userEmail }}</span>
+                  }
+                  @if (hasUserLoaded() && !emailConfirmed()) {
+                    <span class="user-dropdown__badge">Niepotwierdzony e-mail</span>
+                  }
+                </div>
+
+                <div class="user-dropdown__divider" role="separator"></div>
+
+                @if (username(); as name) {
+                  <a
+                    [routerLink]="['/user', name]"
+                    class="user-dropdown__item"
+                    role="menuitem"
+                    (click)="closeAllMenus()"
+                  >
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <circle cx="12" cy="8" r="4" />
+                      <path d="M5 20a7 7 0 0 1 14 0" />
+                    </svg>
+                    <span>Mój profil</span>
+                  </a>
+                }
+
+                <a
+                  routerLink="/lists"
+                  class="user-dropdown__item"
+                  role="menuitem"
+                  (click)="closeAllMenus()"
+                >
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <line x1="8" y1="6" x2="21" y2="6" />
+                    <line x1="8" y1="12" x2="21" y2="12" />
+                    <line x1="8" y1="18" x2="21" y2="18" />
+                    <circle cx="4" cy="6" r="1" />
+                    <circle cx="4" cy="12" r="1" />
+                    <circle cx="4" cy="18" r="1" />
+                  </svg>
+                  <span>Moje listy</span>
+                </a>
+
+                <a
+                  routerLink="/settings"
+                  class="user-dropdown__item"
+                  role="menuitem"
+                  (click)="closeAllMenus()"
+                >
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="3" />
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                  </svg>
+                  <span>Ustawienia</span>
+                </a>
+
+                <div class="user-dropdown__divider" role="separator"></div>
+
+                <button
+                  type="button"
+                  class="user-dropdown__item user-dropdown__item--danger"
+                  role="menuitem"
+                  (click)="logout()"
+                >
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                    <polyline points="16 17 21 12 16 7" />
+                    <line x1="21" y1="12" x2="9" y2="12" />
+                  </svg>
+                  <span>Wyloguj się</span>
+                </button>
+              </div>
+            }
+          </div>
         } @else {
           <button
             type="button"
@@ -133,7 +241,7 @@
           [queryParams]="moviesQueryParams()"
           class="media-slider__option"
           [class.active]="isMovieActive()"
-          (click)="closeMobileMenu()"
+          (click)="closeAllMenus()"
         >
           Filmy
         </a>
@@ -142,7 +250,7 @@
           [queryParams]="tvQueryParams()"
           class="media-slider__option"
           [class.active]="isTvActive()"
-          (click)="closeMobileMenu()"
+          (click)="closeAllMenus()"
         >
           Seriale
         </a>
@@ -151,10 +259,43 @@
       <a
         routerLink="/explore/search"
         class="mobile-drawer__link"
-        (click)="closeMobileMenu()"
+        (click)="closeAllMenus()"
       >
         Szukaj i filtruj
       </a>
+
+      @if (isAuthenticated()) {
+        @if (username(); as name) {
+          <a
+            [routerLink]="['/user', name]"
+            class="mobile-drawer__link"
+            (click)="closeAllMenus()"
+          >
+            Mój profil
+          </a>
+        }
+        <a
+          routerLink="/lists"
+          class="mobile-drawer__link"
+          (click)="closeAllMenus()"
+        >
+          Moje listy
+        </a>
+        <a
+          routerLink="/settings"
+          class="mobile-drawer__link"
+          (click)="closeAllMenus()"
+        >
+          Ustawienia
+        </a>
+        <button
+          type="button"
+          class="mobile-drawer__link mobile-drawer__link--danger"
+          (click)="logout()"
+        >
+          Wyloguj się
+        </button>
+      }
     </div>
   }
 </header>

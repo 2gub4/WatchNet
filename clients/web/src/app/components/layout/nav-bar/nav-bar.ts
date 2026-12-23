@@ -1,10 +1,12 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Component, ElementRef, computed, inject, signal } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { AuthModalService } from '@core/auth/auth-modal.service';
+import { AuthService } from '@core/auth/auth.service';
 import { MediaType, getMediaBrowseRoute } from '@models';
 import { CurrentUserService } from '@shared/current-user.service';
 import { NavigationContextService } from '@shared/navigation-context.service';
+import { toast } from 'ngx-sonner';
 import { FeedToolbar } from '../feed-toolbar/feed-toolbar';
 
 @Component({
@@ -14,10 +16,14 @@ import { FeedToolbar } from '../feed-toolbar/feed-toolbar';
   templateUrl: './nav-bar.html',
   host: {
     '(window:scroll)': 'onWindowScroll()',
-    '(document:keydown.escape)': 'closeMobileMenu()',
+    '(document:keydown.escape)': 'closeAllMenus()',
+    '(document:click)': 'onDocumentClick($event)',
   },
 })
 export class NavBar {
+  private readonly elementRef = inject(ElementRef<HTMLElement>);
+  private readonly router = inject(Router);
+  private readonly authService = inject(AuthService);
   private readonly userService = inject(CurrentUserService);
   private readonly modalService = inject(AuthModalService);
   private readonly navContext = inject(NavigationContextService);
@@ -30,13 +36,20 @@ export class NavBar {
   protected readonly moviesRoute = getMediaBrowseRoute(MediaType.Movie);
   protected readonly tvRoute = getMediaBrowseRoute(MediaType.TvSeries);
 
+  readonly isAuthenticated = this.userService.isAuthenticated;
   readonly username = this.userService.username;
+  readonly email = this.userService.email;
+  readonly avatarUrl = this.userService.avatarUrl;
+  readonly initials = this.userService.initials;
+  readonly emailConfirmed = this.userService.emailConfirmed;
+  readonly hasUserLoaded = this.userService.hasUser;
 
   protected readonly isScrolled = this.navContext.isScrolled;
   protected readonly isFeedPage = this.navContext.isFeedPage;
   protected readonly isProfilePage = this.navContext.isProfilePage;
   protected readonly activeMediaType = this.navContext.activeMediaType;
   protected readonly isMobileMenuOpen = signal<boolean>(false);
+  protected readonly isUserMenuOpen = signal<boolean>(false);
 
   protected readonly isPillScrolled = computed(
     () => this.isScrolled() && !this.isProfilePage(),
@@ -79,7 +92,7 @@ export class NavBar {
       this.navContext.setNavbarHidden(false);
     } else if (delta >= this.hideScrollDelta) {
       this.navContext.setNavbarHidden(true);
-      this.closeMobileMenu();
+      this.closeAllMenus();
     } else if (delta <= -this.revealScrollDelta) {
       this.navContext.setNavbarHidden(false);
     }
@@ -87,7 +100,19 @@ export class NavBar {
     this.lastScrollY = currentY;
   }
 
+  protected onDocumentClick(event: MouseEvent): void {
+    if (!this.isUserMenuOpen()) return;
+    const target = event.target;
+    if (!(target instanceof Node)) return;
+
+    const menuWrap = this.elementRef.nativeElement.querySelector('.nav-user-menu-wrap');
+    if (!menuWrap?.contains(target)) {
+      this.closeUserMenu();
+    }
+  }
+
   protected toggleMobileMenu(): void {
+    this.closeUserMenu();
     this.isMobileMenuOpen.update((open) => !open);
   }
 
@@ -95,8 +120,33 @@ export class NavBar {
     this.isMobileMenuOpen.set(false);
   }
 
-  openLoginModal(): void {
+  protected toggleUserMenu(): void {
     this.closeMobileMenu();
+    this.isUserMenuOpen.update((open) => !open);
+  }
+
+  protected closeUserMenu(): void {
+    this.isUserMenuOpen.set(false);
+  }
+
+  protected closeAllMenus(): void {
+    this.isUserMenuOpen.set(false);
+    this.isMobileMenuOpen.set(false);
+  }
+
+  openLoginModal(): void {
+    this.closeAllMenus();
     this.modalService.open();
+  }
+
+  logout(): void {
+    const currentUrl = this.router.url;
+    this.closeAllMenus();
+    this.authService.logout();
+    toast.success('Wylogowano');
+
+    if (currentUrl.startsWith('/lists') || currentUrl.startsWith('/settings')) {
+      void this.router.navigate([this.moviesRoute]);
+    }
   }
 }

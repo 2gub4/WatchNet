@@ -1,6 +1,9 @@
 import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { AuthService } from '@core/auth/auth.service';
+import { environment } from '@env/environment';
 import { MediaType } from '@models';
 import { LocalStorageService } from '@shared/storage/local-storage.service';
 import { NavigationContextService } from '@shared/navigation-context.service';
@@ -22,21 +25,32 @@ const createLocalStorageMock = () => {
   };
 };
 
+function createTestJwt(payload: Record<string, unknown>): string {
+  const encode = (obj: Record<string, unknown>) =>
+    btoa(JSON.stringify(obj)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode(payload)}.signature`;
+}
+
 describe('NavBar', () => {
   let component: NavBar;
   let fixture: ComponentFixture<NavBar>;
   let router: Router;
   let navContext: NavigationContextService;
+  let authService: AuthService;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [NavBar],
       providers: [
         provideHttpClient(),
+        provideHttpClientTesting(),
         provideRouter([
           { path: 'movies', component: NavBar, data: { mediaType: MediaType.Movie, isFeedPage: true } },
           { path: 'tv', component: NavBar, data: { mediaType: MediaType.TvSeries, isFeedPage: true } },
           { path: 'movie/:id', component: NavBar, data: { mediaType: MediaType.Movie, isProfilePage: true } },
+          { path: 'user/:username', component: NavBar },
+          { path: 'lists', component: NavBar },
+          { path: 'settings', component: NavBar },
         ]),
         { provide: LocalStorageService, useValue: createLocalStorageMock() },
       ],
@@ -44,6 +58,7 @@ describe('NavBar', () => {
 
     router = TestBed.inject(Router);
     navContext = TestBed.inject(NavigationContextService);
+    authService = TestBed.inject(AuthService);
     navContext.setScrolled(false);
 
     fixture = TestBed.createComponent(NavBar);
@@ -102,5 +117,63 @@ describe('NavBar', () => {
     expect(headerEl.classList.contains('scrolled')).toBe(false);
 
     Object.defineProperty(window, 'scrollY', { value: 0, configurable: true });
+  });
+
+  it('should show avatar dropdown for authenticated user and log out cleanly', async () => {
+    const httpTesting = TestBed.inject(HttpTestingController);
+
+    authService.setSession({
+      tokenValue: createTestJwt({ sub: 'user-1', nickname: 'jakub_dev' }),
+      expirationTime: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+    });
+    fixture.detectChanges();
+
+    const meReq = httpTesting.expectOne(`${environment.apiUrl}/me`);
+    meReq.flush({
+      userInfo: {
+        id: 'user-1',
+        userName: 'jakub_dev',
+        email: 'jakub@example.com',
+        emailConfirmed: true,
+        hasPassword: true,
+        fullName: 'Jakub Dev',
+        birthYear: 2002,
+        profilePicturePath: null,
+        gender: 0,
+        preferredLanguage: 0,
+        isProfilePublic: false,
+        subscribesNewsletter: false,
+      },
+      stats: {
+        registrationDate: '2026-01-01T00:00:00Z',
+        totalSignIns: 1,
+        sharedRatings: 0,
+        listsCount: 3,
+        totalFavourites: 0,
+        moviesWatched: 0,
+        tvSeriesWatched: 0,
+      },
+    });
+    await fixture.whenStable();
+
+    expect(fixture.nativeElement.querySelector('.nav-auth-btn')).toBeNull();
+    const avatarBtn: HTMLButtonElement = fixture.nativeElement.querySelector('.nav-avatar-btn');
+    expect(avatarBtn).toBeTruthy();
+
+    avatarBtn.click();
+    await fixture.whenStable();
+
+    const dropdown: HTMLElement = fixture.nativeElement.querySelector('.user-dropdown');
+    expect(dropdown).toBeTruthy();
+
+    const hrefs = Array.from(dropdown.querySelectorAll('a')).map((a) => a.getAttribute('href'));
+    expect(hrefs).toEqual(['/user/jakub_dev', '/lists', '/settings']);
+
+    const logoutBtn: HTMLButtonElement = dropdown.querySelector('.user-dropdown__item--danger')!;
+    logoutBtn.click();
+    await fixture.whenStable();
+
+    expect(authService.isAuthenticated()).toBe(false);
+    expect(fixture.nativeElement.querySelector('.nav-auth-btn')).toBeTruthy();
   });
 });
