@@ -107,6 +107,8 @@ describe('PersonProfile', () => {
     await fixture.whenStable();
     expect(component.isFollowedCreator()).toBe(true);
 
+    expect(component.knownForCredits().length).toBe(5);
+
     expect(component.creditSections().map((s) => s.kind)).toEqual([
       'movies',
       'tv',
@@ -148,5 +150,147 @@ describe('PersonProfile', () => {
       'movies',
       'tv',
     ]);
+    expect(component.knownForCredits()[0]?.key).toContain('known-for-');
+  });
+
+  it('should sort filmography chronologically from newest by default, exclude TV programs while keeping non-TV self appearances, and render aliases and homepage', async () => {
+    fixture.componentRef.setInput('id', 21127);
+    TestBed.tick();
+
+    const manyMovies = Array.from({ length: 34 }, (_, idx) => ({
+      id: 5000 + idx,
+      credit_id: `bobby-movie-${idx}`,
+      order: idx % 5,
+      media_type: 'movie' as const,
+      title: `Film pełnometrażowy ${idx + 1}`,
+      character: `Rola ${idx + 1}`,
+      genre_ids: [18],
+      poster_path: '/6FfCtAuVAW8XJjZ7eWeLibRLWTw.jpg',
+      backdrop_path: null,
+      release_date: `${1993 + idx}-06-15`,
+      popularity: 10 + (idx % 7),
+      vote_average: 7.2,
+      vote_count: 800,
+    }));
+
+    const newestLowPopularityMovie = {
+      id: 9999,
+      credit_id: 'bobby-newest',
+      order: 1,
+      media_type: 'movie' as const,
+      title: 'Najnowsza Premiera 2027',
+      character: 'Główny Bohater',
+      genre_ids: [18, 53],
+      poster_path: '/6FfCtAuVAW8XJjZ7eWeLibRLWTw.jpg',
+      backdrop_path: null,
+      release_date: '2027-02-10',
+      popularity: 1.4,
+      vote_average: 0,
+      vote_count: 0,
+    };
+
+    const documentarySelfAppearance = {
+      id: 9998,
+      credit_id: 'bobby-doc-self',
+      order: 2,
+      media_type: 'movie' as const,
+      title: 'Dokument o kinie',
+      character: 'Self',
+      genre_ids: [99],
+      poster_path: '/6FfCtAuVAW8XJjZ7eWeLibRLWTw.jpg',
+      backdrop_path: null,
+      release_date: '2026-06-01',
+      popularity: 12,
+      vote_average: 7.5,
+      vote_count: 150,
+    };
+
+    const talkShowAppearance = {
+      id: 8888,
+      credit_id: 'bobby-talk-show',
+      media_type: 'tv' as const,
+      name: 'The Tonight Show',
+      character: 'Self - Guest',
+      genre_ids: [10767],
+      poster_path: '/ggFHVNu6YYI5L9pCfOacjizRGt.jpg',
+      backdrop_path: null,
+      first_air_date: '2027-03-01',
+      popularity: 420,
+      vote_average: 6.5,
+      vote_count: 300,
+      episode_count: 4,
+    };
+
+    const realityShowAppearance = {
+      id: 8887,
+      credit_id: 'bobby-reality',
+      media_type: 'tv' as const,
+      name: 'Celebrity Reality',
+      character: 'Self',
+      genre_ids: [10764],
+      poster_path: '/ggFHVNu6YYI5L9pCfOacjizRGt.jpg',
+      backdrop_path: null,
+      first_air_date: '2026-09-01',
+      popularity: 210,
+      vote_average: 6.0,
+      vote_count: 100,
+      episode_count: 2,
+    };
+
+    const scriptedSeries = {
+      id: 7777,
+      credit_id: 'bobby-series',
+      media_type: 'tv' as const,
+      name: 'Boardwalk Empire',
+      character: 'Gyp Rosetti',
+      genre_ids: [18, 80],
+      poster_path: '/ggFHVNu6YYI5L9pCfOacjizRGt.jpg',
+      backdrop_path: null,
+      first_air_date: '2010-09-19',
+      popularity: 85,
+      vote_average: 8.4,
+      vote_count: 2400,
+      episode_count: 12,
+    };
+
+    const req = httpTesting.expectOne(`${environment.apiUrl}/person/21127`);
+    req.flush({
+      details: {
+        ...MOCK_PERSON_PROFILE.details,
+        id: 21127,
+        name: 'Bobby Cannavale',
+        also_known_as: ['Robert Cannavale', 'Robert Michael Cannavale'],
+        homepage: 'https://example.com/bobby',
+        combined_credits: {
+          cast: [
+            ...manyMovies,
+            newestLowPopularityMovie,
+            documentarySelfAppearance,
+            talkShowAppearance,
+            realityShowAppearance,
+            scriptedSeries,
+          ],
+          crew: [],
+        },
+      },
+      containingLists: [],
+    });
+    await fixture.whenStable();
+
+    expect(component.knownForCredits().some((c) => c.id === 8888 || c.id === 8887)).toBe(false);
+    expect(component.movieCastCredits().length).toBe(36);
+    expect(component.movieCastCredits()[0]?.title).toBe('Najnowsza Premiera 2027');
+    expect(component.movieCastCredits().some((c) => c.id === 9998)).toBe(true);
+
+    expect(component.tvCastCredits().length).toBe(1);
+    expect(component.tvCastCredits()[0]?.id).toBe(7777);
+
+    const factLabels = component.personFacts().map((f) => f.label);
+    expect(factLabels).toContain('Znany także jako');
+    expect(factLabels).toContain('Strona oficjalna');
+
+    component.toggleMoviesExpanded();
+    await fixture.whenStable();
+    expect(component.visibleMovieCredits().length).toBe(36);
   });
 });

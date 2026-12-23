@@ -12,6 +12,7 @@ import {
 import { RouterLink } from '@angular/router';
 import { environment } from '@env/environment';
 import {
+  Gender,
   MediaType,
   PersonProfileDto,
   TmdbMediaPreviewDto,
@@ -35,11 +36,13 @@ import {
   extractYear,
   formatIsoDate,
   formatPolishPlural,
+  sanitizeExternalUrl,
   translateDepartmentPl,
   translateGenderPl,
 } from '../profile.utils';
 
 export type PersonCreditSectionKind = 'movies' | 'tv' | 'productions';
+export type PersonCreditsSortMode = 'newest' | 'popular';
 
 export interface PersonCreditTileItem {
   readonly key: string;
@@ -65,9 +68,30 @@ export interface PersonCreditSection {
   readonly expandLabel: string;
 }
 
+interface NormalizedPersonCredit {
+  readonly tile: PersonCreditTileItem;
+  readonly rawDate: string | null;
+  readonly popularity: number;
+  readonly voteAverage: number;
+  readonly voteCount: number;
+  readonly order?: number;
+  readonly episodeCount?: number;
+  readonly hasPoster: boolean;
+  readonly isSelfAppearance: boolean;
+  readonly isUncredited: boolean;
+}
+
+const KNOWN_FOR_LIMIT = 5;
 const INITIAL_ACTOR_CREDITS_LIMIT = 10;
 const INITIAL_PRODUCTION_CREDITS_LIMIT = 5;
 const BIOGRAPHY_COLLAPSE_THRESHOLD = 650;
+const MAX_DISPLAYED_ALIASES = 4;
+
+const EXCLUDED_TV_PROGRAM_GENRE_IDS = new Set<number>([10763, 10764, 10767]);
+const SELF_ROLE_PATTERN =
+  /\b(self|himself|herself|themselves|archive footage|archival footage|archive sound)\b|on sam|ona sama/i;
+const UNCREDITED_PATTERN = /\b(uncredited|niewymienion[ya])\b/i;
+const LATIN_SCRIPT_PATTERN = /^[\p{Script=Latin}\p{Number}\s.'’"(),-]+$/u;
 
 @Component({
   imports: [NgOptimizedImage, RouterLink, MediaTile, ProductionDetails],
@@ -89,6 +113,8 @@ export class PersonProfile {
   readonly userType = signal<UserType>('confirmed');
 
   protected readonly limitedTooltip = LIMITED_ACCOUNT_TOOLTIP;
+
+  readonly creditsSort = signal<PersonCreditsSortMode>('newest');
 
   readonly profileData = httpResource<PersonProfileDto>(() => {
     const personId = this.id();
@@ -129,6 +155,10 @@ export class PersonProfile {
 
   readonly personName = computed<string>(
     () => this.details()?.name?.trim() || 'Nieznana osoba',
+  );
+
+  readonly knownForHeading = computed<string>(() =>
+    this.details()?.gender === Gender.Female ? 'Znana z' : 'Znany z',
   );
 
   readonly portraitUrl = computed<string>(() =>
@@ -190,13 +220,104 @@ export class PersonProfile {
       .filter((p) => p.length > 0);
   });
 
-  readonly movieCastCredits = computed<readonly PersonCreditTileItem[]>(() => {
+  readonly isPrimaryCreator = computed<boolean>(() => {
+    const dept = this.details()?.known_for_department?.trim().toLowerCase();
+    return Boolean(dept && dept !== 'acting');
+  });
+
+  private readonly allNormalizedMovieCast = computed<readonly NormalizedPersonCredit[]>(() => {
     const cast = this.details()?.combined_credits?.cast ?? [];
-    return this.mapCastCredits(
+    return this.normalizeCastCredits(
       cast.filter((c) => this.resolveCreditMediaType(c.media_type) === MediaType.Movie),
       MediaType.Movie,
     );
   });
+
+  private readonly allNormalizedTvCast = computed<readonly NormalizedPersonCredit[]>(() => {
+    const cast = this.details()?.combined_credits?.cast ?? [];
+    return this.normalizeCastCredits(
+      cast.filter(
+        (c) =>
+          this.resolveCreditMediaType(c.media_type) === MediaType.TvSeries &&
+          !this.isExcludedTvProgram(c.genre_ids),
+      ),
+      MediaType.TvSeries,
+    );
+  });
+
+  private readonly filteredCrew = computed<readonly TmdbPersonCrewCreditDto[]>(() =>
+    (this.details()?.combined_credits?.crew ?? []).filter(
+      (c) =>
+        this.resolveCreditMediaType(c.media_type) !== MediaType.TvSeries ||
+        !this.isExcludedTvProgram(c.genre_ids),
+    ),
+  );
+
+  private readonly directingAndProductionCrew = computed<readonly TmdbPersonCrewCreditDto[]>(
+    () => this.filteredCrew().filter((c) => this.isDirectingOrProduction(c)),
+  );
+
+  readonly productionsSectionHeading = computed<string>(() =>
+    this.directingAndProductionCrew().length > 0
+      ? 'Reżyseria i produkcja'
+      : 'Realizacja i ekipa twórcza',
+  );
+
+  private readonly allNormalizedProductions = computed<readonly NormalizedPersonCredit[]>(() => {
+    const primary = this.directingAndProductionCrew();
+    const source = primary.length > 0 ? primary : this.filteredCrew();
+    return this.normalizeCrewCredits(source);
+  });
+
+  readonly knownForCredits = computed<readonly PersonCreditTileItem[]>(() => {
+    const allActing = [
+      ...this.allNormalizedMovieCast(),
+      ...this.allNormalizedTvCast(),
+    ];
+    const actingNonSelf = allActing.filter((c) => !c.isSelfAppearance);
+    const crewPool = this.allNormalizedProductions();
+
+    const primaryPool = this.isPrimaryCreator() ? crewPool : actingNonSelf;
+    const secondaryPool = this.isPrimaryCreator() ? actingNonSelf : crewPool;
+
+    const selected = new Map<string, PersonCreditTileItem>();
+
+    const appendRanked = (pool: readonly NormalizedPersonCredit[]) => {
+      const ranked = [...pool].sort(
+        (a, b) =>
+          this.computeKnownForScore(b) - this.computeKnownForScore(a) ||
+          b.popularity - a.popularity ||
+          (b.rawDate ?? '').localeCompare(a.rawDate ?? ''),
+      );
+
+      for (const candidate of ranked) {
+        if (selected.size >= KNOWN_FOR_LIMIT) break;
+        const dedupKey = `${candidate.tile.mediaType}-${candidate.tile.id}`;
+        if (!selected.has(dedupKey)) {
+          selected.set(dedupKey, {
+            ...candidate.tile,
+            key: `known-for-${dedupKey}`,
+            mediaBadge:
+              candidate.tile.mediaType === MediaType.TvSeries ? 'Serial' : 'Film',
+          });
+        }
+      }
+    };
+
+    appendRanked(primaryPool);
+    if (selected.size < KNOWN_FOR_LIMIT) {
+      appendRanked(secondaryPool);
+    }
+    if (selected.size < KNOWN_FOR_LIMIT) {
+      appendRanked(allActing);
+    }
+
+    return Array.from(selected.values());
+  });
+
+  readonly movieCastCredits = computed<readonly PersonCreditTileItem[]>(() =>
+    this.sortCredits(this.allNormalizedMovieCast(), this.creditsSort()),
+  );
 
   readonly hasExpandableMovies = computed<boolean>(
     () => this.movieCastCredits().length > INITIAL_ACTOR_CREDITS_LIMIT,
@@ -209,13 +330,9 @@ export class PersonProfile {
       : items.slice(0, INITIAL_ACTOR_CREDITS_LIMIT);
   });
 
-  readonly tvCastCredits = computed<readonly PersonCreditTileItem[]>(() => {
-    const cast = this.details()?.combined_credits?.cast ?? [];
-    return this.mapCastCredits(
-      cast.filter((c) => this.resolveCreditMediaType(c.media_type) === MediaType.TvSeries),
-      MediaType.TvSeries,
-    );
-  });
+  readonly tvCastCredits = computed<readonly PersonCreditTileItem[]>(() =>
+    this.sortCredits(this.allNormalizedTvCast(), this.creditsSort()),
+  );
 
   readonly hasExpandableTv = computed<boolean>(
     () => this.tvCastCredits().length > INITIAL_ACTOR_CREDITS_LIMIT,
@@ -226,25 +343,9 @@ export class PersonProfile {
     return this.isTvExpanded() ? items : items.slice(0, INITIAL_ACTOR_CREDITS_LIMIT);
   });
 
-  private readonly directingAndProductionCrew = computed<readonly TmdbPersonCrewCreditDto[]>(
-    () =>
-      (this.details()?.combined_credits?.crew ?? []).filter((c) =>
-        this.isDirectingOrProduction(c),
-      ),
+  readonly productionCredits = computed<readonly PersonCreditTileItem[]>(() =>
+    this.sortCredits(this.allNormalizedProductions(), this.creditsSort()),
   );
-
-  readonly productionsSectionHeading = computed<string>(() =>
-    this.directingAndProductionCrew().length > 0
-      ? 'Reżyseria i produkcja'
-      : 'Realizacja i ekipa twórcza',
-  );
-
-  readonly productionCredits = computed<readonly PersonCreditTileItem[]>(() => {
-    const primary = this.directingAndProductionCrew();
-    const source =
-      primary.length > 0 ? primary : (this.details()?.combined_credits?.crew ?? []);
-    return this.mapCrewCredits(source);
-  });
 
   readonly hasExpandableProductions = computed<boolean>(
     () => this.productionCredits().length > INITIAL_PRODUCTION_CREDITS_LIMIT,
@@ -255,11 +356,6 @@ export class PersonProfile {
     return this.isProductionsExpanded()
       ? items
       : items.slice(0, INITIAL_PRODUCTION_CREDITS_LIMIT);
-  });
-
-  readonly isPrimaryCreator = computed<boolean>(() => {
-    const dept = this.details()?.known_for_department?.trim().toLowerCase();
-    return Boolean(dept && dept !== 'acting');
   });
 
   readonly creditSections = computed<readonly PersonCreditSection[]>(() => {
@@ -288,7 +384,7 @@ export class PersonProfile {
         ? {
             kind: 'tv',
             headingId: 'person-tv-heading',
-            heading: 'Seriale ',
+            heading: 'Seriale',
             counterLabel: 'Seriale',
             totalCount: tv.length,
             visibleItems: this.visibleTvCredits(),
@@ -374,6 +470,14 @@ export class PersonProfile {
       });
     }
 
+    const aliases = this.selectDisplayAliases(person.also_known_as, person.name);
+    if (aliases.length > 0) {
+      facts.push({
+        label: person.gender === Gender.Female ? 'Znana także jako' : 'Znany także jako',
+        value: aliases.join(', '),
+      });
+    }
+
     if (person.popularity > 0) {
       facts.push({
         label: 'Popularność TMDB',
@@ -389,11 +493,24 @@ export class PersonProfile {
       });
     }
 
+    const homepage = sanitizeExternalUrl(person.homepage);
+    if (homepage) {
+      facts.push({
+        label: 'Strona oficjalna',
+        value: 'Otwórz witrynę',
+        href: homepage,
+      });
+    }
+
     return facts;
   });
 
   setUserType(type: UserType): void {
     this.userType.set(type);
+  }
+
+  setCreditsSort(mode: PersonCreditsSortMode): void {
+    this.creditsSort.set(mode);
   }
 
   reloadProfile(): void {
@@ -447,6 +564,39 @@ export class PersonProfile {
     return parseMediaType(rawType) ?? MediaType.Movie;
   }
 
+  private isExcludedTvProgram(genreIds?: readonly number[]): boolean {
+    return Boolean(genreIds?.some((id) => EXCLUDED_TV_PROGRAM_GENRE_IDS.has(id)));
+  }
+
+  private selectDisplayAliases(
+    rawAliases: readonly string[] | undefined,
+    primaryName: string | null,
+  ): readonly string[] {
+    if (!rawAliases || rawAliases.length === 0) return [];
+
+    const primaryNormalized = primaryName?.trim().toLowerCase() ?? '';
+    const seen = new Set<string>();
+    const latin: string[] = [];
+    const other: string[] = [];
+
+    for (const raw of rawAliases) {
+      const trimmed = raw.trim();
+      if (!trimmed) continue;
+      const key = trimmed.toLowerCase();
+      if (key === primaryNormalized || seen.has(key)) continue;
+      seen.add(key);
+
+      if (LATIN_SCRIPT_PATTERN.test(trimmed)) {
+        latin.push(trimmed);
+      } else {
+        other.push(trimmed);
+      }
+    }
+
+    const prioritized = latin.length > 0 ? latin : other;
+    return prioritized.slice(0, MAX_DISPLAYED_ALIASES);
+  }
+
   private isDirectingOrProduction(credit: TmdbPersonCrewCreditDto): boolean {
     const dept = credit.department.trim().toLowerCase();
     if (dept === 'directing' || dept === 'production' || dept === 'creator') {
@@ -466,73 +616,215 @@ export class PersonProfile {
     );
   }
 
-  private mapCastCredits(
+  private isSelfCharacter(character: string | null | undefined): boolean {
+    const role = character?.trim() ?? '';
+    return role.length > 0 && SELF_ROLE_PATTERN.test(role);
+  }
+
+  private sortCredits(
+    credits: readonly NormalizedPersonCredit[],
+    sortMode: PersonCreditsSortMode,
+  ): readonly PersonCreditTileItem[] {
+    const sorted = [...credits].sort((a, b) => {
+      if (sortMode === 'popular') {
+        return (
+          b.popularity - a.popularity ||
+          b.voteCount - a.voteCount ||
+          this.compareDatesDesc(a.rawDate, b.rawDate) ||
+          b.tile.id - a.tile.id
+        );
+      }
+
+      return (
+        this.compareDatesDesc(a.rawDate, b.rawDate) ||
+        b.popularity - a.popularity ||
+        b.voteCount - a.voteCount ||
+        b.tile.id - a.tile.id
+      );
+    });
+
+    return sorted.map((entry) => entry.tile);
+  }
+
+  private compareDatesDesc(dateA: string | null, dateB: string | null): number {
+    const hasA = Boolean(dateA && dateA.length >= 4);
+    const hasB = Boolean(dateB && dateB.length >= 4);
+    if (hasA && hasB) {
+      return dateB!.localeCompare(dateA!);
+    }
+    if (hasA) return -1;
+    if (hasB) return 1;
+    return 0;
+  }
+
+  private computeKnownForScore(item: NormalizedPersonCredit): number {
+    const voteScore = Math.log10(Math.max(0, item.voteCount) + 1) * 24;
+    const popularityScore = Math.log10(Math.max(0, item.popularity) + 1) * 18;
+    const qualityBonus =
+      item.voteCount >= 50 ? Math.max(0, (item.voteAverage - 5.5) * 3.5) : 0;
+
+    let roleWeight = 1;
+    if (item.tile.mediaType === MediaType.TvSeries && item.episodeCount !== undefined) {
+      if (item.episodeCount >= 16) roleWeight = 1.15;
+      else if (item.episodeCount >= 6) roleWeight = 1.05;
+      else if (item.episodeCount >= 3) roleWeight = 0.85;
+      else if (item.episodeCount === 2) roleWeight = 0.55;
+      else roleWeight = 0.32;
+    } else if (item.tile.mediaType === MediaType.Movie && item.order !== undefined) {
+      if (item.order <= 2) roleWeight = 1.18;
+      else if (item.order <= 6) roleWeight = 1.05;
+      else if (item.order <= 12) roleWeight = 0.9;
+      else if (item.order <= 20) roleWeight = 0.72;
+      else roleWeight = 0.48;
+    }
+
+    if (item.isUncredited) {
+      roleWeight *= 0.35;
+    }
+
+    const posterMultiplier = item.hasPoster ? 1 : 0.72;
+    return (voteScore + popularityScore + qualityBonus) * roleWeight * posterMultiplier;
+  }
+
+  private normalizeCastCredits(
     credits: readonly TmdbPersonCastCreditDto[],
     mediaType: MediaType,
-  ): readonly PersonCreditTileItem[] {
+  ): readonly NormalizedPersonCredit[] {
     const grouped = new Map<
       number,
       {
-        readonly item: TmdbPersonCastCreditDto;
-        readonly roles: string[];
+        item: TmdbPersonCastCreditDto;
+        roles: string[];
+        bestOrder?: number;
+        maxEpisodes?: number;
+        maxPopularity: number;
+        maxVoteCount: number;
+        bestVoteAverage: number;
+        allSelf: boolean;
+        allUncredited: boolean;
       }
     >();
 
     for (const credit of credits) {
-      const role = credit.character?.trim();
+      const role = credit.character?.trim() ?? '';
+      const isSelf = this.isSelfCharacter(credit.character);
+      const isUncredited = role.length > 0 && UNCREDITED_PATTERN.test(role);
       const existing = grouped.get(credit.id);
+
       if (existing) {
         if (role && !existing.roles.includes(role)) {
           existing.roles.push(role);
         }
+        if (
+          credit.order !== undefined &&
+          (existing.bestOrder === undefined || credit.order < existing.bestOrder)
+        ) {
+          existing.bestOrder = credit.order;
+        }
+        if (
+          credit.episode_count !== undefined &&
+          (existing.maxEpisodes === undefined ||
+            credit.episode_count > existing.maxEpisodes)
+        ) {
+          existing.maxEpisodes = credit.episode_count;
+        }
+        if (credit.popularity > existing.maxPopularity) {
+          existing.maxPopularity = credit.popularity;
+        }
+        if ((credit.vote_count ?? 0) > existing.maxVoteCount) {
+          existing.maxVoteCount = credit.vote_count ?? 0;
+        }
+        if ((credit.vote_average ?? 0) > existing.bestVoteAverage) {
+          existing.bestVoteAverage = credit.vote_average ?? 0;
+        }
+        if (!existing.item.poster_path && credit.poster_path) {
+          existing.item = { ...existing.item, poster_path: credit.poster_path };
+        }
+        const existingDate = existing.item.release_date ?? existing.item.first_air_date;
+        const nextDate = credit.release_date ?? credit.first_air_date;
+        if (!existingDate && nextDate) {
+          existing.item = {
+            ...existing.item,
+            release_date: credit.release_date,
+            first_air_date: credit.first_air_date,
+          };
+        }
+        existing.allSelf = existing.allSelf && isSelf;
+        existing.allUncredited = existing.allUncredited && isUncredited;
       } else {
         grouped.set(credit.id, {
           item: credit,
           roles: role ? [role] : [],
+          bestOrder: credit.order,
+          maxEpisodes: credit.episode_count,
+          maxPopularity: credit.popularity,
+          maxVoteCount: credit.vote_count ?? 0,
+          bestVoteAverage: credit.vote_average ?? 0,
+          allSelf: isSelf,
+          allUncredited: isUncredited,
         });
       }
     }
 
-    return Array.from(grouped.values()).map(({ item, roles }) => {
+    return Array.from(grouped.values()).map((entry) => {
+      const { item, roles, maxEpisodes } = entry;
       const title = item.title ?? item.name ?? 'Bez tytułu';
-      const rawDate = item.release_date ?? item.first_air_date;
+      const rawDate = item.release_date ?? item.first_air_date ?? null;
       const baseRole = roles.length > 0 ? roles.join(' / ') : null;
       const epSuffix =
-        mediaType === MediaType.TvSeries && item.episode_count && item.episode_count > 0
-          ? ` (${item.episode_count} odc.)`
+        mediaType === MediaType.TvSeries && maxEpisodes && maxEpisodes > 0
+          ? ` (${maxEpisodes} odc.)`
           : '';
 
       return {
-        key: `cast-${mediaType}-${item.id}`,
-        id: item.id,
-        mediaType,
-        title,
-        roleLabel: baseRole ? `${baseRole}${epSuffix}` : epSuffix ? epSuffix.trim() : null,
-        year: extractYear(rawDate),
-        preview: {
+        rawDate,
+        popularity: entry.maxPopularity,
+        voteAverage: entry.bestVoteAverage,
+        voteCount: entry.maxVoteCount,
+        order: entry.bestOrder,
+        episodeCount: maxEpisodes,
+        hasPoster: Boolean(item.poster_path),
+        isSelfAppearance: entry.allSelf,
+        isUncredited: entry.allUncredited,
+        tile: {
+          key: `cast-${mediaType}-${item.id}`,
           id: item.id,
-          title: item.title,
-          name: item.name,
-          poster_path: item.poster_path ?? undefined,
-          backdrop_path: item.backdrop_path ?? undefined,
-          media_type: mediaType === MediaType.TvSeries ? 'tv' : 'movie',
-          release_date: item.release_date,
-          first_air_date: item.first_air_date,
-          popularity: item.popularity,
+          mediaType,
+          title,
+          roleLabel: baseRole ? `${baseRole}${epSuffix}` : epSuffix ? epSuffix.trim() : null,
+          year: extractYear(rawDate),
+          preview: {
+            id: item.id,
+            title: item.title,
+            name: item.name,
+            genre_ids: item.genre_ids,
+            poster_path: item.poster_path ?? undefined,
+            backdrop_path: item.backdrop_path ?? undefined,
+            media_type: mediaType === MediaType.TvSeries ? 'tv' : 'movie',
+            release_date: item.release_date,
+            first_air_date: item.first_air_date,
+            popularity: entry.maxPopularity,
+            vote_average: entry.bestVoteAverage,
+            vote_count: entry.maxVoteCount,
+          },
         },
       };
     });
   }
 
-  private mapCrewCredits(
+  private normalizeCrewCredits(
     credits: readonly TmdbPersonCrewCreditDto[],
-  ): readonly PersonCreditTileItem[] {
+  ): readonly NormalizedPersonCredit[] {
     const grouped = new Map<
       string,
       {
-        readonly item: TmdbPersonCrewCreditDto;
-        readonly mediaType: MediaType;
-        readonly jobs: string[];
+        item: TmdbPersonCrewCreditDto;
+        mediaType: MediaType;
+        jobs: string[];
+        maxEpisodes?: number;
+        maxPopularity: number;
+        maxVoteCount: number;
+        bestVoteAverage: number;
       }
     >();
 
@@ -546,37 +838,74 @@ export class PersonProfile {
         if (job && !existing.jobs.includes(job)) {
           existing.jobs.push(job);
         }
+        if (
+          credit.episode_count !== undefined &&
+          (existing.maxEpisodes === undefined ||
+            credit.episode_count > existing.maxEpisodes)
+        ) {
+          existing.maxEpisodes = credit.episode_count;
+        }
+        if (credit.popularity > existing.maxPopularity) {
+          existing.maxPopularity = credit.popularity;
+        }
+        if ((credit.vote_count ?? 0) > existing.maxVoteCount) {
+          existing.maxVoteCount = credit.vote_count ?? 0;
+        }
+        if ((credit.vote_average ?? 0) > existing.bestVoteAverage) {
+          existing.bestVoteAverage = credit.vote_average ?? 0;
+        }
+        if (!existing.item.poster_path && credit.poster_path) {
+          existing.item = { ...existing.item, poster_path: credit.poster_path };
+        }
       } else {
         grouped.set(mapKey, {
           item: credit,
           mediaType,
           jobs: job ? [job] : [],
+          maxEpisodes: credit.episode_count,
+          maxPopularity: credit.popularity,
+          maxVoteCount: credit.vote_count ?? 0,
+          bestVoteAverage: credit.vote_average ?? 0,
         });
       }
     }
 
-    return Array.from(grouped.entries()).map(([mapKey, { item, mediaType, jobs }]) => {
+    return Array.from(grouped.entries()).map(([mapKey, entry]) => {
+      const { item, mediaType, jobs } = entry;
       const title = item.title ?? item.name ?? 'Bez tytułu';
-      const rawDate = item.release_date ?? item.first_air_date;
+      const rawDate = item.release_date ?? item.first_air_date ?? null;
 
       return {
-        key: `crew-${mapKey}`,
-        id: item.id,
-        mediaType,
-        title,
-        roleLabel: jobs.length > 0 ? jobs.join(', ') : item.department || null,
-        year: extractYear(rawDate),
-        mediaBadge: mediaType === MediaType.TvSeries ? 'Serial' : 'Film',
-        preview: {
+        rawDate,
+        popularity: entry.maxPopularity,
+        voteAverage: entry.bestVoteAverage,
+        voteCount: entry.maxVoteCount,
+        episodeCount: entry.maxEpisodes,
+        hasPoster: Boolean(item.poster_path),
+        isSelfAppearance: false,
+        isUncredited: false,
+        tile: {
+          key: `crew-${mapKey}`,
           id: item.id,
-          title: item.title,
-          name: item.name,
-          poster_path: item.poster_path ?? undefined,
-          backdrop_path: item.backdrop_path ?? undefined,
-          media_type: mediaType === MediaType.TvSeries ? 'tv' : 'movie',
-          release_date: item.release_date,
-          first_air_date: item.first_air_date,
-          popularity: item.popularity,
+          mediaType,
+          title,
+          roleLabel: jobs.length > 0 ? jobs.join(', ') : item.department || null,
+          year: extractYear(rawDate),
+          mediaBadge: mediaType === MediaType.TvSeries ? 'Serial' : 'Film',
+          preview: {
+            id: item.id,
+            title: item.title,
+            name: item.name,
+            genre_ids: item.genre_ids,
+            poster_path: item.poster_path ?? undefined,
+            backdrop_path: item.backdrop_path ?? undefined,
+            media_type: mediaType === MediaType.TvSeries ? 'tv' : 'movie',
+            release_date: item.release_date,
+            first_air_date: item.first_air_date,
+            popularity: entry.maxPopularity,
+            vote_average: entry.bestVoteAverage,
+            vote_count: entry.maxVoteCount,
+          },
         },
       };
     });

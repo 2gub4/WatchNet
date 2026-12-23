@@ -205,6 +205,85 @@
     </div>
 
     <div class="person-filmography" aria-label="Filmografia i dorobek twórczy">
+      @if (knownForCredits().length > 0) {
+        <section
+          class="content-card person-known-for-card"
+          aria-labelledby="person-known-for-heading"
+        >
+          <div class="section-header-row">
+            <h2 id="person-known-for-heading" class="section-title">
+              {{ knownForHeading() }}
+            </h2>
+            <span class="section-meta">Najbardziej rozpoznawalne produkcje</span>
+          </div>
+
+          <ul class="person-credits-grid">
+            @for (credit of knownForCredits(); track credit.key) {
+              <li class="person-credit-item">
+                <wn-media-tile [media]="credit.preview" [mediaType]="credit.mediaType" />
+                <div class="person-credit-caption">
+                  @if (credit.mediaBadge; as badge) {
+                    <div class="person-credit-top-line">
+                      <a [routerLink]="creditRoute(credit)" class="person-credit-title">
+                        {{ credit.title }}
+                      </a>
+                      <span class="person-credit-badge">{{ badge }}</span>
+                    </div>
+                  } @else {
+                    <a [routerLink]="creditRoute(credit)" class="person-credit-title">
+                      {{ credit.title }}
+                    </a>
+                  }
+                  <div class="person-credit-sub">
+                    @if (credit.roleLabel; as role) {
+                      <span class="person-credit-role">{{ role }}</span>
+                    }
+                    @if (credit.year; as year) {
+                      <span class="person-credit-year">{{ year }}</span>
+                    }
+                  </div>
+                </div>
+              </li>
+            }
+          </ul>
+        </section>
+      }
+
+      @if (hasAnyCredits()) {
+        <div class="person-filmography-toolbar" aria-labelledby="person-productions-heading">
+          <h2 id="person-productions-heading" class="person-filmography-heading">
+            Produkcje z udziałem
+          </h2>
+
+          <div class="person-credits-controls">
+            <div
+              class="person-sort-group"
+              role="group"
+              aria-label="Sortowanie filmografii"
+            >
+              <button
+                type="button"
+                class="person-filter-pill"
+                [class.is-active]="creditsSort() === 'newest'"
+                [attr.aria-pressed]="creditsSort() === 'newest'"
+                (click)="setCreditsSort('newest')"
+              >
+                Najnowsze
+              </button>
+              <button
+                type="button"
+                class="person-filter-pill"
+                [class.is-active]="creditsSort() === 'popular'"
+                [attr.aria-pressed]="creditsSort() === 'popular'"
+                (click)="setCreditsSort('popular')"
+              >
+                Najpopularniejsze
+              </button>
+            </div>
+          </div>
+        </div>
+      }
+
       @for (section of creditSections(); track section.kind) {
         <section class="content-card" [attr.aria-labelledby]="section.headingId">
           <div class="section-header-row">

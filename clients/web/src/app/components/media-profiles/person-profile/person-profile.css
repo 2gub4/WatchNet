@@ -121,6 +121,74 @@
   gap: 1.5rem;
 }
 
+.person-known-for-card {
+  border-color: rgba(127, 82, 255, 0.34);
+  background: linear-gradient(
+    180deg,
+    rgba(42, 33, 66, 0.54) 0%,
+    rgba(33, 33, 38, 0.82) 100%
+  );
+}
+
+.person-filmography-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  padding: 0.25rem 0.2rem 0;
+}
+
+.person-filmography-heading {
+  margin: 0;
+  font-size: 1.24rem;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+  color: var(--color-text-primary);
+}
+
+.person-credits-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+}
+
+.person-sort-group {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem;
+  border-radius: 999px;
+  background: rgba(20, 20, 28, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.person-filter-pill {
+  padding: 0.34rem 0.82rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 0.79rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    color 150ms ease;
+}
+
+.person-filter-pill:hover {
+  color: var(--color-text-primary);
+}
+
+.person-filter-pill.is-active {
+  background: rgba(127, 82, 255, 0.34);
+  border-color: rgba(154, 117, 255, 0.58);
+  color: #fff;
+}
+
 .person-credits-grid {
   list-style: none;
   margin: 0;
