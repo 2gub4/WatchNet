@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -16,6 +16,12 @@ public static class AuthExtensions
         services
             .AddOptions<JwtOptions>()
             .Bind(config.GetSection(JwtOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services
+            .AddOptions<ClientsOptions>()
+            .Bind(config.GetSection(ClientsOptions.SectionName))
             .ValidateDataAnnotations()
             .ValidateOnStart();
 
