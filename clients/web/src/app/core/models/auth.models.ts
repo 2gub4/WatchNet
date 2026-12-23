@@ -8,7 +8,22 @@ export interface LoginRequest {
 export interface LoginResponse {
   readonly tokenValue: string;
   readonly expirationTime: string;
+  readonly userLang?: string;
   readonly isNewUser?: boolean;
+  readonly returnUrl?: string | null;
+}
+
+export interface ExternalAuthExchangeRequest {
+  readonly code: string;
+}
+
+export interface AccountCompletionRequest {
+  readonly username?: string | null;
+  readonly fullName?: string | null;
+  readonly gender?: Gender | null;
+  readonly birthYear?: number | null;
+  readonly subscribesNewsletter?: boolean | null;
+  readonly isProfilePublic?: boolean | null;
 }
 
 export interface RegistrationRequest {
@@ -51,6 +66,7 @@ export interface CurrentUserInfo {
   readonly userName: string;
   readonly email: string;
   readonly emailConfirmed: boolean;
+  readonly hasPassword: boolean;
   readonly fullName: string | null;
   readonly birthYear: number | null;
   readonly profilePicturePath: string | null;
