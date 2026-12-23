@@ -32,8 +32,12 @@ public record TmdbReleaseDatesResponseDto
             .Where(rd => rd.Type is ReleaseType.Premiere)
             .MinBy(rd => rd.ReleaseDate);
 
-        return festivalRelease?.ReleaseDate is { } premiereDate
-            ? DateOnly.FromDateTime(premiereDate)
+        if (festivalRelease?.ReleaseDate is { } premiereDate)
+            return DateOnly.FromDateTime(premiereDate);
+
+        var fallbackRelease = validReleases.MinBy(rd => rd.ReleaseDate);
+        return fallbackRelease?.ReleaseDate is { } fallbackDate
+            ? DateOnly.FromDateTime(fallbackDate)
             : null;
     }
 }

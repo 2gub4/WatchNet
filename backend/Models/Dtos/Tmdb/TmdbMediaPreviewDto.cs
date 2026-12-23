@@ -15,6 +15,26 @@ public record TmdbMediaPreviewDto
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Name { get; init; } = null;
 
+    [JsonPropertyName("original_title")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? OriginalTitle { get; init; } = null;
+
+    [JsonPropertyName("original_name")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? OriginalName { get; init; } = null;
+
+    [JsonPropertyName("original_language")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? OriginalLanguage { get; init; } = null;
+
+    [JsonPropertyName("known_for_department")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? KnownForDepartment { get; init; } = null;
+
+    [JsonPropertyName("genre_ids")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<int>? GenreIds { get; init; } = null;
+
     [JsonPropertyName("poster_path")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? PosterPath { get; init; } = null;
@@ -41,6 +61,14 @@ public record TmdbMediaPreviewDto
 
     [JsonPropertyName("popularity")]
     public decimal Popularity { get; init; }
+
+    [JsonPropertyName("vote_average")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? VoteAverage { get; init; } = null;
+
+    [JsonPropertyName("vote_count")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public int? VoteCount { get; init; } = null;
 
     [JsonIgnore]
     public DateOnly? ParsedReleaseDate =>

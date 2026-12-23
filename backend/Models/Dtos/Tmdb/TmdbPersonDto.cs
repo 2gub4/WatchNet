@@ -7,6 +7,7 @@ namespace WatchNet.Models.Dtos.Tmdb;
 public record TmdbPersonDto : ITmdbMediaDto
 {
     private string? _imdbId;
+    private List<string> _alsoKnownAs = [];
 
     [JsonPropertyName("id")]
     public int TmdbId { get; init; }
@@ -20,6 +21,13 @@ public record TmdbPersonDto : ITmdbMediaDto
 
     [JsonPropertyName("name")]
     public string? Name { get; init; }
+
+    [JsonPropertyName("also_known_as")]
+    public List<string> AlsoKnownAs
+    {
+        get => _alsoKnownAs;
+        init => _alsoKnownAs = value ?? [];
+    }
 
     [JsonPropertyName("gender")]
     public Gender? Gender { get; init; }
@@ -43,6 +51,14 @@ public record TmdbPersonDto : ITmdbMediaDto
 
     [JsonPropertyName("place_of_birth")]
     public string? PlaceOfBirth { get; init; }
+
+    [JsonPropertyName("homepage")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Homepage { get; init; }
+
+    [JsonPropertyName("adult")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool Adult { get; init; }
 
     [JsonPropertyName("popularity")]
     public decimal Popularity { get; init; }

@@ -5,9 +5,6 @@ namespace WatchNet.Models.Dtos.Tmdb;
 
 public record TmdbCreditsDto
 {
-    public const int MaxCastMembers = 25;
-    public const int MaxCrewMembers = 25;
-
     private List<TmdbCastMemberDto> _cast = [];
     private List<TmdbCrewMemberDto> _crew = [];
 
@@ -19,66 +16,14 @@ public record TmdbCreditsDto
     public List<TmdbCastMemberDto> Cast
     {
         get => _cast;
-        init =>
-            _cast = [
-                .. (value ?? [])
-                    .OrderByDescending(c => c.TotalEpisodeCount ?? 0)
-                    .ThenBy(c => c.Order)
-                    .ThenByDescending(c => c.Popularity)
-                    .Take(MaxCastMembers),
-            ];
+        init => _cast = value ?? [];
     }
 
     [JsonPropertyName("crew")]
     public List<TmdbCrewMemberDto> Crew
     {
         get => _crew;
-        init =>
-            _crew = [
-                .. (value ?? [])
-                    .OrderBy(c => GetCrewPriority(c.Job))
-                    .ThenByDescending(c => c.TotalEpisodeCount ?? 0)
-                    .ThenByDescending(c => c.Popularity)
-                    .Take(MaxCrewMembers),
-            ];
-    }
-
-    private static int GetCrewPriority(string? job)
-    {
-        if (string.IsNullOrWhiteSpace(job))
-            return 10;
-
-        if (
-            job.Contains("Director", StringComparison.OrdinalIgnoreCase)
-            && !job.Contains("Photography", StringComparison.OrdinalIgnoreCase)
-            && !job.Contains("Art", StringComparison.OrdinalIgnoreCase)
-        )
-        {
-            return 0;
-        }
-
-        if (
-            job.Contains("Screenplay", StringComparison.OrdinalIgnoreCase)
-            || job.Contains("Writer", StringComparison.OrdinalIgnoreCase)
-            || job.Contains("Teleplay", StringComparison.OrdinalIgnoreCase)
-            || job.Equals("Story", StringComparison.OrdinalIgnoreCase)
-        )
-        {
-            return 1;
-        }
-
-        if (
-            job.Contains("Music Composer", StringComparison.OrdinalIgnoreCase)
-            || job.Contains("Director of Photography", StringComparison.OrdinalIgnoreCase)
-        )
-        {
-            return 2;
-        }
-
-        if (job.Contains("Producer", StringComparison.OrdinalIgnoreCase))
-            return 3;
-
-        return 10;
+        init => _crew = value ?? [];
     }
 }
 
@@ -86,6 +31,9 @@ public record TmdbCastMemberDto
 {
     private string? _character;
     private string? _rolesCharacter;
+    private string? _creditId;
+    private string? _rolesCreditId;
+    private List<TmdbCreditRolesDto?>? _roles;
 
     [JsonPropertyName("id")]
     public int Id { get; init; }
@@ -114,9 +62,13 @@ public record TmdbCastMemberDto
     }
 
     [JsonPropertyName("roles")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public List<TmdbCreditRolesDto?>? Roles
     {
-        init =>
+        get => _roles;
+        init
+        {
+            _roles = value;
             _rolesCharacter = value is { Count: > 0 }
                 ? string.Join(
                     " / ",
@@ -125,6 +77,10 @@ public record TmdbCastMemberDto
                         .Select(r => r!.Character)
                 )
                 : null;
+            _rolesCreditId = value
+                ?.FirstOrDefault(r => !string.IsNullOrWhiteSpace(r?.CreditId))
+                ?.CreditId;
+        }
     }
 
     [JsonPropertyName("total_episode_count")]
@@ -138,13 +94,20 @@ public record TmdbCastMemberDto
     public string? KnownForDepartment { get; init; }
 
     [JsonPropertyName("credit_id")]
-    public string CreditId { get; init; } = string.Empty;
+    public string CreditId
+    {
+        get => !string.IsNullOrWhiteSpace(_creditId) ? _creditId : (_rolesCreditId ?? string.Empty);
+        init => _creditId = value;
+    }
 }
 
 public record TmdbCrewMemberDto
 {
     private string? _job;
     private string? _jobsSummary;
+    private string? _creditId;
+    private string? _jobsCreditId;
+    private List<TmdbCreditJobsDto?>? _jobs;
 
     [JsonPropertyName("id")]
     public int Id { get; init; }
@@ -174,17 +137,24 @@ public record TmdbCrewMemberDto
         init => _job = value;
     }
 
-    // Furtka: w aggregate_credits funkcje ekipy przychodzą jako tablica jobs; spłaszczamy je w locie do pola Job.
     [JsonPropertyName("jobs")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public List<TmdbCreditJobsDto?>? Jobs
     {
-        init =>
+        get => _jobs;
+        init
+        {
+            _jobs = value;
             _jobsSummary = value is { Count: > 0 }
                 ? string.Join(
                     " / ",
                     value.Where(j => !string.IsNullOrWhiteSpace(j?.Job)).Select(j => j!.Job)
                 )
                 : null;
+            _jobsCreditId = value
+                ?.FirstOrDefault(j => !string.IsNullOrWhiteSpace(j?.CreditId))
+                ?.CreditId;
+        }
     }
 
     [JsonPropertyName("total_episode_count")]
@@ -192,7 +162,11 @@ public record TmdbCrewMemberDto
     public int? TotalEpisodeCount { get; init; }
 
     [JsonPropertyName("credit_id")]
-    public string CreditId { get; init; } = string.Empty;
+    public string CreditId
+    {
+        get => !string.IsNullOrWhiteSpace(_creditId) ? _creditId : (_jobsCreditId ?? string.Empty);
+        init => _creditId = value;
+    }
 }
 
 public record TmdbCreatedByDto

@@ -5,12 +5,9 @@ namespace WatchNet.Models.Dtos.Tmdb;
 
 public record TmdbMovieDto : ITmdbWatchableDto
 {
-    public const int MaxProductionCompanies = 15;
-
     private string? _imdbId;
     private DateOnly? _polishReleaseDate;
     private TmdbCountryProvidersDto? _watchProviders;
-    private List<TmdbProductionCompanyDto>? _productionCompanies;
 
     [JsonPropertyName("id")]
     public int TmdbId { get; init; }
@@ -27,6 +24,10 @@ public record TmdbMovieDto : ITmdbWatchableDto
 
     [JsonPropertyName("original_title")]
     public string OriginalTitle { get; init; } = string.Empty;
+
+    [JsonPropertyName("tagline")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Tagline { get; init; }
 
     [JsonPropertyName("release_date")]
     [JsonConverter(typeof(NullableDateOnlyJsonConverter))]
@@ -53,6 +54,20 @@ public record TmdbMovieDto : ITmdbWatchableDto
     [JsonPropertyName("vote_average")]
     public double VoteAverage { get; init; }
 
+    [JsonPropertyName("vote_count")]
+    public int VoteCount { get; init; }
+
+    [JsonPropertyName("popularity")]
+    public double Popularity { get; init; }
+
+    [JsonPropertyName("budget")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public long Budget { get; init; }
+
+    [JsonPropertyName("revenue")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public long Revenue { get; init; }
+
     [JsonPropertyName("poster_path")]
     public string? PosterPath { get; init; }
 
@@ -72,11 +87,7 @@ public record TmdbMovieDto : ITmdbWatchableDto
     public List<string?> OriginCountries { get; init; } = [];
 
     [JsonPropertyName("production_companies")]
-    public List<TmdbProductionCompanyDto>? ProductionCompanies
-    {
-        get => _productionCompanies;
-        init => _productionCompanies = value?.Take(MaxProductionCompanies).ToList();
-    }
+    public List<TmdbProductionCompanyDto>? ProductionCompanies { get; init; }
 
     [JsonPropertyName("credits")]
     public TmdbCreditsDto? Credits { get; init; }

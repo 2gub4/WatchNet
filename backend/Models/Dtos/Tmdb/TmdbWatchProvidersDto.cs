@@ -18,8 +18,20 @@ public class TmdbWatchProvidersResponseDto
 
 public class TmdbCountryProvidersDto
 {
+    [JsonPropertyName("link")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Link { get; set; }
+
     [JsonPropertyName("flatrate")]
     public List<TmdbProviderDto>? Stream { get; set; }
+
+    [JsonPropertyName("free")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<TmdbProviderDto>? Free { get; set; }
+
+    [JsonPropertyName("ads")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<TmdbProviderDto>? Ads { get; set; }
 
     [JsonPropertyName("rent")]
     public List<TmdbProviderDto>? Rent { get; set; }

@@ -5,8 +5,6 @@ namespace WatchNet.Models.Dtos.Tmdb;
 
 public record TmdbPersonCombinedCreditsDto
 {
-    public const int MaxCreditItems = 25;
-
     private List<TmdbPersonCastCreditDto> _cast = [];
     private List<TmdbPersonCrewCreditDto> _crew = [];
 
@@ -18,40 +16,21 @@ public record TmdbPersonCombinedCreditsDto
     public List<TmdbPersonCastCreditDto> Cast
     {
         get => _cast;
-        init =>
-            _cast = [
-                .. (value ?? [])
-                    .OrderBy(c => IsSelfAppearance(c.Character))
-                    .ThenByDescending(c => c.Popularity)
-                    .ThenByDescending(c => c.ReleaseDate ?? c.FirstAirDate)
-                    .Take(MaxCreditItems),
-            ];
+        init => _cast = value ?? [];
     }
 
     [JsonPropertyName("crew")]
     public List<TmdbPersonCrewCreditDto> Crew
     {
         get => _crew;
-        init =>
-            _crew = [
-                .. (value ?? [])
-                    .OrderByDescending(c => c.Popularity)
-                    .ThenByDescending(c => c.ReleaseDate ?? c.FirstAirDate)
-                    .Take(MaxCreditItems),
-            ];
+        init => _crew = value ?? [];
     }
-
-    private static bool IsSelfAppearance(string? character) =>
-        !string.IsNullOrWhiteSpace(character)
-        && (
-            character.Contains("Self", StringComparison.OrdinalIgnoreCase)
-            || character.Contains("Himself", StringComparison.OrdinalIgnoreCase)
-            || character.Contains("Herself", StringComparison.OrdinalIgnoreCase)
-        );
 }
 
 public record TmdbPersonCastCreditDto
 {
+    private List<int> _genreIds = [];
+
     [JsonPropertyName("id")]
     public int Id { get; init; }
 
@@ -84,6 +63,13 @@ public record TmdbPersonCastCreditDto
     [JsonPropertyName("character")]
     public string? Character { get; init; }
 
+    [JsonPropertyName("genre_ids")]
+    public List<int> GenreIds
+    {
+        get => _genreIds;
+        init => _genreIds = value ?? [];
+    }
+
     [JsonPropertyName("poster_path")]
     public string? PosterPath { get; init; }
 
@@ -103,6 +89,12 @@ public record TmdbPersonCastCreditDto
     [JsonPropertyName("popularity")]
     public double Popularity { get; init; }
 
+    [JsonPropertyName("vote_average")]
+    public double VoteAverage { get; init; }
+
+    [JsonPropertyName("vote_count")]
+    public int VoteCount { get; init; }
+
     [JsonPropertyName("episode_count")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public int? EpisodeCount { get; init; }
@@ -110,6 +102,8 @@ public record TmdbPersonCastCreditDto
 
 public record TmdbPersonCrewCreditDto
 {
+    private List<int> _genreIds = [];
+
     [JsonPropertyName("id")]
     public int Id { get; init; }
 
@@ -141,6 +135,13 @@ public record TmdbPersonCrewCreditDto
     [JsonPropertyName("job")]
     public string Job { get; init; } = string.Empty;
 
+    [JsonPropertyName("genre_ids")]
+    public List<int> GenreIds
+    {
+        get => _genreIds;
+        init => _genreIds = value ?? [];
+    }
+
     [JsonPropertyName("poster_path")]
     public string? PosterPath { get; init; }
 
@@ -159,6 +160,12 @@ public record TmdbPersonCrewCreditDto
 
     [JsonPropertyName("popularity")]
     public double Popularity { get; init; }
+
+    [JsonPropertyName("vote_average")]
+    public double VoteAverage { get; init; }
+
+    [JsonPropertyName("vote_count")]
+    public int VoteCount { get; init; }
 
     [JsonPropertyName("episode_count")]
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

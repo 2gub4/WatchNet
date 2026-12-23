@@ -32,4 +32,11 @@ public record TmdbTvEpisodeDto
 
     [JsonPropertyName("vote_average")]
     public double VoteAverage { get; init; }
+
+    [JsonPropertyName("vote_count")]
+    public int VoteCount { get; init; }
+
+    [JsonPropertyName("guest_stars")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public List<TmdbCastMemberDto>? GuestStars { get; init; }
 }

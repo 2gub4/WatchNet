@@ -5,13 +5,9 @@ namespace WatchNet.Models.Dtos.Tmdb;
 
 public record TmdbTvSeriesDto : ITmdbWatchableDto
 {
-    public const int MaxSeasons = 25;
-    public const int MaxProductionCompanies = 15;
-
     private string? _imdbId;
     private TmdbCountryProvidersDto? _watchProviders;
     private List<TmdbTvSeasonSummaryDto> _seasons = [];
-    private List<TmdbProductionCompanyDto>? _productionCompanies;
 
     [JsonPropertyName("id")]
     public int TmdbId { get; init; }
@@ -34,6 +30,17 @@ public record TmdbTvSeriesDto : ITmdbWatchableDto
     [JsonPropertyName("original_name")]
     public string OriginalTitle { get; init; } = string.Empty;
 
+    [JsonPropertyName("tagline")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Tagline { get; init; }
+
+    [JsonPropertyName("type")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Type { get; init; }
+
+    [JsonPropertyName("in_production")]
+    public bool InProduction { get; init; }
+
     [JsonPropertyName("poster_path")]
     public string? PosterPath { get; init; }
 
@@ -54,6 +61,12 @@ public record TmdbTvSeriesDto : ITmdbWatchableDto
     [JsonPropertyName("vote_average")]
     public double VoteAverage { get; init; }
 
+    [JsonPropertyName("vote_count")]
+    public int VoteCount { get; init; }
+
+    [JsonPropertyName("popularity")]
+    public double Popularity { get; init; }
+
     [JsonPropertyName("number_of_episodes")]
     public int NumberOfEpisodes { get; init; }
 
@@ -64,7 +77,7 @@ public record TmdbTvSeriesDto : ITmdbWatchableDto
     public List<TmdbTvSeasonSummaryDto> Seasons
     {
         get => _seasons;
-        init => _seasons = [.. (value ?? []).OrderBy(s => s.SeasonNumber).Take(MaxSeasons)];
+        init => _seasons = value ?? [];
     }
 
     [JsonPropertyName("overview")]
@@ -83,11 +96,7 @@ public record TmdbTvSeriesDto : ITmdbWatchableDto
     public List<string?> OriginCountries { get; init; } = [];
 
     [JsonPropertyName("production_companies")]
-    public List<TmdbProductionCompanyDto>? ProductionCompanies
-    {
-        get => _productionCompanies;
-        init => _productionCompanies = value?.Take(MaxProductionCompanies).ToList();
-    }
+    public List<TmdbProductionCompanyDto>? ProductionCompanies { get; init; }
 
     [JsonPropertyName("aggregate_credits")]
     public TmdbCreditsDto? Credits { get; init; }

@@ -5,8 +5,6 @@ namespace WatchNet.Models.Dtos.Tmdb;
 
 public record TmdbTvSeasonDto
 {
-    public const int MaxEpisodes = 25;
-
     private List<TmdbTvEpisodeDto> _episodes = [];
 
     [JsonPropertyName("id")]
@@ -35,7 +33,7 @@ public record TmdbTvSeasonDto
     public List<TmdbTvEpisodeDto> Episodes
     {
         get => _episodes;
-        init => _episodes = [.. (value ?? []).OrderBy(e => e.EpisodeNumber).Take(MaxEpisodes)];
+        init => _episodes = value ?? [];
     }
 
     [JsonPropertyName("credits")]
