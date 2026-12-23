@@ -8,8 +8,10 @@ import {
 } from '@angular/forms';
 import { AuthModalService } from '@core/auth/auth-modal.service';
 import { AuthService } from '@core/auth/auth.service';
-import { USER_CONSTRAINTS } from '@models';
+import { ApiError, USER_CONSTRAINTS } from '@models';
 import { noWhitespaceValidator } from '../auth.validators';
+import { finalize } from 'rxjs';
+import { Router } from '@angular/router';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -18,12 +20,15 @@ import { noWhitespaceValidator } from '../auth.validators';
   templateUrl: './login-form.html',
 })
 export class LoginForm {
+  private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly modalService = inject(AuthModalService);
 
   protected readonly constraints = USER_CONSTRAINTS;
   protected readonly duringSubmission = signal<boolean>(false);
   protected readonly showPassword = signal<boolean>(false);
+
+  protected readonly errorMsg = signal<string | null>(null);
 
   protected readonly loginForm = new FormGroup({
     login: new FormControl('', {
@@ -52,11 +57,43 @@ export class LoginForm {
   }
 
   protected onSubmit(): void {
+    if (this.duringSubmission()) return;
+    
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
     }
-    //wywołać this.authService.login() z obsługą duringSubmission i zamknięciem modala
+
+    this.errorMsg.set(null);
+
+    const identifier = this.loginForm.controls.login.value.trim();
+    const password = this.loginForm.controls.password.value;
+
+    this.duringSubmission.set(true);
+
+    this.authService.login({
+      identifier,
+      password
+    })
+    .pipe(
+      finalize(() => this.duringSubmission.set(false))
+    )
+    .subscribe({
+      next: () => {
+        const targetUrl = this.modalService.consumeReturnUrl();
+        if (targetUrl) {
+          void this.router.navigateByUrl(targetUrl);
+        }
+      },
+      error: (err: ApiError) => {
+        this.loginForm.controls.password.reset();
+        this.errorMsg.set(
+          err.status === 401 ? 
+          'Nieprawidłowy login lub hasło.' : err.message
+        )
+      }
+    }); 
+
   }
 
   protected googleSignIn(): void {

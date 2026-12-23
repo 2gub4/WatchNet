@@ -65,6 +65,11 @@
   padding-right: 2.75rem;
 }
 
+.field-input--password::-ms-reveal,
+.field-input--password::-ms-clear {
+  display: none;
+}
+
 .field-input::placeholder {
   color: var(--color-text-muted);
 }
@@ -124,6 +129,16 @@
   font-size: 0.78rem;
   line-height: 1.35;
   color: var(--color-status-danger);
+}
+
+.auth-form-error {
+  padding: 0.65rem 0.85rem;
+  border-radius: 0.7rem;
+  border: 1px solid rgba(244, 67, 54, 0.45);
+  background-color: rgba(244, 67, 54, 0.12);
+  color: #ff8a80;
+  font-size: 0.84rem;
+  line-height: 1.4;
 }
 
 .submit-btn {

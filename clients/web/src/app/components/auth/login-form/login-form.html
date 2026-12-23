@@ -81,6 +81,12 @@
     }
   </div>
 
+  @if (errorMsg(); as message) {
+    <div class="auth-form-error" role="alert">
+      {{ message }}
+    </div>
+  }
+
   <button
     type="submit"
     class="submit-btn wn-btn-primary"
