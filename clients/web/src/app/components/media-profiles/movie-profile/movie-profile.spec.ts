@@ -46,6 +46,14 @@ describe('MovieProfile', () => {
     );
     expect(el.querySelector('.hero-original-title')?.textContent).toContain('Star Wars');
     expect(el.querySelector('.hero-original-title')?.textContent).toContain('1977');
+    expect(el.querySelector('.media-tagline')?.textContent).toContain(
+      'Dawno, dawno temu w odległej galaktyce...',
+    );
+    const factLabels = component.productionFacts().map((f) => f.label);
+    expect(factLabels).toContain('Budżet');
+    expect(factLabels).toContain('Przychód (Box office)');
+    expect(factLabels).toContain('Głosy TMDB');
+    expect(factLabels).toContain('Popularność TMDB');
     expect(el.querySelector('wn-creators')).toBeTruthy();
     expect(el.querySelectorAll('wn-creators wn-creator-tile').length).toBeGreaterThan(0);
     expect(el.querySelector('wn-ratings-summary .rating-pill--rt')).toBeTruthy();

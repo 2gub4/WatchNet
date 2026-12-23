@@ -24,13 +24,16 @@
 }
 
 .facts-list dt {
+  flex-shrink: 0;
   color: var(--color-text-secondary);
 }
 
 .facts-list dd {
   margin: 0;
+  min-width: 0;
   font-weight: 600;
   text-align: right;
+  overflow-wrap: anywhere;
 }
 
 .companies-block {

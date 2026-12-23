@@ -13,12 +13,17 @@ const MOCK_TV_PROFILE: TvSeriesProfileDto = {
     imdbId: 'tt0903747',
     name: 'Breaking Bad',
     original_name: 'Breaking Bad',
+    tagline: 'Remember my name.',
+    type: 'Scripted',
+    in_production: false,
     poster_path: '/ggFHVNu6YYI5L9pCfOacjizRGt.jpg',
     backdrop_path: '/tsRy63Mu5cu8etL1X7ZLyf7UP1M.jpg',
     first_air_date: '2008-01-20',
     last_air_date: '2013-09-29',
     status: 'Ended',
     vote_average: 8.9,
+    vote_count: 14500,
+    popularity: 280.4,
     number_of_episodes: 62,
     number_of_seasons: 5,
     seasons: [
@@ -128,6 +133,13 @@ describe('TvProfile', () => {
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('.hero-title')?.textContent?.trim()).toBe('Breaking Bad');
     expect(el.querySelector('.hero-year')?.textContent).toContain('2008–2013');
+    expect(el.querySelector('.media-tagline')?.textContent).toContain('Remember my name.');
+
+    const factLabels = component.productionFacts().map((f) => f.label);
+    expect(factLabels).toContain('Typ serialu');
+    expect(factLabels).toContain('W produkcji');
+    expect(factLabels).toContain('Głosy TMDB');
+    expect(factLabels).toContain('Popularność TMDB');
 
     const seasonLinks = el.querySelectorAll<HTMLAnchorElement>('.season-tile-link');
     expect(seasonLinks.length).toBe(2);

@@ -2,6 +2,7 @@ import { NgOptimizedImage } from '@angular/common';
 import { Component, computed, inject, input } from '@angular/core';
 import { TmdbCountryProvidersDto, TmdbProviderDto } from '@models';
 import { TmdbImageService } from '@shared/tmdb-image.service';
+import { sanitizeExternalUrl } from '../profile.utils';
 
 interface ResolvedProviderItem {
   readonly id: number;
@@ -26,6 +27,10 @@ export class WatchProviders {
 
   readonly providers = input<TmdbCountryProvidersDto | null>(null);
 
+  protected readonly attributionLink = computed<string | null>(() =>
+    sanitizeExternalUrl(this.providers()?.link, true),
+  );
+
   protected readonly groups = computed<readonly ProviderGroupView[]>(() => {
     const data = this.providers();
     if (!data) return [];
@@ -33,9 +38,11 @@ export class WatchProviders {
     const definitions: readonly {
       readonly key: string;
       readonly label: string;
-      readonly raw: readonly TmdbProviderDto[] | null;
+      readonly raw: readonly TmdbProviderDto[] | null | undefined;
     }[] = [
       { key: 'flatrate', label: 'Abonament', raw: data.flatrate },
+      { key: 'free', label: 'Za darmo', raw: data.free },
+      { key: 'ads', label: 'Z reklamami', raw: data.ads },
       { key: 'rent', label: 'Wypożyczenie', raw: data.rent },
       { key: 'buy', label: 'Zakup', raw: data.buy },
     ];

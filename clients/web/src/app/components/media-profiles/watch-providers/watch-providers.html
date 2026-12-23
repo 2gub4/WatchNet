@@ -2,13 +2,25 @@
   <section class="content-card side-card" aria-labelledby="wn-providers-heading">
     <div class="section-header-row">
       <h2 id="wn-providers-heading" class="side-card__title">Gdzie obejrzeć</h2>
-      <img
-        ngSrc="/assets/attribution/justwatch-logo.svg"
-        width="66"
-        height="10"
-        alt="JustWatch"
-        class="justwatch-logo"
-      />
+      @if (attributionLink(); as link) {
+        <a [href]="link" target="_blank" rel="noopener noreferrer" aria-label="JustWatch">
+          <img
+            ngSrc="/assets/attribution/justwatch-logo.svg"
+            width="66"
+            height="10"
+            alt="JustWatch"
+            class="justwatch-logo"
+          />
+        </a>
+      } @else {
+        <img
+          ngSrc="/assets/attribution/justwatch-logo.svg"
+          width="66"
+          height="10"
+          alt="JustWatch"
+          class="justwatch-logo"
+        />
+      }
     </div>
 
     @for (group of groups(); track group.key) {

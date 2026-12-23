@@ -13,7 +13,6 @@ import { environment } from '@env/environment';
 import { TmdbCastMemberDto, TmdbTvEpisodeDto, TmdbTvSeasonDto } from '@models';
 import { TmdbImageService } from '@shared/tmdb-image.service';
 import { CastMemberTile } from '../cast-member-tile/cast-member-tile';
-import { Creators } from '../creators/creators';
 import {
   ProductionDetails,
   ProductionFact,
@@ -40,7 +39,6 @@ const INITIAL_EPISODES_LIMIT = 12;
     RouterLink,
     NgOptimizedImage,
     DecimalPipe,
-    Creators,
     CastMemberTile,
     ProductionDetails,
   ],
@@ -107,8 +105,10 @@ export class TvSeasonProfile {
     extractYear(this.details()?.air_date),
   );
 
-  readonly episodes = computed<readonly TmdbTvEpisodeDto[]>(
-    () => this.details()?.episodes ?? [],
+  readonly episodes = computed<readonly TmdbTvEpisodeDto[]>(() =>
+    [...(this.details()?.episodes ?? [])].sort(
+      (a, b) => a.episode_number - b.episode_number,
+    ),
   );
 
   readonly episodesCountLabel = computed<string>(() =>
@@ -129,8 +129,12 @@ export class TvSeasonProfile {
     return avg > 0 ? avg : null;
   });
 
-  readonly allCast = computed<readonly TmdbCastMemberDto[]>(
-    () => this.details()?.credits?.cast ?? [],
+  readonly allCast = computed<readonly TmdbCastMemberDto[]>(() =>
+    [...(this.details()?.credits?.cast ?? [])].sort(
+      (a, b) =>
+        (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER) ||
+        b.popularity - a.popularity,
+    ),
   );
 
   readonly hasExpandableCast = computed<boolean>(

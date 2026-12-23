@@ -34,6 +34,20 @@ export function formatRuntimeMinutes(minutes: number | null | undefined): string
   return mins > 0 ? `${hours}h ${mins}m` : `${hours}h`;
 }
 
+export function formatUsdAmount(amount: number | null | undefined): string | null {
+  if (!amount || amount <= 0) return null;
+  return new Intl.NumberFormat('pl-PL', {
+    style: 'currency',
+    currency: 'USD',
+    maximumFractionDigits: 0,
+  }).format(amount);
+}
+
+export function formatPolishNumber(value: number | null | undefined): string | null {
+  if (!value || value <= 0) return null;
+  return new Intl.NumberFormat('pl-PL').format(value);
+}
+
 export function formatEpisodeCode(seasonNumber: number, episodeNumber: number): string {
   const s = String(Math.max(0, seasonNumber)).padStart(2, '0');
   const e = String(Math.max(0, episodeNumber)).padStart(2, '0');
@@ -133,6 +147,29 @@ export function translateTvStatusPl(status: string | null | undefined): string {
       return 'Pilot';
     default:
       return status ?? 'N/A';
+  }
+}
+
+export function translateTvTypePl(type: string | null | undefined): string | null {
+  const raw = type?.trim();
+  if (!raw) return null;
+  switch (raw) {
+    case 'Scripted':
+      return 'Fabularny';
+    case 'Miniseries':
+      return 'Miniserial';
+    case 'Documentary':
+      return 'Dokumentalny';
+    case 'Reality':
+      return 'Reality show';
+    case 'Talk Show':
+      return 'Talk-show';
+    case 'News':
+      return 'Informacyjny';
+    case 'Video':
+      return 'Wideo';
+    default:
+      return raw;
   }
 }
 

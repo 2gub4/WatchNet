@@ -255,6 +255,10 @@
     <div class="profile-body">
       <div class="profile-main-col">
         <article class="editorial-section" aria-label="Opis i twórcy serialu">
+          @if (tagline(); as slogan) {
+            <p class="media-tagline">„{{ slogan }}”</p>
+          }
+
           @if (tv.overview; as overview) {
             <p class="media-overview">{{ overview }}</p>
           } @else {
@@ -342,7 +346,7 @@
 
             <div class="cast-section">
               <ul class="cast-symbolic-list">
-                @for (actor of castPreview(); track actor.credit_id) {
+                @for (actor of castPreview(); track actor.credit_id || actor.id) {
                   <li>
                     <a [routerLink]="['/person', actor.id]" class="cast-symbolic-chip">
                       <wn-cast-member-tile [actor]="actor" />

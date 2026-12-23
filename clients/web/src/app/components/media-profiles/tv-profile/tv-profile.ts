@@ -40,9 +40,11 @@ import {
   extractYear,
   formatEpisodeCode,
   formatIsoDate,
+  formatPolishNumber,
   formatPolishPlural,
   sanitizeExternalUrl,
   translateTvStatusPl,
+  translateTvTypePl,
 } from '../profile.utils';
 import { Rating } from '../rating/rating';
 import { RatingDisplay } from '../rating-display/rating-display';
@@ -172,6 +174,11 @@ export class TvProfile {
     (this.details()?.genres ?? []).map((g) => g.name).join(', '),
   );
 
+  readonly tagline = computed<string | null>(() => {
+    const raw = this.details()?.tagline?.trim();
+    return raw && raw.length > 0 ? raw : null;
+  });
+
   readonly seasonsCountLabel = computed<string | null>(() => {
     const count = this.details()?.number_of_seasons ?? 0;
     return count > 0 ? formatPolishPlural(count, 'sezon', 'sezony', 'sezonów') : null;
@@ -190,7 +197,9 @@ export class TvProfile {
 
   readonly orderedSeasons = computed<readonly TmdbTvSeasonSummaryDto[]>(() => {
     const raw = this.details()?.seasons ?? [];
-    const regular = raw.filter((s) => s.season_number > 0);
+    const regular = raw
+      .filter((s) => s.season_number > 0)
+      .sort((a, b) => a.season_number - b.season_number);
     const specials = raw.filter((s) => s.season_number === 0);
     return [...regular, ...specials];
   });
@@ -204,8 +213,13 @@ export class TvProfile {
     return this.isSeasonsExpanded() ? list : list.slice(0, INITIAL_SEASONS_LIMIT);
   });
 
-  readonly allCast = computed<readonly TmdbCastMemberDto[]>(
-    () => this.details()?.aggregate_credits?.cast ?? [],
+  readonly allCast = computed<readonly TmdbCastMemberDto[]>(() =>
+    [...(this.details()?.aggregate_credits?.cast ?? [])].sort(
+      (a, b) =>
+        (b.total_episode_count ?? 0) - (a.total_episode_count ?? 0) ||
+        (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER) ||
+        b.popularity - a.popularity,
+    ),
   );
 
   readonly hasExpandableCast = computed<boolean>(
@@ -253,6 +267,21 @@ export class TvProfile {
       facts.push({
         label: 'Status',
         value: translateTvStatusPl(tv.status),
+      });
+    }
+
+    const tvType = translateTvTypePl(tv.type);
+    if (tvType) {
+      facts.push({
+        label: 'Typ serialu',
+        value: tvType,
+      });
+    }
+
+    if (typeof tv.in_production === 'boolean') {
+      facts.push({
+        label: 'W produkcji',
+        value: tv.in_production ? 'Tak' : 'Nie',
       });
     }
 
@@ -317,6 +346,21 @@ export class TvProfile {
       facts.push({
         label: 'Kraj produkcji',
         value: countries.join(', '),
+      });
+    }
+
+    const formattedVotes = formatPolishNumber(tv.vote_count);
+    if (formattedVotes) {
+      facts.push({
+        label: 'Głosy TMDB',
+        value: formattedVotes,
+      });
+    }
+
+    if (tv.popularity && tv.popularity > 0) {
+      facts.push({
+        label: 'Popularność TMDB',
+        value: tv.popularity.toFixed(1),
       });
     }
 

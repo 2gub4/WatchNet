@@ -36,7 +36,9 @@ import {
   UserType,
   extractYear,
   formatIsoDate,
+  formatPolishNumber,
   formatRuntimeMinutes,
+  formatUsdAmount,
   sanitizeExternalUrl,
   translateMovieStatusPl,
 } from '../profile.utils';
@@ -150,6 +152,11 @@ export class MovieProfile {
     formatRuntimeMinutes(this.details()?.runtime),
   );
 
+  readonly tagline = computed<string | null>(() => {
+    const raw = this.details()?.tagline?.trim();
+    return raw && raw.length > 0 ? raw : null;
+  });
+
   readonly genresLine = computed<string>(() =>
     (this.details()?.genres ?? []).map((g) => g.name).join(', '),
   );
@@ -207,6 +214,37 @@ export class MovieProfile {
       });
     }
 
+    const formattedBudget = formatUsdAmount(movie.budget);
+    if (formattedBudget) {
+      facts.push({
+        label: 'Budżet',
+        value: formattedBudget,
+      });
+    }
+
+    const formattedRevenue = formatUsdAmount(movie.revenue);
+    if (formattedRevenue) {
+      facts.push({
+        label: 'Przychód (Box office)',
+        value: formattedRevenue,
+      });
+    }
+
+    const formattedVotes = formatPolishNumber(movie.vote_count);
+    if (formattedVotes) {
+      facts.push({
+        label: 'Głosy TMDB',
+        value: formattedVotes,
+      });
+    }
+
+    if (movie.popularity && movie.popularity > 0) {
+      facts.push({
+        label: 'Popularność TMDB',
+        value: movie.popularity.toFixed(1),
+      });
+    }
+
     if (movie.original_language) {
       facts.push({
         label: 'Język oryginału',
@@ -253,8 +291,12 @@ export class MovieProfile {
     this.containingListIds().includes(SYSTEM_LIST_IDS.toWatch),
   );
 
-  readonly allCast = computed<readonly TmdbCastMemberDto[]>(
-    () => this.details()?.credits?.cast ?? [],
+  readonly allCast = computed<readonly TmdbCastMemberDto[]>(() =>
+    [...(this.details()?.credits?.cast ?? [])].sort(
+      (a, b) =>
+        (a.order ?? Number.MAX_SAFE_INTEGER) - (b.order ?? Number.MAX_SAFE_INTEGER) ||
+        b.popularity - a.popularity,
+    ),
   );
 
   readonly isCastExpanded = linkedSignal({
