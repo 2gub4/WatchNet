@@ -13,6 +13,7 @@ public record CurrentUserDto(CurrentUserInfoDto UserInfo, UserStatsDto Stats)
                 u.UserName!,
                 u.Email!,
                 u.EmailConfirmed,
+                u.PasswordHash != null,
                 u.FullName,
                 u.BirthYear,
                 u.ProfilePicturePath,
