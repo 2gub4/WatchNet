@@ -11,6 +11,11 @@ export interface TmdbMediaPreviewDto {
   readonly id: number;
   readonly title?: string;
   readonly name?: string;
+  readonly original_title?: string;
+  readonly original_name?: string;
+  readonly original_language?: string;
+  readonly known_for_department?: string;
+  readonly genre_ids?: readonly number[];
   readonly poster_path?: string;
   readonly profile_path?: string;
   readonly backdrop_path?: string;
@@ -18,6 +23,8 @@ export interface TmdbMediaPreviewDto {
   readonly release_date?: string;
   readonly first_air_date?: string;
   readonly popularity: number;
+  readonly vote_average?: number;
+  readonly vote_count?: number;
 }
 
 export interface TmdbGenreDto {
@@ -49,9 +56,24 @@ export interface TmdbProviderDto {
 }
 
 export interface TmdbCountryProvidersDto {
+  readonly link?: string | null;
   readonly flatrate: readonly TmdbProviderDto[] | null;
+  readonly free?: readonly TmdbProviderDto[] | null;
+  readonly ads?: readonly TmdbProviderDto[] | null;
   readonly rent: readonly TmdbProviderDto[] | null;
   readonly buy: readonly TmdbProviderDto[] | null;
+}
+
+export interface TmdbCreditRolesDto {
+  readonly credit_id: string;
+  readonly character: string;
+  readonly episode_count: number;
+}
+
+export interface TmdbCreditJobsDto {
+  readonly credit_id: string;
+  readonly job: string;
+  readonly episode_count: number;
 }
 
 export interface TmdbCastMemberDto {
@@ -62,6 +84,7 @@ export interface TmdbCastMemberDto {
   readonly gender: Gender;
   readonly profile_path: string | null;
   readonly character: string | null;
+  readonly roles?: readonly (TmdbCreditRolesDto | null)[];
   readonly total_episode_count?: number;
   readonly popularity: number;
   readonly known_for_department: string | null;
@@ -77,6 +100,7 @@ export interface TmdbCrewMemberDto {
   readonly known_for_department: string | null;
   readonly department: string;
   readonly job: string | null;
+  readonly jobs?: readonly (TmdbCreditJobsDto | null)[];
   readonly total_episode_count?: number;
   readonly credit_id: string;
 }
@@ -100,11 +124,16 @@ export interface TmdbMovieDto {
   readonly imdb_id: string | null;
   readonly title: string;
   readonly original_title: string;
+  readonly tagline?: string | null;
   readonly release_date: string | null;
   readonly polishReleaseDate: string | null;
   readonly runtime: number | null;
   readonly status: string | null;
   readonly vote_average: number;
+  readonly vote_count?: number;
+  readonly popularity?: number;
+  readonly budget?: number;
+  readonly revenue?: number;
   readonly poster_path: string | null;
   readonly backdrop_path: string | null;
   readonly overview: string | null;
@@ -127,6 +156,8 @@ export interface TmdbTvEpisodeDto {
   readonly overview: string | null;
   readonly still_path: string | null;
   readonly vote_average: number;
+  readonly vote_count?: number;
+  readonly guest_stars?: readonly TmdbCastMemberDto[];
 }
 
 export interface TmdbTvSeasonSummaryDto {
@@ -157,12 +188,17 @@ export interface TmdbTvSeriesDto {
   readonly imdbId: string | null;
   readonly name: string;
   readonly original_name: string;
+  readonly tagline?: string | null;
+  readonly type?: string | null;
+  readonly in_production?: boolean;
   readonly poster_path: string | null;
   readonly backdrop_path: string | null;
   readonly first_air_date: string | null;
   readonly last_air_date: string | null;
   readonly status: string | null;
   readonly vote_average: number;
+  readonly vote_count?: number;
+  readonly popularity?: number;
   readonly number_of_episodes: number;
   readonly number_of_seasons: number;
   readonly seasons: readonly TmdbTvSeasonSummaryDto[];
@@ -190,11 +226,14 @@ export interface TmdbPersonCastCreditDto {
   readonly original_title?: string;
   readonly original_name?: string;
   readonly character: string | null;
+  readonly genre_ids?: readonly number[];
   readonly poster_path: string | null;
   readonly backdrop_path: string | null;
   readonly release_date?: string;
   readonly first_air_date?: string;
   readonly popularity: number;
+  readonly vote_average?: number;
+  readonly vote_count?: number;
   readonly episode_count?: number;
 }
 
@@ -208,11 +247,14 @@ export interface TmdbPersonCrewCreditDto {
   readonly original_name?: string;
   readonly department: string;
   readonly job: string;
+  readonly genre_ids?: readonly number[];
   readonly poster_path: string | null;
   readonly backdrop_path: string | null;
   readonly release_date?: string;
   readonly first_air_date?: string;
   readonly popularity: number;
+  readonly vote_average?: number;
+  readonly vote_count?: number;
   readonly episode_count?: number;
 }
 
@@ -226,6 +268,7 @@ export interface TmdbPersonDto {
   readonly id: number;
   readonly imdb_id: string | null;
   readonly name: string | null;
+  readonly also_known_as?: readonly string[];
   readonly gender: Gender | null;
   readonly birthday: string | null;
   readonly deathday: string | null;
@@ -233,6 +276,8 @@ export interface TmdbPersonDto {
   readonly biography: string | null;
   readonly known_for_department: string | null;
   readonly place_of_birth: string | null;
+  readonly homepage?: string | null;
+  readonly adult?: boolean;
   readonly popularity: number;
   readonly combined_credits: TmdbPersonCombinedCreditsDto | null;
 }
