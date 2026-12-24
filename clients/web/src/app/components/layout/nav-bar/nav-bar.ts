@@ -141,12 +141,16 @@ export class NavBar {
 
   logout(): void {
     const currentUrl = this.router.url;
-    this.closeAllMenus();
-    this.authService.logout();
-    toast.success('Wylogowano');
+    setTimeout(() => {
+      this.closeAllMenus();
+      this.authService.logout();
+      toast.success('Wylogowano');
+    }, 300);
 
     if (currentUrl.startsWith('/lists') || currentUrl.startsWith('/settings')) {
-      void this.router.navigate([this.moviesRoute]);
+      setTimeout(() => 
+        void this.router.navigate([this.moviesRoute]), 400
+      );
     }
   }
 }

@@ -8,7 +8,9 @@ import {
 } from '@angular/forms';
 import { AuthModalService } from '@core/auth/auth-modal.service';
 import { AuthService } from '@core/auth/auth.service';
-import { USER_CONSTRAINTS } from '@models';
+import { USER_CONSTRAINTS, RegistrationRequest, ApiError } from '@models';
+import { toast } from 'ngx-sonner';
+import { finalize } from 'rxjs';
 import {
   noWhitespaceValidator,
   passwordsMatchValidator,
@@ -16,6 +18,7 @@ import {
   strongPasswordValidator,
   usernameCharactersValidator,
 } from '../auth.validators';
+import { Router } from '@angular/router';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -24,6 +27,7 @@ import {
   templateUrl: './register-form.html',
 })
 export class RegisterForm {
+  private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly modalService = inject(AuthModalService);
 
@@ -31,6 +35,8 @@ export class RegisterForm {
   protected readonly duringSubmission = signal<boolean>(false);
   protected readonly showPassword = signal<boolean>(false);
   protected readonly showRepeatPassword = signal<boolean>(false);
+  
+  protected readonly errorMessage = signal<string | null>(null);
 
   protected readonly registerForm = new FormGroup(
     {
@@ -91,11 +97,69 @@ export class RegisterForm {
   }
 
   protected onSubmit(): void {
+    if (this.duringSubmission()) return;
+
     if (this.registerForm.invalid) {
       this.registerForm.markAllAsTouched();
       return;
     }
-    //this.authService.register(...) z obsługą duringSubmission
+
+    this.errorMessage.set(null);
+    this.duringSubmission.set(true);
+
+    const payload = {
+      email: this.registerForm.controls.email.value.trim(),
+      username: this.registerForm.controls.username.value.trim(),
+      password: this.registerForm.controls.password.value,
+    } satisfies RegistrationRequest;
+
+    this.authService
+      .register(payload)
+      .pipe(finalize(() => this.duringSubmission.set(false)))
+      .subscribe({
+        next: () => {
+          const targetUrl = this.modalService.consumeReturnUrl();
+          if (targetUrl) {
+            void this.router.navigateByUrl(targetUrl);
+          }
+          toast.success('Pomyślnie utworzono konto! Sprawdź e-mail, by aktywować.');
+        
+        },
+        error: (err: ApiError) => {
+          this.handleRegistrationError(err);
+        },
+      });
+  }
+
+  private handleRegistrationError(err: ApiError): void {
+    const normalizedMsg = err.message.toLowerCase();
+
+    if (
+      err.identityCodes.includes('DuplicateUserName') ||
+      normalizedMsg.includes('username already exists')
+    ) {
+      this.registerForm.controls.username.setErrors({ usernameTaken: true });
+      this.registerForm.controls.username.markAsTouched();
+      this.errorMessage.set('Ta nazwa użytkownika jest już zajęta.');
+      return;
+    }
+
+    if (
+      err.identityCodes.includes('DuplicateEmail') ||
+      normalizedMsg.includes('bound to this email')
+    ) {
+      this.registerForm.controls.email.setErrors({ emailTaken: true });
+      this.registerForm.controls.email.markAsTouched();
+      this.errorMessage.set('Konto powiązane z tym adresem e-mail już istnieje.');
+      return;
+    }
+
+    if (err.kind === 'validation' || err.kind === 'identity') {
+      this.errorMessage.set(err.messages[0] ?? 'Sprawdź poprawność wprowadzonych danych.');
+      return;
+    }
+
+    this.errorMessage.set(err.message);
   }
 
   protected googleSignIn(): void {

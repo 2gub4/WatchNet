@@ -1,6 +1,6 @@
 import { HttpClient, HttpContext } from '@angular/common/http';
 import { Service, computed, inject, signal } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { Observable, tap, delay } from 'rxjs';
 import { SKIP_ERROR_TOAST } from '@core/http/interceptors/error.interceptor';
 import { environment } from '@env/environment';
 import { LoginRequest, LoginResponse, RegistrationRequest } from '@models';
@@ -84,19 +84,35 @@ export class AuthService {
       .post<LoginResponse>(`${environment.apiUrl}/auth/login`, payload, {
         context: new HttpContext().set(SKIP_ERROR_TOAST, true),
       })
-      .pipe(tap((res) => this.setSession(res)));
+      .pipe(
+        delay(300),
+        tap((res) => this.setSession(res))
+      );
   }
 
-  register(payload: RegistrationRequest): Observable<string> {
-    return this.http.post(`${environment.apiUrl}/auth/register`, payload, {
-      responseType: 'text',
-    });
+  register(payload: RegistrationRequest): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(
+      `${environment.apiUrl}/auth/register`, 
+      payload, { 
+        context: new HttpContext().set(SKIP_ERROR_TOAST, true) 
+      }
+    )
+    .pipe(
+      delay(300),
+      tap((res) => this.setSession(res))
+    );
   }
 
   getGoogleLoginUrl(returnUrl = '/movies'): string {
     const callbackUrl = `${window.location.origin}/auth/callback?returnUrl=${encodeURIComponent(returnUrl)}`;
     return `${environment.apiUrl}/auth/login/google?returnUrl=${encodeURIComponent(callbackUrl)}`;
   }
+
+  // completeRegistration(payload: ): void {
+  //   this.http.patch(
+  //     `${environment.apiUrl}/auth/complete-registration`
+  //   );
+  // }
 
   setSession(tokens: AuthTokensPayload): void {
     this.#accessToken.set(tokens.tokenValue);

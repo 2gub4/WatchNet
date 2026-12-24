@@ -3,10 +3,12 @@ using System.Security.Claims;
 using Hangfire;
 using Microsoft.AspNetCore.Identity;
 using WatchNet.Data;
-using WatchNet.Data.Entities;
 using WatchNet.Data.Enums;
+using WatchNet.Data.Queries;
+using WatchNet.Data.Entities;
 using WatchNet.Models.Lists;
 using WatchNet.Shared.Auth;
+using WatchNet.Shared.Utilities;
 using WatchNet.Shared.Validation;
 
 namespace WatchNet.Features.Auth;
@@ -107,6 +109,7 @@ public static class RegisterUser
                 LinkGenerator linkGenerator,
                 IWatchNetDbContext dbContext,
                 IBackgroundJobClient backgroundJobClient,
+                ITokenService tokenService,
                 IAuthService authService,
                 CancellationToken ct
             ) =>
@@ -176,7 +179,18 @@ public static class RegisterUser
                     backgroundJobClient
                 );
 
-                return Results.Ok("User successfully registered");
+                await dbContext.CreateUserLoginEventAsync(newUser!.Id, LoginMethod.Credentials, ct);
+
+                var accessToken = tokenService.GenerateJwtToken(newUser!, [Roles.User]);
+
+                return Results.Ok(
+                    new
+                    {
+                        accessToken.TokenValue,
+                        accessToken.ExpirationTime,
+                        IsNewUser = true,
+                    }
+                );
             }
         );
 

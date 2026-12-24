@@ -30,8 +30,8 @@ export interface RegistrationRequest {
   readonly username: string;
   readonly fullName?: string | null;
   readonly password: string;
-  readonly gender: Gender;
-  readonly preferredLanguage: Language;
+  readonly gender?: Gender;
+  readonly preferredLanguage?: Language;
   readonly birthYear?: number | null;
   readonly subscribesNewsletter?: boolean;
   readonly isProfilePublic?: boolean;

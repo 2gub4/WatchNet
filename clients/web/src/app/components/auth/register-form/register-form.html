@@ -22,6 +22,8 @@
       <div class="field-errors" role="alert">
         @if (emailCtrl.hasError('required') || emailCtrl.hasError('whitespace')) {
           <p class="field-error">Adres e-mail jest wymagany.</p>
+        } @else if (emailCtrl.hasError('emailTaken')) {
+          <p class="field-error">Konto z tym adresem e-mail już istnieje.</p>
         } @else if (emailCtrl.hasError('email')) {
           <p class="field-error">Podaj poprawny adres e-mail.</p>
         }
@@ -52,6 +54,8 @@
       <div class="field-errors" role="alert">
         @if (usernameCtrl.hasError('required') || usernameCtrl.hasError('whitespace')) {
           <p class="field-error">Nazwa użytkownika jest wymagana.</p>
+        } @else if (usernameCtrl.hasError('usernameTaken')) {
+          <p class="field-error">Ta nazwa użytkownika jest już zajęta.</p>
         } @else {
           @if (usernameCtrl.hasError('minlength')) {
             <p class="field-error">
@@ -186,6 +190,12 @@
       </div>
     }
   </div>
+
+  @if (errorMessage(); as message) {
+    <div class="auth-form-error" role="alert">
+      {{ message }}
+    </div>
+  }
 
   <button
     type="submit"
