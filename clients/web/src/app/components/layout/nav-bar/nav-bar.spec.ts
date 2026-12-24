@@ -157,16 +157,24 @@ describe('NavBar', () => {
     await fixture.whenStable();
 
     expect(fixture.nativeElement.querySelector('.nav-auth-btn')).toBeNull();
-    const avatarBtn: HTMLButtonElement = fixture.nativeElement.querySelector('.nav-avatar-btn');
-    expect(avatarBtn).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.nav-hamburger')).toBeNull();
 
-    avatarBtn.click();
+    const profileLink: HTMLAnchorElement = fixture.nativeElement.querySelector('.nav-avatar-link');
+    expect(profileLink).toBeTruthy();
+    expect(profileLink.getAttribute('href')).toBe('/user/jakub_dev');
+
+    const toggleBtn: HTMLButtonElement = fixture.nativeElement.querySelector('.nav-avatar-toggle');
+    expect(toggleBtn).toBeTruthy();
+
+    toggleBtn.click();
     await fixture.whenStable();
 
     const dropdown: HTMLElement = fixture.nativeElement.querySelector('.user-dropdown');
     expect(dropdown).toBeTruthy();
 
-    const hrefs = Array.from(dropdown.querySelectorAll('a')).map((a) => a.getAttribute('href'));
+    const hrefs = Array.from(dropdown.querySelectorAll('a.user-dropdown__item--account')).map((a) =>
+      a.getAttribute('href'),
+    );
     expect(hrefs).toEqual(['/user/jakub_dev', '/lists', '/settings']);
 
     const logoutBtn: HTMLButtonElement = dropdown.querySelector('.user-dropdown__item--danger')!;
@@ -175,5 +183,6 @@ describe('NavBar', () => {
 
     expect(authService.isAuthenticated()).toBe(false);
     expect(fixture.nativeElement.querySelector('.nav-auth-btn')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('.nav-hamburger')).toBeTruthy();
   });
 });

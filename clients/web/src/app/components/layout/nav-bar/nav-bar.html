@@ -77,40 +77,50 @@
       <div class="nav-actions">
         @if (isAuthenticated()) {
           <div class="nav-user-menu-wrap">
-            <button
-              type="button"
-              class="nav-avatar-btn"
-              (click)="toggleUserMenu()"
-              [attr.aria-expanded]="isUserMenuOpen()"
-              aria-haspopup="menu"
-              aria-label="Menu użytkownika"
-            >
-              <span class="nav-avatar" aria-hidden="true">
-                @if (avatarUrl(); as avatar) {
-                  <img [src]="avatar" alt="" class="nav-avatar__img" />
-                } @else {
-                  {{ initials() }}
-                }
-              </span>
-              @if (username(); as name) {
-                <span class="nav-avatar__name">{{ name }}</span>
-              }
-              <svg
-                viewBox="0 0 24 24"
-                width="15"
-                height="15"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2.2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                class="nav-avatar__chevron"
-                [class.is-open]="isUserMenuOpen()"
-                aria-hidden="true"
+            <div class="nav-user-pill">
+              <a
+                [routerLink]="username() ? ['/user', username()] : ['/settings']"
+                class="nav-avatar-link"
+                (click)="closeAllMenus()"
+                [attr.aria-label]="username() ? 'Przejdź do profilu: ' + username() : 'Przejdź do profilu'"
               >
-                <polyline points="6 9 12 15 18 9" />
-              </svg>
-            </button>
+                <span class="nav-avatar" aria-hidden="true">
+                  @if (avatarUrl(); as avatar) {
+                    <img [src]="avatar" alt="" class="nav-avatar__img" />
+                  } @else {
+                    {{ initials() }}
+                  }
+                </span>
+                @if (username(); as name) {
+                  <span class="nav-avatar__name">{{ name }}</span>
+                }
+              </a>
+
+              <button
+                type="button"
+                class="nav-avatar-toggle"
+                (click)="toggleUserMenu()"
+                [attr.aria-expanded]="isUserMenuOpen()"
+                aria-haspopup="menu"
+                aria-label="Rozwiń menu użytkownika"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  width="15"
+                  height="15"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="nav-avatar__chevron"
+                  [class.is-open]="isUserMenuOpen()"
+                  aria-hidden="true"
+                >
+                  <polyline points="6 9 12 15 18 9" />
+                </svg>
+              </button>
+            </div>
 
             @if (isUserMenuOpen()) {
               <div class="user-dropdown" role="menu" aria-label="Opcje konta">
@@ -126,12 +136,53 @@
                   }
                 </div>
 
-                <div class="user-dropdown__divider" role="separator"></div>
+                <div class="user-dropdown__mobile-nav">
+                  <div
+                    class="media-slider media-slider--mobile"
+                    [class.is-movie]="isMovieActive()"
+                    [class.is-tv]="isTvActive()"
+                    role="group"
+                    aria-label="Wybór rodzaju medium"
+                  >
+                    <span class="media-slider__thumb" aria-hidden="true"></span>
+                    <a
+                      [routerLink]="moviesRoute"
+                      [queryParams]="moviesQueryParams()"
+                      class="media-slider__option"
+                      [class.active]="isMovieActive()"
+                      (click)="closeAllMenus()"
+                    >
+                      Filmy
+                    </a>
+                    <a
+                      [routerLink]="tvRoute"
+                      [queryParams]="tvQueryParams()"
+                      class="media-slider__option"
+                      [class.active]="isTvActive()"
+                      (click)="closeAllMenus()"
+                    >
+                      Seriale
+                    </a>
+                  </div>
+
+                  <a
+                    routerLink="/explore/search"
+                    class="user-dropdown__item"
+                    role="menuitem"
+                    (click)="closeAllMenus()"
+                  >
+                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                      <circle cx="11" cy="11" r="7" />
+                      <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <span>Szukaj i filtruj</span>
+                  </a>
+                </div>
 
                 @if (username(); as name) {
                   <a
                     [routerLink]="['/user', name]"
-                    class="user-dropdown__item"
+                    class="user-dropdown__item user-dropdown__item--account"
                     role="menuitem"
                     (click)="closeAllMenus()"
                   >
@@ -145,7 +196,7 @@
 
                 <a
                   routerLink="/lists"
-                  class="user-dropdown__item"
+                  class="user-dropdown__item user-dropdown__item--account"
                   role="menuitem"
                   (click)="closeAllMenus()"
                 >
@@ -162,7 +213,7 @@
 
                 <a
                   routerLink="/settings"
-                  class="user-dropdown__item"
+                  class="user-dropdown__item user-dropdown__item--account"
                   role="menuitem"
                   (click)="closeAllMenus()"
                 >
@@ -172,8 +223,6 @@
                   </svg>
                   <span>Ustawienia</span>
                 </a>
-
-                <div class="user-dropdown__divider" role="separator"></div>
 
                 <button
                   type="button"
@@ -202,31 +251,33 @@
         }
       </div>
 
-      <button
-        type="button"
-        class="nav-hamburger"
-        (click)="toggleMobileMenu()"
-        [attr.aria-expanded]="isMobileMenuOpen()"
-        aria-controls="wn-mobile-menu"
-        aria-label="Otwórz menu nawigacji"
-      >
-        @if (isMobileMenuOpen()) {
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="18" y1="6" x2="6" y2="18" />
-            <line x1="6" y1="6" x2="18" y2="18" />
-          </svg>
-        } @else {
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-            <line x1="4" y1="7" x2="20" y2="7" />
-            <line x1="4" y1="12" x2="20" y2="12" />
-            <line x1="4" y1="17" x2="20" y2="17" />
-          </svg>
-        }
-      </button>
+      @if (!isAuthenticated()) {
+        <button
+          type="button"
+          class="nav-hamburger"
+          (click)="toggleMobileMenu()"
+          [attr.aria-expanded]="isMobileMenuOpen()"
+          aria-controls="wn-mobile-menu"
+          aria-label="Otwórz menu nawigacji"
+        >
+          @if (isMobileMenuOpen()) {
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          } @else {
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+          }
+        </button>
+      }
     </div>
   </nav>
 
-  @if (isMobileMenuOpen()) {
+  @if (!isAuthenticated() && isMobileMenuOpen()) {
     <div id="wn-mobile-menu" class="mobile-drawer" role="region" aria-label="Menu mobilne">
       <div
         class="media-slider media-slider--mobile"
@@ -263,39 +314,6 @@
       >
         Szukaj i filtruj
       </a>
-
-      @if (isAuthenticated()) {
-        @if (username(); as name) {
-          <a
-            [routerLink]="['/user', name]"
-            class="mobile-drawer__link"
-            (click)="closeAllMenus()"
-          >
-            Mój profil
-          </a>
-        }
-        <a
-          routerLink="/lists"
-          class="mobile-drawer__link"
-          (click)="closeAllMenus()"
-        >
-          Moje listy
-        </a>
-        <a
-          routerLink="/settings"
-          class="mobile-drawer__link"
-          (click)="closeAllMenus()"
-        >
-          Ustawienia
-        </a>
-        <button
-          type="button"
-          class="mobile-drawer__link mobile-drawer__link--danger"
-          (click)="logout()"
-        >
-          Wyloguj się
-        </button>
-      }
     </div>
   }
 </header>
