@@ -1,9 +1,11 @@
-﻿using System.ComponentModel.DataAnnotations;
-using Hangfire;
+using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
+using Hangfire;
 using WatchNet.Data.Entities;
 using WatchNet.Shared.Validation;
+using WatchNet.Shared.Auth;
 
 namespace WatchNet.Features.Auth;
 
@@ -24,22 +26,26 @@ public static class EmailConfirmationEndpoints
                     [FromQuery(Name = "uid")] string userId,
                     [FromQuery(Name = "token")] string encodedToken,
                     UserManager<WatchNetUser> userManager,
-                    IBackgroundJobClient backgroundJobClient
+                    IBackgroundJobClient backgroundJobClient,
+                    IOptions<ClientsOptions> options
                 ) =>
                 {
+                    var webUrl = options.Value.Web.Login;
+
+                    IResult RedirectResult(string status) => Results.Redirect($"{webUrl}{status}");
+
                     var user = await userManager.FindByIdAsync(userId);
 
                     if (user is null)
-                        return Results.BadRequest();
+                        return RedirectResult("failed");
 
                     if (user.EmailConfirmed)
                     {
-                        // tutaj będzie redirect na frontend
-                        return Results.Ok("Email is already confirmed.");
+                        return RedirectResult("already-confirmed");
                     }
 
                     if (!AuthEmailDispatcher.TryDecodeToken(encodedToken, out var originalToken))
-                        return Results.BadRequest();
+                        return RedirectResult("failed");
 
                     var confirmationResult = await userManager.ConfirmEmailAsync(
                         user,
@@ -47,17 +53,11 @@ public static class EmailConfirmationEndpoints
                     );
 
                     if (!confirmationResult.Succeeded)
-                        return Results.BadRequest("Could not confirm email for this account.");
+                        return RedirectResult("failed");
 
                     AuthEmailDispatcher.EnqueueAccountActivated(user, backgroundJobClient);
 
-                    if (user.SubscribesNewsletter)
-                    {
-                        // tutaj będzie opcjonalna wysyłka powitalnego zestawienia premier dla nowego użytkownika
-                    }
-
-                    // tutaj będzie redirect na frontend
-                    return Results.Ok("Email confirmed successfully.");
+                    return RedirectResult("success");
                 }
             )
             .AllowAnonymous()
