@@ -33,10 +33,12 @@ describe('ProductionDetails', () => {
     await fixture.whenStable();
   });
 
-  it('should render facts, company logo tiles, and text chips for companies without logos', () => {
+  it('should render facts, company logo tiles, and styled tiles for companies without logos', () => {
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelectorAll('.facts-list > div').length).toBe(2);
     expect(el.querySelectorAll('.company-logo-tile').length).toBe(1);
-    expect(el.querySelectorAll('.company-chip').length).toBe(1);
+    expect(el.querySelectorAll('.company-text-tile').length).toBe(1);
+    expect(el.querySelector('.company-text-tile__monogram')?.textContent?.trim()).toBe('IS');
+    expect(el.querySelector('.company-text-tile__country')?.textContent?.trim()).toBe('PL');
   });
 });

@@ -17,6 +17,13 @@ export interface StudioLogoTile {
   readonly logoUrl: string;
 }
 
+export interface StudioTextTile {
+  readonly id: number;
+  readonly name: string;
+  readonly initials: string;
+  readonly originCountry: string | null;
+}
+
 const MAX_COMPANY_LOGO_TILES = 6;
 
 @Component({
@@ -53,9 +60,22 @@ export class ProductionDetails {
     return tiles;
   });
 
-  protected readonly companiesWithoutLogos = computed<readonly TmdbProductionCompanyDto[]>(() => {
+  protected readonly companiesWithoutLogos = computed<readonly StudioTextTile[]>(() => {
     const list = this.companies() ?? [];
-    return list.filter((c) => Boolean(c.name) && !this.resolveLogoUrl(c));
+    const tiles: StudioTextTile[] = [];
+
+    for (const company of list) {
+      const name = company.name?.trim();
+      if (!name || this.resolveLogoUrl(company)) continue;
+      tiles.push({
+        id: company.id,
+        name,
+        initials: this.extractInitials(name),
+        originCountry: company.origin_country?.trim() || null,
+      });
+    }
+
+    return tiles;
   });
 
   protected readonly hasContent = computed<boolean>(
@@ -67,5 +87,13 @@ export class ProductionDetails {
 
   private resolveLogoUrl(company: TmdbProductionCompanyDto): string | null {
     return this.tmdbImage.getImageUrl(company.logo_path, 'posterMedium');
+  }
+
+  private extractInitials(name: string): string {
+    const words = name.split(/[\s\-/]+/).filter(Boolean);
+    if (words.length >= 2) {
+      return `${words[0][0]}${words[1][0]}`.toUpperCase();
+    }
+    return name.slice(0, 2).toUpperCase();
   }
 }

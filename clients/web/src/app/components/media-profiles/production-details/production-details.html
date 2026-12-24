@@ -49,16 +49,17 @@
         }
 
         @if (companiesWithoutLogos().length > 0) {
-          <div class="companies-chips">
+          <div class="companies-text-list">
             @for (company of companiesWithoutLogos(); track company.id) {
-              @if (company.name; as companyName) {
-                <span class="company-chip">
-                  {{ companyName }}
-                  @if (company.origin_country; as country) {
-                    <small>({{ country }})</small>
-                  }
+              <div class="company-text-tile" [title]="company.name">
+                <span class="company-text-tile__monogram" aria-hidden="true">
+                  {{ company.initials }}
                 </span>
-              }
+                <span class="company-text-tile__name">{{ company.name }}</span>
+                @if (company.originCountry; as country) {
+                  <span class="company-text-tile__country">{{ country }}</span>
+                }
+              </div>
             }
           </div>
         }
