@@ -19,7 +19,15 @@
   font-size: clamp(1.65rem, 2.8vw, 2.15rem);
   font-weight: 800;
   letter-spacing: -0.025em;
-  color: var(--color-text-primary);
+  background: linear-gradient(
+    135deg,
+    #ffffff 0%,
+    #dfd3ff 56%,
+    var(--color-brand-purple-hover) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 .settings-subtitle {
@@ -33,10 +41,16 @@
   flex-direction: column;
   gap: 1.25rem;
   padding: 1.5rem;
-  border-radius: 1.15rem;
-  background-color: var(--color-surface);
-  border: 1px solid var(--color-border-subtle);
-  box-shadow: 0 12px 30px -18px rgba(0, 0, 0, 0.8);
+  border-radius: 1.25rem;
+  background: linear-gradient(
+    180deg,
+    rgba(38, 28, 66, 0.56) 0%,
+    rgba(26, 24, 34, 0.9) 100%
+  );
+  border: 1px solid rgba(127, 82, 255, 0.32);
+  box-shadow:
+    0 18px 40px -20px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(127, 82, 255, 0.08) inset;
 }
 
 .settings-skeleton {
@@ -51,13 +65,15 @@
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid rgba(127, 82, 255, 0.22);
 }
 
 .settings-card__title {
   margin: 0;
   font-size: 1.2rem;
   font-weight: 700;
-  color: var(--color-text-primary);
+  color: #f3eeff;
 }
 
 .settings-card__desc {
@@ -72,10 +88,10 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.85rem;
-  padding: 0.85rem 1rem;
-  border-radius: 0.85rem;
-  background-color: var(--color-elevated);
-  border: 1px solid var(--color-border-subtle);
+  padding: 0.9rem 1.05rem;
+  border-radius: 0.9rem;
+  background-color: rgba(18, 15, 30, 0.72);
+  border: 1px solid rgba(127, 82, 255, 0.26);
 }
 
 .email-row__info {
@@ -181,9 +197,33 @@
   cursor: pointer;
 }
 
-.year-stepper-btn:hover {
+.settings-card .field-label {
+  color: #d6c8ff;
+}
+
+.settings-card .field-input {
+  background-color: rgba(16, 14, 26, 0.78);
+  border-color: rgba(127, 82, 255, 0.26);
+}
+
+.settings-card .field-input:hover:not(:disabled) {
+  border-color: rgba(127, 82, 255, 0.5);
+}
+
+.settings-card .field-input:focus {
+  background-color: rgba(20, 17, 34, 0.94);
+  border-color: var(--color-brand-purple-hover);
+  box-shadow: 0 0 0 3px rgba(127, 82, 255, 0.24);
+}
+
+.settings-card .field-select option {
+  background-color: #1c182c;
   color: var(--color-text-primary);
-  background-color: rgba(255, 255, 255, 0.08);
+}
+
+.year-stepper-btn:hover {
+  color: #ede5ff;
+  background-color: rgba(127, 82, 255, 0.24);
 }
 
 .preferences-group {
@@ -197,21 +237,22 @@
   align-items: center;
   justify-content: space-between;
   gap: 0.85rem;
-  padding: 0.8rem 0.95rem;
-  border-radius: 0.75rem;
-  border: 1.5px solid var(--color-border-subtle);
-  background-color: var(--color-elevated);
+  padding: 0.85rem 1rem;
+  border-radius: 0.85rem;
+  border: 1.5px solid rgba(127, 82, 255, 0.24);
+  background-color: rgba(18, 15, 30, 0.7);
   cursor: pointer;
   transition: border-color 160ms ease, background-color 160ms ease;
 }
 
 .toggle-card:hover {
-  border-color: rgba(127, 82, 255, 0.45);
+  border-color: rgba(127, 82, 255, 0.52);
+  background-color: rgba(34, 24, 62, 0.52);
 }
 
 .toggle-card:has(.toggle-input:checked) {
-  border-color: rgba(127, 82, 255, 0.65);
-  background-color: rgba(127, 82, 255, 0.08);
+  border-color: rgba(127, 82, 255, 0.68);
+  background-color: rgba(127, 82, 255, 0.14);
 }
 
 .toggle-copy {
@@ -310,9 +351,9 @@
   align-items: flex-start;
   gap: 0.85rem;
   padding: 1rem;
-  border-radius: 0.85rem;
-  background-color: var(--color-elevated);
-  border: 1px solid var(--color-border-subtle);
+  border-radius: 0.9rem;
+  background-color: rgba(18, 15, 30, 0.72);
+  border: 1px solid rgba(127, 82, 255, 0.26);
 }
 
 .passwordless-box__text {
