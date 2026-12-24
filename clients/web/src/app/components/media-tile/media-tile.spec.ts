@@ -55,4 +55,21 @@ describe('MediaTile', () => {
     component.goToProfile();
     expect(navigateSpy).toHaveBeenLastCalledWith(['/person', 287]);
   });
+
+  it('should emit watchlistToggle without navigating when clicking the watchlist button', async () => {
+    const navigateSpy = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const toggleSpy = vi.fn();
+    component.watchlistToggle.subscribe(toggleSpy);
+
+    fixture.componentRef.setInput('showWatchlistAction', true);
+    fixture.componentRef.setInput('inWatchlist', false);
+    await fixture.whenStable();
+
+    const btn: HTMLButtonElement = fixture.nativeElement.querySelector('.media-tile__watchlist-btn');
+    expect(btn).toBeTruthy();
+
+    btn.click();
+    expect(toggleSpy).toHaveBeenCalledTimes(1);
+    expect(navigateSpy).not.toHaveBeenCalled();
+  });
 });

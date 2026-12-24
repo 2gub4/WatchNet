@@ -13,6 +13,10 @@
         [media]="item"
         [mediaType]="mediaType()"
         [priority]="idx < 6"
+        [showWatchlistAction]="showWatchlistOnTiles()"
+        [inWatchlist]="isInWatchlist(item.id)"
+        [watchlistPending]="isWatchlistPending(item.id)"
+        (watchlistToggle)="toggleWatchlist(item)"
       />
     }
   </div>

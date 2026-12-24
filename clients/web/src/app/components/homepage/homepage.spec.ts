@@ -1,8 +1,10 @@
 import { provideHttpClient } from '@angular/common/http';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { MediaType } from '@models';
 import { MediaFeedService } from '@shared/media-feed-service';
+import { WatchlistService } from '@shared/watchlist.service';
 import { Homepage } from './homepage';
 
 describe('Homepage', () => {
@@ -16,12 +18,20 @@ describe('Homepage', () => {
       loadNextPage: vi.fn().mockResolvedValue(undefined),
     };
 
+    const watchlistMock = {
+      canUseWatchlist: signal(false),
+      isInWatchlist: vi.fn().mockReturnValue(false),
+      isPending: vi.fn().mockReturnValue(false),
+      toggle: vi.fn().mockResolvedValue(undefined),
+    };
+
     await TestBed.configureTestingModule({
       imports: [Homepage],
       providers: [
         provideHttpClient(),
         provideRouter([]),
         { provide: MediaFeedService, useValue: feedMock },
+        { provide: WatchlistService, useValue: watchlistMock },
       ],
     }).compileComponents();
 

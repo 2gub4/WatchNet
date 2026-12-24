@@ -39,6 +39,65 @@
   transform: scale(1.06);
 }
 
+.media-tile__watchlist-btn {
+  position: absolute;
+  top: 0.6rem;
+  right: 0.6rem;
+  z-index: 3;
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(127, 82, 255, 0.55);
+  background: rgba(20, 16, 36, 0.86);
+  color: #e4daff;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-4px) scale(0.92);
+  pointer-events: none;
+  transition:
+    opacity 180ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+.media-tile:hover .media-tile__watchlist-btn,
+.media-tile:focus-within .media-tile__watchlist-btn,
+.media-tile__watchlist-btn.is-active {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.media-tile__watchlist-btn:hover:not(:disabled) {
+  background: rgba(127, 82, 255, 0.42);
+  border-color: var(--color-brand-purple-hover);
+  color: #ffffff;
+  transform: scale(1.08);
+}
+
+.media-tile__watchlist-btn.is-active {
+  background: linear-gradient(135deg, var(--color-brand-purple) 0%, #663be8 100%);
+  border-color: #b79dff;
+  color: #ffffff;
+}
+
+.media-tile__watchlist-btn.is-active:hover:not(:disabled) {
+  background: rgba(244, 67, 54, 0.88);
+  border-color: #ff8a80;
+}
+
+.media-tile__watchlist-btn:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
 .media-tile__overlay {
   pointer-events: none;
   position: absolute;
@@ -85,14 +144,16 @@
 @media (prefers-reduced-motion: reduce) {
   .media-tile,
   .media-tile__poster,
-  .media-tile__overlay {
+  .media-tile__overlay,
+  .media-tile__watchlist-btn {
     transition: none;
   }
 
   .media-tile:hover,
   .media-tile:focus-visible,
   .media-tile:hover .media-tile__poster,
-  .media-tile:focus-visible .media-tile__poster {
+  .media-tile:focus-visible .media-tile__poster,
+  .media-tile__watchlist-btn:hover:not(:disabled) {
     transform: none;
   }
 }

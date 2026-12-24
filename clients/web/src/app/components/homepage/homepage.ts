@@ -12,12 +12,14 @@ import {
   CategoryFilterOption,
   FeedCategory,
   MediaType,
+  TmdbMediaPreviewDto,
   getCategoriesForMediaType,
   resolveCategoryForMediaType,
 } from '@models';
 import { InfiniteScroll } from '@shared/directives/infinite-scroll.directive';
 import { MediaFeedService } from '@shared/media-feed-service';
 import { NavigationContextService } from '@shared/navigation-context.service';
+import { WatchlistService } from '@shared/watchlist.service';
 
 export type {
   CategoryFilterOption,
@@ -36,6 +38,7 @@ export type {
 export class Homepage {
   private readonly mediaFeed = inject(MediaFeedService);
   private readonly navContext = inject(NavigationContextService);
+  private readonly watchlist = inject(WatchlistService);
 
   readonly mediaType = input.required<MediaType>();
   readonly categoryParam = input<string | undefined>(undefined, { alias: 'category' });
@@ -66,6 +69,10 @@ export class Homepage {
 
   protected readonly isToolbarDocked = this.navContext.isScrolled;
 
+  protected readonly showWatchlistOnTiles = computed<boolean>(
+    () => this.watchlist.canUseWatchlist() && this.mediaType() !== MediaType.Person,
+  );
+
   protected readonly canLoadMore = computed(() => {
     const state = this.feed();
     return (
@@ -85,5 +92,17 @@ export class Homepage {
 
   protected loadMore(): void {
     void this.mediaFeed.loadNextPage(this.endpoint());
+  }
+
+  protected isInWatchlist(tmdbId: number): boolean {
+    return this.watchlist.isInWatchlist(this.mediaType(), tmdbId);
+  }
+
+  protected isWatchlistPending(tmdbId: number): boolean {
+    return this.watchlist.isPending(this.mediaType(), tmdbId);
+  }
+
+  protected toggleWatchlist(item: TmdbMediaPreviewDto): void {
+    void this.watchlist.toggle(item, this.mediaType());
   }
 }
