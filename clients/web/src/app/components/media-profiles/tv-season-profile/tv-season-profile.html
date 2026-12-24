@@ -56,7 +56,10 @@
         <div class="hero-backdrop__scrim"></div>
       </div>
 
-      <div class="hero-content">
+      <div
+        class="hero-content"
+        [class.hero-content--with-actions]="!isVisitor() && !!safeStreamingLink()"
+      >
         <div class="hero-poster-wrap">
           <img
             [ngSrc]="posterUrl()"
@@ -92,6 +95,42 @@
             <p class="season-hero-overview">{{ overview }}</p>
           }
         </div>
+
+        @if (!isVisitor() && safeStreamingLink(); as streamUrl) {
+          <div
+            class="hero-side-actions hero-side-actions--season"
+            [class.wn-locked-tooltip]="isLimited()"
+            [class.wn-locked-tooltip--right]="isLimited()"
+            [attr.data-tooltip]="isLimited() ? limitedTooltip : null"
+            [attr.title]="isLimited() ? limitedTooltip : null"
+          >
+            @if (isConfirmed()) {
+              <a
+                [href]="streamUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="play-source-btn play-source-btn--season wn-btn-primary"
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.85-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14Z" />
+                </svg>
+                <span>Obejrzyj</span>
+              </a>
+            } @else {
+              <button
+                type="button"
+                class="play-source-btn play-source-btn--season play-source-btn--locked"
+                disabled
+                [title]="limitedTooltip"
+              >
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true">
+                  <path d="M8 5.14v13.72a1 1 0 0 0 1.53.85l10.85-6.86a1 1 0 0 0 0-1.7L9.53 4.29A1 1 0 0 0 8 5.14Z" />
+                </svg>
+                <span>Obejrzyj</span>
+              </button>
+            }
+          </div>
+        }
       </div>
     </header>
 

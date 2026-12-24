@@ -10,7 +10,8 @@ import {
 } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { environment } from '@env/environment';
-import { TmdbCastMemberDto, TmdbTvEpisodeDto, TmdbTvSeasonDto } from '@models';
+import { TmdbCastMemberDto, TmdbTvEpisodeDto, TmdbTvSeasonDto, TvSeasonProfileDto } from '@models';
+import { CurrentUserService } from '@shared/current-user.service';
 import { TmdbImageService } from '@shared/tmdb-image.service';
 import { CastMemberTile } from '../cast-member-tile/cast-member-tile';
 import {
@@ -19,17 +20,20 @@ import {
 } from '../production-details/production-details';
 import {
   DEFAULT_CAST_PREVIEW_LIMIT,
+  LIMITED_ACCOUNT_TOOLTIP,
   extractYear,
   formatEpisodeCode,
   formatIsoDate,
   formatPolishPlural,
   formatRuntimeMinutes,
+  sanitizeExternalUrl,
 } from '../profile.utils';
 
 interface SeasonNavigationState {
   readonly seriesName?: string;
   readonly seriesPosterPath?: string | null;
   readonly seriesBackdropPath?: string | null;
+  readonly streamingLink?: string | null;
 }
 
 const INITIAL_EPISODES_LIMIT = 12;
@@ -53,13 +57,21 @@ const INITIAL_EPISODES_LIMIT = 12;
 export class TvSeasonProfile {
   private readonly router = inject(Router);
   private readonly tmdbImage = inject(TmdbImageService);
+  private readonly currentUser = inject(CurrentUserService);
 
   private readonly navState = this.readNavigationState();
 
   readonly id = input<number, unknown>(0, { transform: numberAttribute });
   readonly seasonNumber = input<number, unknown>(-1, { transform: numberAttribute });
 
-  readonly seasonData = httpResource<TmdbTvSeasonDto>(() => {
+  protected readonly limitedTooltip = LIMITED_ACCOUNT_TOOLTIP;
+
+  readonly userType = this.currentUser.userType;
+  readonly isVisitor = computed<boolean>(() => this.userType() === 'visitor');
+  readonly isLimited = computed<boolean>(() => this.userType() === 'limited');
+  readonly isConfirmed = computed<boolean>(() => this.userType() === 'confirmed');
+
+  readonly seasonData = httpResource<TvSeasonProfileDto>(() => {
     const seriesId = this.id();
     const seasonNum = this.seasonNumber();
     return seriesId > 0 && seasonNum >= 0
@@ -68,7 +80,13 @@ export class TvSeasonProfile {
   });
 
   readonly details = computed<TmdbTvSeasonDto | null>(
-    () => this.seasonData.value() ?? null,
+    () => this.seasonData.value()?.details ?? null,
+  );
+
+  readonly safeStreamingLink = computed<string | null>(() =>
+    sanitizeExternalUrl(
+      this.seasonData.value()?.streamingLink ?? this.navState.streamingLink ?? null,
+    ),
   );
 
   readonly isEpisodesExpanded = linkedSignal({

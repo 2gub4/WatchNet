@@ -1,10 +1,12 @@
 import { PRECONNECT_CHECK_BLOCKLIST } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { environment } from '@env/environment';
-import { TmdbTvSeasonDto } from '@models';
+import { TmdbTvSeasonDto, TvSeasonProfileDto, UserType } from '@models';
+import { CurrentUserService } from '@shared/current-user.service';
 import { TvSeasonProfile } from './tv-season-profile';
 
 const MOCK_SEASON: TmdbTvSeasonDto = {
@@ -45,18 +47,27 @@ const MOCK_SEASON: TmdbTvSeasonDto = {
   },
 };
 
+const MOCK_SEASON_PROFILE: TvSeasonProfileDto = {
+  details: MOCK_SEASON,
+  streamingLink: 'https://example.com/tv/1396-breaking-bad?streaming=true',
+};
+
 describe('TvSeasonProfile', () => {
   let component: TvSeasonProfile;
   let fixture: ComponentFixture<TvSeasonProfile>;
   let httpTesting: HttpTestingController;
+  const mockUserType = signal<UserType>('visitor');
 
   beforeEach(async () => {
+    mockUserType.set('visitor');
+
     await TestBed.configureTestingModule({
       imports: [TvSeasonProfile],
       providers: [
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        { provide: CurrentUserService, useValue: { userType: mockUserType } },
         { provide: PRECONNECT_CHECK_BLOCKLIST, useValue: ['https://image.tmdb.org'] },
       ],
     }).compileComponents();
@@ -69,7 +80,7 @@ describe('TvSeasonProfile', () => {
     TestBed.tick();
 
     const req = httpTesting.expectOne(`${environment.apiUrl}/tv-series/1396/seasons/1`);
-    req.flush(MOCK_SEASON);
+    req.flush(MOCK_SEASON_PROFILE);
     await fixture.whenStable();
   });
 
@@ -77,7 +88,7 @@ describe('TvSeasonProfile', () => {
     httpTesting.verify();
   });
 
-  it('should render read-only season preview with episodes and without rating or list controls', () => {
+  it('should render season preview, hide watch button for visitors, and show watch link for confirmed users', async () => {
     const el: HTMLElement = fixture.nativeElement;
     expect(component).toBeTruthy();
     expect(el.querySelector('.hero-title')?.textContent?.trim()).toBe('Sezon 1');
@@ -85,6 +96,13 @@ describe('TvSeasonProfile', () => {
     expect(el.querySelectorAll('.episode-card').length).toBe(2);
 
     expect(el.querySelector('wn-rating')).toBeNull();
-    expect(el.querySelector('.hero-side-actions')).toBeNull();
+    expect(el.querySelector('.play-source-btn')).toBeNull();
+
+    mockUserType.set('confirmed');
+    await fixture.whenStable();
+
+    const watchLink = el.querySelector<HTMLAnchorElement>('a.play-source-btn');
+    expect(watchLink).toBeTruthy();
+    expect(watchLink?.getAttribute('href')).toBe(MOCK_SEASON_PROFILE.streamingLink);
   });
 });

@@ -208,6 +208,20 @@
   font-style: italic;
 }
 
+.hero-side-actions--season {
+  align-self: flex-end;
+}
+
+.play-source-btn--season {
+  margin-top: 0;
+}
+
+@media (max-width: 960px) {
+  .hero-side-actions--season {
+    align-self: center;
+  }
+}
+
 @media (max-width: 680px) {
   .episode-card {
     grid-template-columns: 1fr;
