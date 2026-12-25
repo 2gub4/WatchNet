@@ -72,6 +72,9 @@ export class RegisterForm {
         nonNullable: true,
         validators: [Validators.required],
       }),
+      subscribesNewsletter: new FormControl<boolean>(false, {
+        nonNullable: true,
+      }),
     },
     { validators: [passwordsMatchValidator('password', 'repeatPassword')] },
   );
@@ -111,6 +114,7 @@ export class RegisterForm {
       email: this.registerForm.controls.email.value.trim(),
       username: this.registerForm.controls.username.value.trim(),
       password: this.registerForm.controls.password.value,
+      subscribesNewsletter: this.registerForm.controls.subscribesNewsletter.value,
     } satisfies RegistrationRequest;
 
     this.authService
