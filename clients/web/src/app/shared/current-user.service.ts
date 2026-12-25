@@ -50,9 +50,13 @@ export class CurrentUserService {
   readonly userType = computed<UserType>(() => {
     if (!this.authService.isAuthenticated()) return 'visitor';
     const info = this.user()?.userInfo;
-    if (!info) return 'confirmed';
+    if (!info) return 'limited';
     return info.emailConfirmed ? 'confirmed' : 'limited';
   });
+
+  readonly isVisitor = computed<boolean>(() => this.userType() === 'visitor');
+  readonly isLimited = computed<boolean>(() => this.userType() === 'limited');
+  readonly isConfirmed = computed<boolean>(() => this.userType() === 'confirmed');
 
   readonly isLoading = this.#userRes.isLoading;
   readonly error = this.#userRes.error;
