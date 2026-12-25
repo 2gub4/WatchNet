@@ -55,6 +55,51 @@
   border-color: var(--color-border-subtle);
 }
 
+.activation-status {
+  display: flex;
+  flex-direction: column;
+}
+
+.activation-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 3.35rem;
+  height: 3.35rem;
+  margin-bottom: 1.1rem;
+  border-radius: 9999px;
+}
+
+.activation-icon--success {
+  background-color: rgba(30, 215, 96, 0.14);
+  border: 1.5px solid rgba(30, 215, 96, 0.42);
+  color: #4ade80;
+}
+
+.activation-icon--error {
+  background-color: rgba(244, 67, 54, 0.14);
+  border: 1.5px solid rgba(244, 67, 54, 0.42);
+  color: #ff8a80;
+}
+
+.activation-header {
+  margin-bottom: 1.35rem;
+}
+
+.activation-success-banner {
+  padding: 0.8rem 0.95rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(30, 215, 96, 0.4);
+  background-color: rgba(30, 215, 96, 0.12);
+  color: #86efac;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.activation-footer {
+  margin-top: 1.15rem;
+}
+
 @keyframes wn-modal-fade {
   from {
     opacity: 0;

@@ -30,6 +30,128 @@
         @case ('account-completion') {
           <wn-account-completion-form />
         }
+        @case ('email-confirmed') {
+          <div class="activation-status">
+            <div class="activation-icon activation-icon--success" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+
+            <div class="auth-header activation-header">
+              <h1 class="auth-title">
+                {{
+                  service.activationAlreadyConfirmed()
+                    ? 'Adres e-mail jest już potwierdzony'
+                    : 'Konto zostało aktywowane!'
+                }}
+              </h1>
+              <p class="auth-subtitle">
+                Masz teraz pełny dostęp do oceniania produkcji oraz zarządzania swoimi listami w WatchNet.
+              </p>
+            </div>
+
+            @if (service.isUserAuthenticated()) {
+              <button
+                type="button"
+                class="submit-btn wn-btn-primary"
+                (click)="service.close()"
+              >
+                Przejdź do WatchNet
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="submit-btn wn-btn-primary"
+                (click)="service.switchMode('login')"
+              >
+                Zaloguj się
+              </button>
+            }
+          </div>
+        }
+        @case ('email-confirmation-failed') {
+          <div class="activation-status">
+            <div class="activation-icon activation-icon--error" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+            </div>
+
+            <div class="auth-header activation-header">
+              <h1 class="auth-title">Nie udało się aktywować konta</h1>
+              <p class="auth-subtitle">
+                Link aktywacyjny wygasł lub jest nieprawidłowy. Wyślij nową wiadomość aktywacyjną na swój adres e-mail.
+              </p>
+            </div>
+
+            @if (resendSuccess()) {
+              <div class="activation-success-banner" role="status">
+                Jeśli konto wymaga aktywacji, wysłaliśmy nowy link na podany adres e-mail. Sprawdź swoją skrzynkę.
+              </div>
+            } @else {
+              <form class="auth-form" (submit)="onResendActivation($event)" novalidate>
+                <div class="form-field">
+                  <label class="field-label" for="wn-resend-activation-email">Adres e-mail</label>
+                  <input
+                    id="wn-resend-activation-email"
+                    type="email"
+                    name="email"
+                    [formControl]="resendEmailCtrl"
+                    autocomplete="email"
+                    placeholder="Wpisz swój adres e-mail"
+                    class="field-input"
+                    [class.is-invalid]="hasResendEmailError()"
+                    [attr.aria-invalid]="hasResendEmailError()"
+                  />
+                  @if (hasResendEmailError()) {
+                    <div class="field-errors" role="alert">
+                      @if (resendEmailCtrl.hasError('required') || resendEmailCtrl.hasError('whitespace')) {
+                        <p class="field-error">Adres e-mail jest wymagany.</p>
+                      } @else if (resendEmailCtrl.hasError('email')) {
+                        <p class="field-error">Podaj poprawny adres e-mail.</p>
+                      }
+                      @if (resendEmailCtrl.hasError('maxlength')) {
+                        <p class="field-error">
+                          Maksymalna długość to {{ constraints.emailMaxLength }} znaków.
+                        </p>
+                      }
+                    </div>
+                  }
+                </div>
+
+                @if (resendError(); as errMsg) {
+                  <div class="auth-form-error" role="alert">
+                    {{ errMsg }}
+                  </div>
+                }
+
+                <button
+                  type="submit"
+                  class="submit-btn wn-btn-primary"
+                  [disabled]="resendingActivation()"
+                  [attr.aria-busy]="resendingActivation()"
+                >
+                  {{ resendingActivation() ? 'Wysyłanie…' : 'Wyślij link aktywacyjny ponownie' }}
+                </button>
+              </form>
+            }
+
+            <div class="auth-footer activation-footer">
+              @if (service.isUserAuthenticated()) {
+                <button type="button" class="auth-link-btn" (click)="service.close()">
+                  Zamknij okno
+                </button>
+              } @else {
+                <button type="button" class="auth-link-btn" (click)="service.switchMode('login')">
+                  ← Przejdź do logowania
+                </button>
+              }
+            </div>
+          </div>
+        }
       }
     </div>
   </div>
