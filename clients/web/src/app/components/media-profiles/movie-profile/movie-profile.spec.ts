@@ -1,10 +1,12 @@
 import { PRECONNECT_CHECK_BLOCKLIST } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { environment } from '@env/environment';
-import { RatingCriterion } from '@models';
+import { RatingCriterion, UserType } from '@models';
+import { CurrentUserService } from '@shared/current-user.service';
 import { MovieProfile } from './movie-profile';
 import { MOCK_MOVIE_PROFILE_RESPONSE } from './movie-profile.mock';
 
@@ -12,14 +14,25 @@ describe('MovieProfile', () => {
   let component: MovieProfile;
   let fixture: ComponentFixture<MovieProfile>;
   let httpTesting: HttpTestingController;
+  const mockUserType = signal<UserType>('confirmed');
+  const mockCurrentUser = {
+    userType: mockUserType,
+    isVisitor: computed(() => mockUserType() === 'visitor'),
+    isLimited: computed(() => mockUserType() === 'limited'),
+    isConfirmed: computed(() => mockUserType() === 'confirmed'),
+    username: signal<string | null>('jakub_dev'),
+  };
 
   beforeEach(async () => {
+    mockUserType.set('confirmed');
+
     await TestBed.configureTestingModule({
       imports: [MovieProfile],
       providers: [
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        { provide: CurrentUserService, useValue: mockCurrentUser },
         { provide: PRECONNECT_CHECK_BLOCKLIST, useValue: ['https://image.tmdb.org'] },
       ],
     }).compileComponents();
@@ -70,12 +83,12 @@ describe('MovieProfile', () => {
     const el: HTMLElement = fixture.nativeElement;
     expect(el.querySelector('.hero-side-actions')).toBeTruthy();
 
-    component.setUserType('visitor');
+    mockUserType.set('visitor');
     await fixture.whenStable();
     expect(el.querySelector('.hero-side-actions')).toBeNull();
     expect(el.querySelector('.opinion-box')).toBeNull();
 
-    component.setUserType('limited');
+    mockUserType.set('limited');
     await fixture.whenStable();
     const heroActions = el.querySelector('.hero-side-actions');
     const opinionBox = el.querySelector('.opinion-box');

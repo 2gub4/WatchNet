@@ -22,6 +22,7 @@ import {
   getMediaProfileRoute,
   parseMediaType,
 } from '@models';
+import { CurrentUserService } from '@shared/current-user.service';
 import { TmdbImageService } from '@shared/tmdb-image.service';
 import { MediaTile } from '../../media-tile/media-tile';
 import {
@@ -30,8 +31,6 @@ import {
 } from '../production-details/production-details';
 import {
   LIMITED_ACCOUNT_TOOLTIP,
-  USER_TYPES,
-  UserType,
   calculateAge,
   extractYear,
   formatIsoDate,
@@ -105,12 +104,15 @@ const LATIN_SCRIPT_PATTERN = /^[\p{Script=Latin}\p{Number}\s.'’"(),-]+$/u;
 })
 export class PersonProfile {
   private readonly tmdbImage = inject(TmdbImageService);
+  private readonly currentUser = inject(CurrentUserService);
 
   readonly id = input<number, unknown>(0, { transform: numberAttribute });
   readonly mediaType = input<MediaType>(MediaType.Person);
 
-  protected readonly userTypes: readonly UserType[] = USER_TYPES;
-  readonly userType = signal<UserType>('confirmed');
+  readonly userType = this.currentUser.userType;
+  readonly isVisitor = this.currentUser.isVisitor;
+  readonly isLimited = this.currentUser.isLimited;
+  readonly isConfirmed = this.currentUser.isConfirmed;
 
   protected readonly limitedTooltip = LIMITED_ACCOUNT_TOOLTIP;
 
@@ -148,10 +150,6 @@ export class PersonProfile {
     source: this.id,
     computation: () => false,
   });
-
-  readonly isVisitor = computed<boolean>(() => this.userType() === 'visitor');
-  readonly isLimited = computed<boolean>(() => this.userType() === 'limited');
-  readonly isConfirmed = computed<boolean>(() => this.userType() === 'confirmed');
 
   readonly personName = computed<string>(
     () => this.details()?.name?.trim() || 'Nieznana osoba',
@@ -504,10 +502,6 @@ export class PersonProfile {
 
     return facts;
   });
-
-  setUserType(type: UserType): void {
-    this.userType.set(type);
-  }
 
   setCreditsSort(mode: PersonCreditsSortMode): void {
     this.creditsSort.set(mode);

@@ -7,7 +7,6 @@ import {
   input,
   linkedSignal,
   numberAttribute,
-  signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { environment } from '@env/environment';
@@ -32,8 +31,6 @@ import {
   LIMITED_ACCOUNT_TOOLTIP,
   MISSING_RATING_TOOLTIP,
   SYSTEM_LIST_IDS,
-  USER_TYPES,
-  UserType,
   extractYear,
   formatIsoDate,
   formatPolishNumber,
@@ -49,8 +46,7 @@ import {
   WatchNetRatingSummary,
 } from '../ratings-summary/ratings-summary';
 import { WatchProviders } from '../watch-providers/watch-providers';
-
-export type { UserType };
+import { CurrentUserService } from '@shared/current-user.service';
 
 @Component({
   imports: [
@@ -74,12 +70,15 @@ export type { UserType };
 })
 export class MovieProfile {
   private readonly tmdbImage = inject(TmdbImageService);
+  private readonly currentUser = inject(CurrentUserService);
 
   readonly id = input<number, unknown>(0, { transform: numberAttribute });
   readonly mediaType = input<MediaType>(MediaType.Movie);
 
-  protected readonly userTypes: readonly UserType[] = USER_TYPES;
-  readonly userType = signal<UserType>('confirmed');
+  readonly userType = this.currentUser.userType;
+  readonly isVisitor = this.currentUser.isVisitor;
+  readonly isLimited = this.currentUser.isLimited;
+  readonly isConfirmed = this.currentUser.isConfirmed;
 
   protected readonly limitedTooltip = LIMITED_ACCOUNT_TOOLTIP;
   protected readonly missingRatingTooltip = MISSING_RATING_TOOLTIP;
@@ -114,10 +113,6 @@ export class MovieProfile {
   });
 
   readonly isOpinionEditorOpen = linkedSignal<boolean>(() => this.userRating() === null);
-
-  readonly isVisitor = computed<boolean>(() => this.userType() === 'visitor');
-  readonly isLimited = computed<boolean>(() => this.userType() === 'limited');
-  readonly isConfirmed = computed<boolean>(() => this.userType() === 'confirmed');
 
   readonly shouldShowOpinionBox = computed<boolean>(() => {
     if (this.isVisitor()) return false;
@@ -317,10 +312,6 @@ export class MovieProfile {
     this.isCastExpanded.update((open) => !open);
   }
 
-  setUserType(type: UserType): void {
-    this.userType.set(type);
-  }
-
   reloadProfile(): void {
     this.profileData.reload();
   }
@@ -343,7 +334,7 @@ export class MovieProfile {
 
     this.userRating.set({
       id: existing?.id ?? 999,
-      userName: existing?.userName ?? 'jakub_dev',
+      userName: existing?.userName ?? this.currentUser.username() ?? '',
       overallScore: payload.overallScore,
       comment: payload.comment ?? null,
       createdAt: existing?.createdAt ?? nowIso,

@@ -67,9 +67,9 @@ export class TvSeasonProfile {
   protected readonly limitedTooltip = LIMITED_ACCOUNT_TOOLTIP;
 
   readonly userType = this.currentUser.userType;
-  readonly isVisitor = computed<boolean>(() => this.userType() === 'visitor');
-  readonly isLimited = computed<boolean>(() => this.userType() === 'limited');
-  readonly isConfirmed = computed<boolean>(() => this.userType() === 'confirmed');
+  readonly isVisitor = this.currentUser.isVisitor;
+  readonly isLimited = this.currentUser.isLimited;
+  readonly isConfirmed = this.currentUser.isConfirmed;
 
   readonly seasonData = httpResource<TvSeasonProfileDto>(() => {
     const seriesId = this.id();

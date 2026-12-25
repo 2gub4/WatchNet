@@ -1,10 +1,12 @@
 import { PRECONNECT_CHECK_BLOCKLIST } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { environment } from '@env/environment';
-import { Gender, TvSeriesProfileDto } from '@models';
+import { Gender, TvSeriesProfileDto, UserType } from '@models';
+import { CurrentUserService } from '@shared/current-user.service';
 import { TvProfile } from './tv-profile';
 
 const MOCK_TV_PROFILE: TvSeriesProfileDto = {
@@ -102,14 +104,25 @@ describe('TvProfile', () => {
   let component: TvProfile;
   let fixture: ComponentFixture<TvProfile>;
   let httpTesting: HttpTestingController;
+  const mockUserType = signal<UserType>('confirmed');
+  const mockCurrentUser = {
+    userType: mockUserType,
+    isVisitor: computed(() => mockUserType() === 'visitor'),
+    isLimited: computed(() => mockUserType() === 'limited'),
+    isConfirmed: computed(() => mockUserType() === 'confirmed'),
+    username: signal<string | null>('jakub_dev'),
+  };
 
   beforeEach(async () => {
+    mockUserType.set('confirmed');
+
     await TestBed.configureTestingModule({
       imports: [TvProfile],
       providers: [
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        { provide: CurrentUserService, useValue: mockCurrentUser },
         { provide: PRECONNECT_CHECK_BLOCKLIST, useValue: ['https://image.tmdb.org'] },
       ],
     }).compileComponents();
@@ -149,5 +162,22 @@ describe('TvProfile', () => {
     expect(el.querySelectorAll('wn-tv-season-tile').length).toBe(2);
     expect(el.querySelectorAll('wn-cast-member-tile').length).toBe(1);
     expect(component.isFavorite()).toBe(true);
+  });
+
+  it('should adapt actions and opinion box visibility to CurrentUserService userType', async () => {
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.hero-side-actions')).toBeTruthy();
+
+    mockUserType.set('visitor');
+    await fixture.whenStable();
+    expect(el.querySelector('.hero-side-actions')).toBeNull();
+    expect(el.querySelector('wn-rating')).toBeNull();
+
+    mockUserType.set('limited');
+    await fixture.whenStable();
+    expect(el.querySelector('.hero-side-actions')?.getAttribute('data-tooltip')).toContain(
+      'Potwierdź adres e-mail',
+    );
+    expect(el.querySelector('.opinion-box')?.classList.contains('opinion-box--locked')).toBe(true);
   });
 });

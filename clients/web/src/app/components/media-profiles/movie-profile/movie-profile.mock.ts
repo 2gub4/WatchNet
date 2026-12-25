@@ -1,7 +1,5 @@
 import { Gender, MovieProfileDto, RatingCriterion } from '@models';
 
-export const MOCK_MOVIE_AGE_RATING: string | null = 'PG · 12+';
-
 export const MOCK_MOVIE_PROFILE_RESPONSE: MovieProfileDto = {
   details: {
     id: 11,

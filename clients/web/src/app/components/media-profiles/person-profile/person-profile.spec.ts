@@ -1,10 +1,12 @@
 import { PRECONNECT_CHECK_BLOCKLIST } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { environment } from '@env/environment';
-import { Gender, PersonProfileDto } from '@models';
+import { Gender, PersonProfileDto, UserType } from '@models';
+import { CurrentUserService } from '@shared/current-user.service';
 import { PersonProfile } from './person-profile';
 
 const MOCK_PERSON_PROFILE: PersonProfileDto = {
@@ -68,14 +70,24 @@ describe('PersonProfile', () => {
   let component: PersonProfile;
   let fixture: ComponentFixture<PersonProfile>;
   let httpTesting: HttpTestingController;
+  const mockUserType = signal<UserType>('confirmed');
+  const mockCurrentUser = {
+    userType: mockUserType,
+    isVisitor: computed(() => mockUserType() === 'visitor'),
+    isLimited: computed(() => mockUserType() === 'limited'),
+    isConfirmed: computed(() => mockUserType() === 'confirmed'),
+  };
 
   beforeEach(async () => {
+    mockUserType.set('confirmed');
+
     await TestBed.configureTestingModule({
       imports: [PersonProfile],
       providers: [
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
+        { provide: CurrentUserService, useValue: mockCurrentUser },
         { provide: PRECONNECT_CHECK_BLOCKLIST, useValue: ['https://image.tmdb.org'] },
       ],
     }).compileComponents();
@@ -292,5 +304,22 @@ describe('PersonProfile', () => {
     component.toggleMoviesExpanded();
     await fixture.whenStable();
     expect(component.visibleMovieCredits().length).toBe(36);
+  });
+
+  it('should hide follow action for visitor and lock it for limited accounts', async () => {
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.person-follow-btn')).toBeTruthy();
+
+    mockUserType.set('visitor');
+    await fixture.whenStable();
+    expect(el.querySelector('.hero-side-actions')).toBeNull();
+
+    mockUserType.set('limited');
+    await fixture.whenStable();
+    const followBtn = el.querySelector<HTMLButtonElement>('.person-follow-btn');
+    expect(followBtn?.disabled).toBe(true);
+    expect(el.querySelector('.hero-side-actions')?.getAttribute('data-tooltip')).toContain(
+      'Potwierdź adres e-mail',
+    );
   });
 });

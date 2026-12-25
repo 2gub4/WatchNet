@@ -1,7 +1,7 @@
 import { PRECONNECT_CHECK_BLOCKLIST } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { signal } from '@angular/core';
+import { computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { environment } from '@env/environment';
@@ -57,6 +57,12 @@ describe('TvSeasonProfile', () => {
   let fixture: ComponentFixture<TvSeasonProfile>;
   let httpTesting: HttpTestingController;
   const mockUserType = signal<UserType>('visitor');
+  const mockCurrentUser = {
+    userType: mockUserType,
+    isVisitor: computed(() => mockUserType() === 'visitor'),
+    isLimited: computed(() => mockUserType() === 'limited'),
+    isConfirmed: computed(() => mockUserType() === 'confirmed'),
+  };
 
   beforeEach(async () => {
     mockUserType.set('visitor');
@@ -67,7 +73,7 @@ describe('TvSeasonProfile', () => {
         provideRouter([]),
         provideHttpClient(),
         provideHttpClientTesting(),
-        { provide: CurrentUserService, useValue: { userType: mockUserType } },
+        { provide: CurrentUserService, useValue: mockCurrentUser },
         { provide: PRECONNECT_CHECK_BLOCKLIST, useValue: ['https://image.tmdb.org'] },
       ],
     }).compileComponents();

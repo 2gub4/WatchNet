@@ -1,9 +1,5 @@
 import { Gender } from '@models';
 
-export type UserType = 'visitor' | 'limited' | 'confirmed';
-
-export const USER_TYPES: readonly UserType[] = ['visitor', 'limited', 'confirmed'];
-
 export const SYSTEM_LIST_IDS = {
   favorites: 1,
   watched: 2,

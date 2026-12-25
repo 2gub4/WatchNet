@@ -7,7 +7,6 @@ import {
   input,
   linkedSignal,
   numberAttribute,
-  signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { environment } from '@env/environment';
@@ -23,6 +22,7 @@ import {
   TmdbTvSeriesDto,
   TvSeriesProfileDto,
 } from '@models';
+import { CurrentUserService } from '@shared/current-user.service';
 import { TmdbImageService } from '@shared/tmdb-image.service';
 import { CastMemberTile } from '../cast-member-tile/cast-member-tile';
 import { Creators } from '../creators/creators';
@@ -35,8 +35,6 @@ import {
   LIMITED_ACCOUNT_TOOLTIP,
   MISSING_RATING_TOOLTIP,
   SYSTEM_LIST_IDS,
-  USER_TYPES,
-  UserType,
   extractYear,
   formatEpisodeCode,
   formatIsoDate,
@@ -80,12 +78,15 @@ const INITIAL_SEASONS_LIMIT = 10;
 })
 export class TvProfile {
   private readonly tmdbImage = inject(TmdbImageService);
+  private readonly currentUser = inject(CurrentUserService);
 
   readonly id = input<number, unknown>(0, { transform: numberAttribute });
   readonly mediaType = input<MediaType>(MediaType.TvSeries);
 
-  protected readonly userTypes: readonly UserType[] = USER_TYPES;
-  readonly userType = signal<UserType>('confirmed');
+  readonly userType = this.currentUser.userType;
+  readonly isVisitor = this.currentUser.isVisitor;
+  readonly isLimited = this.currentUser.isLimited;
+  readonly isConfirmed = this.currentUser.isConfirmed;
 
   protected readonly limitedTooltip = LIMITED_ACCOUNT_TOOLTIP;
   protected readonly missingRatingTooltip = MISSING_RATING_TOOLTIP;
@@ -126,10 +127,6 @@ export class TvProfile {
     source: this.id,
     computation: () => false,
   });
-
-  readonly isVisitor = computed<boolean>(() => this.userType() === 'visitor');
-  readonly isLimited = computed<boolean>(() => this.userType() === 'limited');
-  readonly isConfirmed = computed<boolean>(() => this.userType() === 'confirmed');
 
   readonly shouldShowOpinionBox = computed<boolean>(() => {
     if (this.isVisitor()) return false;
@@ -394,10 +391,6 @@ export class TvProfile {
     this.containingListIds().includes(SYSTEM_LIST_IDS.toWatch),
   );
 
-  setUserType(type: UserType): void {
-    this.userType.set(type);
-  }
-
   reloadProfile(): void {
     this.profileData.reload();
   }
@@ -445,7 +438,7 @@ export class TvProfile {
 
     this.userRating.set({
       id: existing?.id ?? 999,
-      userName: existing?.userName ?? 'jakub_dev',
+      userName: existing?.userName ?? this.currentUser.username() ?? '',
       overallScore: payload.overallScore,
       comment: payload.comment ?? null,
       createdAt: existing?.createdAt ?? nowIso,

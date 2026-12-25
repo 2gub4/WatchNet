@@ -1,22 +1,6 @@
 @let ownRating = userRating();
 
 <section class="media-profile-page movie-profile" aria-labelledby="movie-title">
-  <div class="dev-flag-bar" role="region" aria-label="Tymczasowy podgląd flagi UserType">
-    <span>MOCK <code>UserType</code>:</span>
-    <div class="dev-flag-bar__pills" role="group" aria-label="Wybierz stan UserType">
-      @for (type of userTypes; track type) {
-        <button
-          type="button"
-          class="dev-flag-pill"
-          [class.is-active]="userType() === type"
-          (click)="setUserType(type)"
-        >
-          {{ type }}
-        </button>
-      }
-    </div>
-  </div>
-
   @if (profileData.isLoading()) {
     <div class="hero-card hero-skeleton wn-skeleton" aria-busy="true" aria-label="Ładowanie profilu filmu"></div>
     <div class="profile-body">
