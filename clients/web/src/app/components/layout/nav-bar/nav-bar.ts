@@ -140,17 +140,27 @@ export class NavBar {
   }
 
   logout(): void {
-    const currentUrl = this.router.url;
+    const cleanPath = this.router.url.split('?')[0].split('#')[0];
+    const userInfo = this.userService.user()?.userInfo;
+    const ownUsername = userInfo?.userName ?? this.username();
+    const isOwnPrivateProfile = Boolean(
+      ownUsername &&
+        userInfo?.isProfilePublic === false &&
+        cleanPath.toLowerCase() === `/user/${encodeURIComponent(ownUsername).toLowerCase()}`,
+    );
+    const shouldRedirectHome =
+      cleanPath.startsWith('/lists') ||
+      cleanPath.startsWith('/settings') ||
+      isOwnPrivateProfile;
+
     setTimeout(() => {
       this.closeAllMenus();
       this.authService.logout();
       toast.success('Wylogowano');
-    }, 300);
 
-    if (currentUrl.startsWith('/lists') || currentUrl.startsWith('/settings')) {
-      setTimeout(() => 
-        void this.router.navigate([this.moviesRoute]), 400
-      );
-    }
+      if (shouldRedirectHome) {
+        void this.router.navigate(this.moviesRoute);
+      }
+    }, 300);
   }
 }
