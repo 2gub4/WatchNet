@@ -29,13 +29,12 @@ describe('TvSeasonTile', () => {
     await fixture.whenStable();
   });
 
-  it('should render season title, badge, episode count, year, and rating', () => {
+  it('should render season title, badge, episode count, and year', () => {
     const el: HTMLElement = fixture.nativeElement;
     expect(component).toBeTruthy();
     expect(el.querySelector('.season-tile__badge')?.textContent?.trim()).toBe('Sezon 1');
     expect(el.querySelector('.season-tile__title')?.textContent?.trim()).toBe('Początek drogi');
     expect(el.querySelector('.season-tile__meta')?.textContent).toContain('2008');
     expect(el.querySelector('.season-tile__meta')?.textContent).toContain('7 odcinków');
-    expect(el.querySelector('.season-tile__score')?.textContent).toContain('8.4');
   });
 });

@@ -1,7 +1,26 @@
 import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { AuthModalService } from '@core/auth/auth-modal.service';
+import { LocalStorageService } from '@shared/storage/local-storage.service';
 import { AuthModal } from './auth-modal';
+
+const createLocalStorageMock = () => {
+  const store = new Map<string, unknown>();
+  return {
+    getItem: <T>(key: string): T | null => (store.has(key) ? (store.get(key) as T) : null),
+    setItem: <T>(key: string, value: T): void => {
+      store.set(key, value);
+    },
+    removeItem: (key: string): void => {
+      store.delete(key);
+    },
+    clear: (): void => {
+      store.clear();
+    },
+  };
+};
 
 describe('AuthModal', () => {
   let component: AuthModal;
@@ -11,7 +30,12 @@ describe('AuthModal', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [AuthModal],
-      providers: [provideHttpClient()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        provideRouter([]),
+        { provide: LocalStorageService, useValue: createLocalStorageMock() },
+      ],
     }).compileComponents();
 
     modalService = TestBed.inject(AuthModalService);
