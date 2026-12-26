@@ -1,4 +1,4 @@
-import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { Component, effect, inject, signal } from '@angular/core';
 import {
   AbstractControl,
@@ -11,8 +11,8 @@ import { AuthService } from '@core/auth/auth.service';
 import { environment } from '@env/environment';
 import {
   AccountCompletionRequest,
+  ApiError,
   Gender,
-  LoginResponse,
   USER_CONSTRAINTS,
 } from '@models';
 import { CurrentUserService } from '@shared/current-user.service';
@@ -176,6 +176,8 @@ export class Settings {
   }
 
   protected onSaveProfile(): void {
+    if (this.savingProfile()) return;
+
     if (this.profileForm.invalid) {
       this.profileForm.markAllAsTouched();
       return;
@@ -192,24 +194,27 @@ export class Settings {
     };
 
     this.savingProfile.set(true);
-    this.http
-      .patch<LoginResponse>(`${environment.apiUrl}/auth/complete-registration`, payload)
+    this.authService
+      .completeRegistration(payload)
       .pipe(finalize(() => this.savingProfile.set(false)))
       .subscribe({
-        next: (res) => {
-          this.authService.setSession(res);
+        next: () => {
           this.profileForm.markAsPristine();
           this.currentUser.reload();
           toast.success('Zapisano ustawienia profilu.');
         },
-        error: (err: unknown) => {
-          if (err instanceof HttpErrorResponse && err.status === 409) {
+        error: (err: ApiError) => {
+          if (
+            err.status === 409 ||
+            err.kind === 'conflict' ||
+            err.identityCodes.includes('DuplicateUserName')
+          ) {
             this.profileForm.controls.username.setErrors({ usernameTaken: true });
             this.profileForm.controls.username.markAsTouched();
             toast.error('Ta nazwa użytkownika jest już zajęta.');
             return;
           }
-          toast.error('Nie udało się zapisać zmian profilu.');
+          toast.error(err.message || 'Nie udało się zapisać zmian profilu.');
         },
       });
   }
@@ -233,32 +238,50 @@ export class Settings {
   }
 
   protected onChangePassword(): void {
+    if (this.savingPassword()) return;
+
     if (this.passwordForm.invalid) {
       this.passwordForm.markAllAsTouched();
       return;
     }
 
     const payload = this.passwordForm.getRawValue();
+    if (payload.currentPassword === payload.newPassword) {
+      this.passwordForm.controls.newPassword.setErrors({ sameAsCurrent: true });
+      this.passwordForm.controls.newPassword.markAsTouched();
+      return;
+    }
+
     this.savingPassword.set(true);
-    this.http
-      .post(`${environment.apiUrl}/auth/password/change`, payload, { responseType: 'text' })
+    this.authService
+      .changePassword(payload)
       .pipe(finalize(() => this.savingPassword.set(false)))
       .subscribe({
         next: () => {
           this.passwordForm.reset();
           toast.success('Hasło zostało zmienione.');
         },
-        error: () => toast.error('Nie udało się zmienić hasła. Sprawdź obecne hasło.'),
+        error: (err: ApiError) => {
+          if (err.identityCodes.includes('PasswordMismatch')) {
+            this.passwordForm.controls.currentPassword.setErrors({ incorrectPassword: true });
+            this.passwordForm.controls.currentPassword.markAsTouched();
+            toast.error('Podane obecne hasło jest nieprawidłowe.');
+            return;
+          }
+          toast.error(err.message || 'Nie udało się zmienić hasła. Sprawdź obecne hasło.');
+        },
       });
   }
 
   protected onSendPasswordSetupLink(): void {
+    if (this.sendingPasswordReset()) return;
+
     const email = this.currentUser.email();
     if (!email) return;
 
     this.sendingPasswordReset.set(true);
-    this.http
-      .post(`${environment.apiUrl}/auth/password/forgot`, { email }, { responseType: 'text' })
+    this.authService
+      .forgotPassword({ email: email.trim() })
       .pipe(finalize(() => this.sendingPasswordReset.set(false)))
       .subscribe({
         next: () => toast.success('Wysłaliśmy link do ustawienia hasła na Twój adres e-mail.'),

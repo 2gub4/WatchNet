@@ -288,7 +288,13 @@
               </button>
             </div>
             @if (hasError(currCtrl)) {
-              <p class="field-error" role="alert">Obecne hasło jest wymagane.</p>
+              <p class="field-error" role="alert">
+                {{
+                  currCtrl.hasError('incorrectPassword')
+                    ? 'Podane obecne hasło jest nieprawidłowe.'
+                    : 'Obecne hasło jest wymagane.'
+                }}
+              </p>
             }
           </div>
 
@@ -320,6 +326,8 @@
               <div class="field-errors" role="alert">
                 @if (newCtrl.hasError('required')) {
                   <p class="field-error">Nowe hasło jest wymagane.</p>
+                } @else if (newCtrl.hasError('sameAsCurrent')) {
+                  <p class="field-error">Nowe hasło musi różnić się od obecnego.</p>
                 } @else {
                   @if (newCtrl.hasError('minlength')) {
                     <p class="field-error">Minimum {{ constraints.passwordMinLength }} znaków.</p>
