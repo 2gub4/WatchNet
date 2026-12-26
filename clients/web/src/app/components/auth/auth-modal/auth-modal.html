@@ -152,6 +152,82 @@
             </div>
           </div>
         }
+        @case ('reset-password') {
+          <wn-reset-password-form />
+        }
+        @case ('password-reset-success') {
+          <div class="activation-status">
+            <div class="activation-icon activation-icon--success" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+            </div>
+
+            <div class="auth-header activation-header">
+              <h1 class="auth-title">Hasło zostało ustawione!</h1>
+              <p class="auth-subtitle">
+                Możesz teraz logować się do WatchNet za pomocą swojego adresu e-mail oraz nowego hasła.
+              </p>
+            </div>
+
+            @if (service.isUserAuthenticated()) {
+              <button
+                type="button"
+                class="submit-btn wn-btn-primary"
+                (click)="service.close()"
+              >
+                Wróć do WatchNet
+              </button>
+            } @else {
+              <button
+                type="button"
+                class="submit-btn wn-btn-primary"
+                (click)="service.switchMode('login')"
+              >
+                Przejdź do logowania
+              </button>
+            }
+          </div>
+        }
+        @case ('password-reset-failed') {
+          <div class="activation-status">
+            <div class="activation-icon activation-icon--error" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+              </svg>
+            </div>
+
+            <div class="auth-header activation-header">
+              <h1 class="auth-title">Link resetujący wygasł lub jest nieprawidłowy</h1>
+              <p class="auth-subtitle">
+                Linki do zmiany hasła są jednorazowe i ważne tylko przez ograniczony czas. Wyślij
+                nową wiadomość, aby ustawić hasło.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              class="submit-btn wn-btn-primary"
+              (click)="onRequestNewPasswordResetLink()"
+            >
+              Wyślij nowy link resetujący
+            </button>
+
+            <div class="auth-footer activation-footer">
+              @if (service.isUserAuthenticated()) {
+                <button type="button" class="auth-link-btn" (click)="service.close()">
+                  Zamknij okno
+                </button>
+              } @else {
+                <button type="button" class="auth-link-btn" (click)="service.switchMode('login')">
+                  ← Przejdź do logowania
+                </button>
+              }
+            </div>
+          </div>
+        }
       }
     </div>
   </div>

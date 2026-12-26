@@ -88,4 +88,23 @@ describe('AuthModal', () => {
     expect(modalService.isOpen()).toBe(false);
     expect(modalService.isDirty()).toBe(false);
   });
+
+  it('should show password-reset-failed view and switch to forgot-password on CTA click', async () => {
+    modalService.openPasswordResetResult('failed', {
+      email: 'jakub@example.com',
+      isAuthenticated: false,
+    });
+    await fixture.whenStable();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.activation-icon--error')).toBeTruthy();
+
+    const ctaBtn = el.querySelector('.submit-btn') as HTMLButtonElement;
+    expect(ctaBtn.textContent).toContain('Wyślij nowy link resetujący');
+    ctaBtn.click();
+    await fixture.whenStable();
+
+    expect(modalService.mode()).toBe('forgot-password');
+    expect(modalService.prefilledEmail()).toBe('jakub@example.com');
+  });
 });

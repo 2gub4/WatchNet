@@ -141,6 +141,16 @@
   line-height: 1.4;
 }
 
+.auth-success-banner {
+  padding: 0.8rem 0.95rem;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(30, 215, 96, 0.4);
+  background-color: rgba(30, 215, 96, 0.12);
+  color: #86efac;
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
 .submit-btn {
   margin-top: 0.35rem;
   width: 100%;

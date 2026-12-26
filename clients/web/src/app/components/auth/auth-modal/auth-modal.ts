@@ -6,12 +6,14 @@ import { AuthModalService } from '@core/auth/auth-modal.service';
 import { SKIP_ERROR_TOAST } from '@core/http/interceptors/error.interceptor';
 import { environment } from '@env/environment';
 import { ApiError, USER_CONSTRAINTS } from '@models';
+import { CurrentUserService } from '@shared/current-user.service';
 import { delay, finalize } from 'rxjs';
 import { AccountCompletionForm } from '../account-completion-form/account-completion-form';
 import { noWhitespaceValidator, strictEmailValidator } from '../auth.validators';
 import { ForgotPasswordForm } from '../forgot-password-form/forgot-password-form';
 import { LoginForm } from '../login-form/login-form';
 import { RegisterForm } from '../register-form/register-form';
+import { ResetPasswordForm } from '../reset-password-form/reset-password-form';
 
 @Component({
   imports: [
@@ -19,6 +21,7 @@ import { RegisterForm } from '../register-form/register-form';
     LoginForm,
     RegisterForm,
     ForgotPasswordForm,
+    ResetPasswordForm,
     AccountCompletionForm,
     A11yModule,
   ],
@@ -31,6 +34,7 @@ import { RegisterForm } from '../register-form/register-form';
 })
 export class AuthModal {
   private readonly http = inject(HttpClient);
+  private readonly currentUser = inject(CurrentUserService);
   readonly service = inject(AuthModalService);
   #mouseDownOnBackdrop = false;
 
@@ -113,6 +117,13 @@ export class AuthModal {
           );
         },
       });
+  }
+
+  protected onRequestNewPasswordResetLink(): void {
+    this.service.openForgotPassword(
+      this.currentUser.email() ?? this.service.prefilledEmail(),
+      this.service.isUserAuthenticated(),
+    );
   }
 
   onBackdropMouseDown(event: MouseEvent): void {
