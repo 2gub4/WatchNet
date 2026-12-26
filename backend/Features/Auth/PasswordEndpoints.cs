@@ -1,8 +1,9 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
 using System.Security.Claims;
 using Hangfire;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using WatchNet.Data.Entities;
 using WatchNet.Shared.Auth;
 using WatchNet.Shared.Validation;
@@ -70,7 +71,7 @@ public static class PasswordEndpoints
                     IBackgroundJobClient backgroundJobClient
                 ) =>
                 {
-                    var user = await userManager.FindByEmailAsync(request.Email);
+                    var user = await userManager.FindByEmailAsync(request.Email.Trim());
 
                     if (user is not null)
                     {
@@ -95,18 +96,37 @@ public static class PasswordEndpoints
             .MapGet(
                 "/reset",
                 async (
-                    [FromQuery(Name = "uid")] string userId,
-                    [FromQuery(Name = "token")] string encodedToken,
-                    UserManager<WatchNetUser> userManager
+                    [FromQuery(Name = "uid")] string? userId,
+                    [FromQuery(Name = "token")] string? encodedToken,
+                    UserManager<WatchNetUser> userManager,
+                    IOptions<ClientsOptions> options
                 ) =>
                 {
+                    var homeUrl = options.Value.Web.Home.TrimEnd('/');
+
+                    IResult RedirectFailed() =>
+                        Results.Redirect($"{homeUrl}/?passwordReset=failed");
+
+                    IResult RedirectValid(string uid, string token) =>
+                        Results.Redirect(
+                            $"{homeUrl}/?passwordReset=valid#uid={Uri.EscapeDataString(uid)}&token={Uri.EscapeDataString(token)}"
+                        );
+
+                    if (
+                        string.IsNullOrWhiteSpace(userId)
+                        || string.IsNullOrWhiteSpace(encodedToken)
+                    )
+                    {
+                        return RedirectFailed();
+                    }
+
                     var user = await userManager.FindByIdAsync(userId);
 
                     if (user is null)
-                        return Results.BadRequest("Invalid or expired password reset token.");
+                        return RedirectFailed();
 
                     if (!AuthEmailDispatcher.TryDecodeToken(encodedToken, out var originalToken))
-                        return Results.BadRequest("Invalid or expired password reset token.");
+                        return RedirectFailed();
 
                     var isTokenValid = await userManager.VerifyUserTokenAsync(
                         user,
@@ -116,10 +136,9 @@ public static class PasswordEndpoints
                     );
 
                     if (!isTokenValid)
-                        return Results.BadRequest("Invalid or expired password reset token.");
+                        return RedirectFailed();
 
-                    // tutaj będzie redirect na frontend
-                    return Results.Ok("Password reset link is valid.");
+                    return RedirectValid(user.Id, encodedToken);
                 }
             )
             .AllowAnonymous()
@@ -178,6 +197,20 @@ public static class PasswordEndpoints
                     var user = await userManager.FindByIdAsync(userId);
                     if (user is null)
                         return Results.Unauthorized();
+
+                    if (!await userManager.HasPasswordAsync(user))
+                    {
+                        return Results.BadRequest(
+                            "Account does not have a local password set. Request a password setup link instead."
+                        );
+                    }
+
+                    if (request.CurrentPassword == request.NewPassword)
+                    {
+                        return Results.BadRequest(
+                            "New password must be different from the current password."
+                        );
+                    }
 
                     var changeResult = await userManager.ChangePasswordAsync(
                         user,
