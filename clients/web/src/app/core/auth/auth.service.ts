@@ -3,7 +3,15 @@ import { Service, computed, inject, signal } from '@angular/core';
 import { Observable, tap, delay } from 'rxjs';
 import { SKIP_ERROR_TOAST } from '@core/http/interceptors/error.interceptor';
 import { environment } from '@env/environment';
-import { LoginRequest, LoginResponse, RegistrationRequest } from '@models';
+import {
+  AccountCompletionRequest,
+  ChangePasswordRequest,
+  ForgotPasswordRequest,
+  LoginRequest,
+  LoginResponse,
+  RegistrationRequest,
+  ResetPasswordRequest,
+} from '@models';
 import { LocalStorageService } from '@shared/storage/local-storage.service';
 
 export interface AuthTokensPayload {
@@ -108,11 +116,44 @@ export class AuthService {
     return `${environment.apiUrl}/auth/login/google?returnUrl=${encodeURIComponent(callbackUrl)}`;
   }
 
-  // completeRegistration(payload: ): void {
-  //   this.http.patch(
-  //     `${environment.apiUrl}/auth/complete-registration`
-  //   );
-  // }
+  completeRegistration(payload: AccountCompletionRequest): Observable<LoginResponse> {
+    return this.http
+      .patch<LoginResponse>(`${environment.apiUrl}/auth/complete-registration`, payload, {
+        context: new HttpContext().set(SKIP_ERROR_TOAST, true),
+      })
+      .pipe(
+        delay(300),
+        tap((res) => this.setSession(res)),
+      );
+  }
+
+  forgotPassword(payload: ForgotPasswordRequest): Observable<string> {
+    return this.http
+      .post(`${environment.apiUrl}/auth/password/forgot`, payload, {
+        responseType: 'text',
+        context: new HttpContext().set(SKIP_ERROR_TOAST, true),
+      })
+      .pipe(delay(300));
+  }
+
+  resetPassword(payload: ResetPasswordRequest): Observable<string> {
+    return this.http
+      .post(`${environment.apiUrl}/auth/password/reset`, payload, {
+        responseType: 'text',
+        context: new HttpContext().set(SKIP_ERROR_TOAST, true),
+      })
+      .pipe(delay(300));
+  }
+
+  changePassword(payload: ChangePasswordRequest): Observable<string> {
+    return this.http
+      .post(`${environment.apiUrl}/auth/password/change`, payload, {
+        responseType: 'text',
+        context: new HttpContext().set(SKIP_ERROR_TOAST, true),
+      })
+      .pipe(delay(300));
+  }
+
 
   setSession(tokens: AuthTokensPayload): void {
     this.#accessToken.set(tokens.tokenValue);
