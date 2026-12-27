@@ -23,18 +23,27 @@ public static class EmailConfirmationEndpoints
             .MapGet(
                 "",
                 async (
-                    [FromQuery(Name = "uid")] string userId,
-                    [FromQuery(Name = "token")] string encodedToken,
+                    [FromQuery(Name = "uid")] string? userId,
+                    [FromQuery(Name = "token")] string? encodedToken,
                     UserManager<WatchNetUser> userManager,
                     IBackgroundJobClient backgroundJobClient,
                     IOptions<ClientsOptions> options
                 ) =>
                 {
                     var webUrl = options.Value.Web.Login;
+                    var normalizedUid = string.IsNullOrWhiteSpace(userId) ? null : userId.Trim();
 
-                    IResult RedirectResult(string status) => Results.Redirect($"{webUrl}{status}");
+                    IResult RedirectResult(string status) =>
+                        normalizedUid is null
+                            ? Results.Redirect($"{webUrl}{status}")
+                            : Results.Redirect(
+                                $"{webUrl}{status}#uid={Uri.EscapeDataString(normalizedUid)}"
+                            );
 
-                    var user = await userManager.FindByIdAsync(userId);
+                    if (normalizedUid is null || string.IsNullOrWhiteSpace(encodedToken))
+                        return RedirectResult("failed");
+
+                    var user = await userManager.FindByIdAsync(normalizedUid);
 
                     if (user is null)
                         return RedirectResult("failed");

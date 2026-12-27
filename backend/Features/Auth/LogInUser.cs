@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Google;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Options;
 using WatchNet.Data;
 using WatchNet.Data.Entities;
 using WatchNet.Data.Enums;
@@ -121,27 +122,57 @@ public class LoginUser
                     IWatchNetDbContext dbContext,
                     IBackgroundJobClient backgroundJobClient,
                     IAuthService authService,
+                    IOptions<ClientsOptions> options,
                     CancellationToken ct
                 ) =>
                 {
+                    var webUrl = options.Value.Web.Home.TrimEnd('/');
+
+                    IResult RedirectionSuccess(
+                        string token,
+                        DateTime? expirationTime,
+                        bool firstSignIn
+                    )
+                    {
+                        var isoExpiration = expirationTime?.ToString("O") ?? string.Empty;
+                        var firstSignInFlag = firstSignIn ? "true" : "false";
+
+                        return Results.Redirect(
+                            $"{webUrl}/auth/callback"
+                                + $"#token={Uri.EscapeDataString(token)}"
+                                + $"&tokenExpiration={Uri.EscapeDataString(isoExpiration)}"
+                                + $"&firstSignIn={firstSignInFlag}"
+                        );
+                    }
+
+                    IResult RedirectionFailed(string errorCode) =>
+                        Results.Redirect(
+                            $"{webUrl}/auth/callback#error={Uri.EscapeDataString(errorCode)}"
+                        );
+
                     if (!string.IsNullOrWhiteSpace(remoteError))
                     {
                         await context.SignOutAsync(IdentityConstants.ExternalScheme);
-                        return Results.BadRequest($"External provider error: {remoteError}");
+                        var errorCode = string.Equals(
+                            remoteError,
+                            "access_denied",
+                            StringComparison.OrdinalIgnoreCase
+                        )
+                            ? "cancelled"
+                            : "provider-error";
+                        return RedirectionFailed(errorCode);
                     }
 
                     var loginInfo = await signInManager.GetExternalLoginInfoAsync();
                     await context.SignOutAsync(IdentityConstants.ExternalScheme);
 
                     if (loginInfo is null)
-                        return Results.Unauthorized();
+                        return RedirectionFailed("login-failed");
 
                     var email = loginInfo.Principal.FindFirstValue(ClaimTypes.Email)?.Trim();
 
                     if (string.IsNullOrWhiteSpace(email))
-                        return Results.BadRequest(
-                            "Google account did not provide an email address."
-                        );
+                        return RedirectionFailed("missing-email");
 
                     var emailVerifiedClaim = loginInfo.Principal.FindFirstValue(
                         AuthExtensions.EmailVerifiedClaimType
@@ -152,7 +183,7 @@ public class LoginUser
                         || !isEmailVerified
                     )
                     {
-                        return Results.BadRequest("Google account email is not verified.");
+                        return RedirectionFailed("unverified-email");
                     }
 
                     var isNewUser = false;
@@ -173,7 +204,7 @@ public class LoginUser
                                 await dbContext.ExecuteInTransactionAsync<(
                                     WatchNetUser? User,
                                     bool ActivatedNow,
-                                    IResult? Error
+                                    string? ErrorCode
                                 )>(
                                     async _ =>
                                     {
@@ -182,7 +213,7 @@ public class LoginUser
                                         );
 
                                         if (targetUser is null)
-                                            return (null, false, Results.Unauthorized());
+                                            return (null, false, "login-failed");
 
                                         var wasUnconfirmed = !targetUser.EmailConfirmed;
 
@@ -191,13 +222,13 @@ public class LoginUser
                                             if (
                                                 await userManager.HasPasswordAsync(targetUser)
                                                 && await userManager.RemovePasswordAsync(targetUser)
-                                                    is { Succeeded: false } removePasswordResult
+                                                    is { Succeeded: false }
                                             )
                                             {
                                                 return (
                                                     null,
                                                     false,
-                                                    Results.BadRequest(removePasswordResult.Errors)
+                                                    "account-linking-failed"
                                                 );
                                             }
 
@@ -205,13 +236,13 @@ public class LoginUser
 
                                             if (
                                                 await userManager.UpdateAsync(targetUser) is
-                                                { Succeeded: false } updateResult
+                                                { Succeeded: false }
                                             )
                                             {
                                                 return (
                                                     null,
                                                     false,
-                                                    Results.BadRequest(updateResult.Errors)
+                                                    "account-linking-failed"
                                                 );
                                             }
                                         }
@@ -221,24 +252,24 @@ public class LoginUser
                                                 targetUser,
                                                 loginInfo
                                             ) is
-                                            { Succeeded: false } addLoginResult
+                                            { Succeeded: false }
                                         )
                                         {
                                             return (
                                                 null,
                                                 false,
-                                                Results.BadRequest(addLoginResult.Errors)
+                                                "account-linking-failed"
                                             );
                                         }
 
                                         return (targetUser, wasUnconfirmed, null);
                                     },
                                     ct,
-                                    shouldCommit: r => r.Error is null
+                                    shouldCommit: r => r.ErrorCode is null
                                 );
 
                             if (linkError is not null)
-                                return linkError;
+                                return RedirectionFailed(linkError);
 
                             user = linkedUser!;
                             sendActivationEmail = activatedNow;
@@ -253,7 +284,7 @@ public class LoginUser
                             var (createdUser, registerError) =
                                 await dbContext.ExecuteInTransactionAsync<(
                                     WatchNetUser? User,
-                                    IResult? Error
+                                    string? ErrorCode
                                 )>(
                                     async _ =>
                                     {
@@ -287,39 +318,36 @@ public class LoginUser
 
                                         if (
                                             await userManager.CreateAsync(newUser) is
-                                            { Succeeded: false } createResult
+                                            { Succeeded: false }
                                         )
                                         {
-                                            return (null, Results.BadRequest(createResult.Errors));
+                                            return (null, "registration-failed");
                                         }
 
                                         if (
                                             await userManager.AddToRoleAsync(newUser, Roles.User) is
-                                            { Succeeded: false } roleResult
+                                            { Succeeded: false }
                                         )
                                         {
-                                            return (null, Results.BadRequest(roleResult.Errors));
+                                            return (null, "registration-failed");
                                         }
 
                                         if (
                                             await userManager.AddLoginAsync(newUser, loginInfo) is
-                                            { Succeeded: false } addLoginResult
+                                            { Succeeded: false }
                                         )
                                         {
-                                            return (
-                                                null,
-                                                Results.BadRequest(addLoginResult.Errors)
-                                            );
+                                            return (null, "registration-failed");
                                         }
 
                                         return (newUser, null);
                                     },
                                     ct,
-                                    shouldCommit: r => r.Error is null
+                                    shouldCommit: r => r.ErrorCode is null
                                 );
 
                             if (registerError is not null)
-                                return registerError;
+                                return RedirectionFailed(registerError);
 
                             user = createdUser!;
                             isNewUser = true;
@@ -333,30 +361,20 @@ public class LoginUser
                     }
 
                     if (await userManager.IsLockedOutAsync(user))
-                    {
-                        return Results.Problem(
-                            title: "Account temporarily locked",
-                            detail: "Too many failed login attempts. Please try again later.",
-                            statusCode: StatusCodes.Status423Locked
-                        );
-                    }
+                        return RedirectionFailed("account-locked");
 
                     if (!await signInManager.CanSignInAsync(user))
-                        return Results.Unauthorized();
+                        return RedirectionFailed("sign-in-not-allowed");
 
                     await dbContext.CreateUserLoginEventAsync(user.Id, LoginMethod.Google, ct);
 
                     var roles = await userManager.GetRolesAsync(user);
                     var accessToken = tokenService.GenerateJwtToken(user, roles);
 
-                    // TODO: Gdy powstanie frontend, zastąpić redirectem
-                    return Results.Ok(
-                        new
-                        {
-                            accessToken.TokenValue,
-                            accessToken.ExpirationTime,
-                            IsNewUser = isNewUser,
-                        }
+                    return RedirectionSuccess(
+                        token: accessToken.TokenValue,
+                        expirationTime: accessToken.ExpirationTime,
+                        firstSignIn: isNewUser
                     );
                 }
             )

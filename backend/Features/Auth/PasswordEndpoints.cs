@@ -103,9 +103,14 @@ public static class PasswordEndpoints
                 ) =>
                 {
                     var homeUrl = options.Value.Web.Home.TrimEnd('/');
+                    var normalizedUid = string.IsNullOrWhiteSpace(userId) ? null : userId.Trim();
 
                     IResult RedirectFailed() =>
-                        Results.Redirect($"{homeUrl}/?passwordReset=failed");
+                        normalizedUid is null
+                            ? Results.Redirect($"{homeUrl}/?passwordReset=failed")
+                            : Results.Redirect(
+                                $"{homeUrl}/?passwordReset=failed#uid={Uri.EscapeDataString(normalizedUid)}"
+                            );
 
                     IResult RedirectValid(string uid, string token) =>
                         Results.Redirect(
@@ -113,14 +118,14 @@ public static class PasswordEndpoints
                         );
 
                     if (
-                        string.IsNullOrWhiteSpace(userId)
+                        normalizedUid is null
                         || string.IsNullOrWhiteSpace(encodedToken)
                     )
                     {
                         return RedirectFailed();
                     }
 
-                    var user = await userManager.FindByIdAsync(userId);
+                    var user = await userManager.FindByIdAsync(normalizedUid);
 
                     if (user is null)
                         return RedirectFailed();
