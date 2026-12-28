@@ -23,6 +23,8 @@
       <div class="field-errors" role="alert">
         @if (usernameCtrl.hasError('whitespace')) {
           <p class="field-error">Nazwa użytkownika nie może składać się z samych spacji.</p>
+        } @else if (usernameCtrl.hasError('usernameTaken')) {
+          <p class="field-error">Ta nazwa użytkownika jest już zajęta.</p>
         } @else {
           @if (usernameCtrl.hasError('minlength')) {
             <p class="field-error">
@@ -204,6 +206,12 @@
       />
     </label>
   </div>
+
+  @if (errorMessage(); as message) {
+    <div class="auth-form-error" role="alert">
+      {{ message }}
+    </div>
+  }
 
   <button
     type="submit"

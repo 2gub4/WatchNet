@@ -9,13 +9,20 @@ import {
 import { Router } from '@angular/router';
 import { AuthModalService } from '@core/auth/auth-modal.service';
 import { AuthService } from '@core/auth/auth.service';
-import { Gender, USER_CONSTRAINTS } from '@models';
+import { CurrentUserService } from '@shared/current-user.service';
+import { 
+    ApiError,
+  Gender, 
+  USER_CONSTRAINTS
+} from '@models';
 import {
   birthYearValidator,
   fullNameValidator,
   noWhitespaceValidator,
   usernameCharactersValidator,
 } from '../auth.validators';
+import { finalize } from 'rxjs';
+import { toast } from 'ngx-sonner';
 
 interface GenderOption {
   readonly value: Gender;
@@ -31,13 +38,16 @@ const DEFAULT_BIRTH_YEAR = 2000;
   templateUrl: './account-completion-form.html',
 })
 export class AccountCompletionForm {
+  private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly modalService = inject(AuthModalService);
-  private readonly router = inject(Router);
+  private readonly userService = inject(CurrentUserService);
 
   protected readonly constraints = USER_CONSTRAINTS;
+
   protected readonly currentYear = new Date().getFullYear();
   protected readonly duringSubmission = signal<boolean>(false);
+  protected readonly errorMessage = signal<string | null>(null);
 
   protected readonly genderOptions: readonly GenderOption[] = [
     { value: Gender.NotSpecified, label: 'Wolę nie podawać' },
@@ -109,11 +119,66 @@ export class AccountCompletionForm {
   }
 
   protected onSubmit(): void {
+    if (this.duringSubmission()) return;
+
     if (this.completionForm.invalid) {
       this.completionForm.markAllAsTouched();
       return;
     }
-    // podpiąć metodę i obsłuzyć zachowanie
+
+    this.errorMessage.set(null);
+    this.duringSubmission.set(true);
+
+    const controls = this.completionForm.controls;
+    const trimmedUsername = controls.username.value.trim();
+    const trimmedFullName = controls.fullName.value.trim();
+
+    this.authService
+      .completeRegistration({
+        username: trimmedUsername || null,
+        fullName: trimmedFullName || null,
+        gender: controls.gender.value,
+        birthYear: controls.birthYear.value,
+        subscribesNewsletter: controls.subscribesNewsletter.value,
+        isProfilePublic: controls.isProfilePublic.value,
+      })
+      .pipe(finalize(() => this.duringSubmission.set(false)))
+      .subscribe({
+        next: () => {
+          this.userService.reload();
+          const returnUrl = this.modalService.consumeReturnUrl();
+          if (returnUrl && returnUrl.startsWith('/') && !returnUrl.startsWith('//')) {
+            void this.router.navigateByUrl(returnUrl);
+          }
+          toast.success('Pomyślnie dokończono konfigurację konta.');
+        },
+        error: (err: ApiError) => {
+          this.handleCompletionError(err);
+        },
+      });
+  }
+
+  private handleCompletionError(err: ApiError): void {
+    const normalizedMsg = err.message.toLowerCase();
+
+    if (
+      err.status === 409 ||
+      err.kind === 'conflict' ||
+      err.identityCodes.includes('DuplicateUserName') ||
+      normalizedMsg.includes('username already')
+    ) {
+      this.completionForm.controls.username.setErrors({ usernameTaken: true });
+      this.completionForm.controls.username.markAsTouched();
+      this.errorMessage.set('Ta nazwa użytkownika jest już zajęta.');
+      return;
+    }
+
+    if (err.kind === 'validation' || err.kind === 'identity') {
+      this.errorMessage.set(err.messages[0] ?? 'Sprawdź poprawność wprowadzonych danych.');
+      return;
+    }
+
+    this.errorMessage.set(err.message || 'Nie udało się zapisać danych profilu.');
   }
 
   protected skip(): void {
