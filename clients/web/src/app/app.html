@@ -3,7 +3,9 @@
   <router-outlet />
 </main>
 <wn-footer />
-<wn-auth-modal />
+@defer (when authModal.isOpen(); prefetch on idle) {
+  <wn-auth-modal />
+}
 <ngx-sonner-toaster 
   position="bottom-right"
   theme="dark" 
