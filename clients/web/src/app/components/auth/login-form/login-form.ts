@@ -12,6 +12,7 @@ import { ApiError, USER_CONSTRAINTS } from '@models';
 import { noWhitespaceValidator } from '../auth.validators';
 import { finalize } from 'rxjs';
 import { Router } from '@angular/router';
+import { toast } from 'ngx-sonner';
 
 @Component({
   imports: [ReactiveFormsModule],
@@ -65,11 +66,11 @@ export class LoginForm {
     }
 
     this.errorMsg.set(null);
+    this.duringSubmission.set(true);
 
     const identifier = this.loginForm.controls.login.value.trim();
     const password = this.loginForm.controls.password.value;
 
-    this.duringSubmission.set(true);
 
     this.authService.login({
       identifier,
@@ -96,8 +97,30 @@ export class LoginForm {
 
   }
 
-  protected googleSignIn(): void {
-    //przekierowanie na this.authService.getGoogleLoginUrl(...)
+  protected googleSignIn() {
+    this.authService.googleSignIn().subscribe({
+      next: ({ firstSignIn }) => {
+        if (firstSignIn) {
+          this.modalService.switchMode('account-completion');
+          return;
+        }
+
+        const targetUrl = this.modalService.consumeReturnUrl();
+
+        if (targetUrl) {
+          void this.router.navigateByUrl(targetUrl);
+        }
+
+        toast.success(
+          `Pomyślnie ${firstSignIn ? 'zarejestrowano ' : 'zalogowano '} przez Google`
+        );
+      },
+      error: (errStatus: unknown) => {
+        const code = typeof errStatus === 'string' ? errStatus : 'login-failed';
+        if (errStatus === 'cancelled') return;
+        this.modalService.openOAuthError(code);
+      }
+    });
   }
 
   protected forgotPassword(): void {

@@ -89,3 +89,25 @@ export interface CurrentUserData {
   readonly userInfo: CurrentUserInfo;
   readonly stats: CurrentUserStats;
 }
+
+export type GoogleOAuthError =
+  | 'cancelled'
+  | 'account-locked'
+  | 'unverified-email'
+  | 'missing-email'
+  | 'provider-error'
+  | 'account-linking-failed'
+  | 'registration-failed'
+  | 'sign-in-not-allowed'
+  | 'login-failed'
+  | 'popup-blocked';
+
+export type GoogleOAuthBroadcastMessage =
+  | {
+      readonly token: string;
+      readonly tokenExpiration: string;
+      readonly firstSignIn: boolean;
+    }
+  | {
+      readonly error: string;
+    };

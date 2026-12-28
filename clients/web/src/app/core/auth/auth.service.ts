@@ -7,6 +7,7 @@ import {
   AccountCompletionRequest,
   ChangePasswordRequest,
   ForgotPasswordRequest,
+  GoogleOAuthBroadcastMessage,
   LoginRequest,
   LoginResponse,
   RegistrationRequest,
@@ -24,10 +25,16 @@ export type JwtPayloadClaims = Readonly<Record<string, unknown>>;
 const ACCESS_TOKEN_STORAGE_KEY = 'wn_access_token';
 const ACCESS_EXPIRES_STORAGE_KEY = 'wn_access_expires_at';
 
+
+const GOOGLE_POPUP_WIDTH = 400;
+const GOOGLE_POPUP_HEIGHT = 510;
+
 @Service()
 export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly storage = inject(LocalStorageService);
+
+  #oauthChannel: BroadcastChannel | null = null;
 
   readonly #accessToken = signal<string | null>(
     this.storage.getItem<string>(ACCESS_TOKEN_STORAGE_KEY),
@@ -73,6 +80,20 @@ export class AuthService {
     return typeof rawRoles === 'string' ? [rawRoles] : [];
   });
 
+  constructor() {
+    if (typeof window !== 'undefined') {
+      window.addEventListener('storage', (event: StorageEvent) => {
+        if (
+          event.key === ACCESS_TOKEN_STORAGE_KEY ||
+          event.key === ACCESS_EXPIRES_STORAGE_KEY ||
+          event.key === null
+        ) {
+          this.syncSession();
+        }
+      });
+    }
+  }
+
   private isJwtExpired(): boolean {
     const expirationTime = this.#accessTokenExpiresAt();
     if (!expirationTime) return true;
@@ -110,11 +131,93 @@ export class AuthService {
       tap((res) => this.setSession(res))
     );
   }
-
-  getGoogleLoginUrl(returnUrl = '/movies'): string {
-    const callbackUrl = `${window.location.origin}/auth/callback?returnUrl=${encodeURIComponent(returnUrl)}`;
-    return `${environment.apiUrl}/auth/login/google?returnUrl=${encodeURIComponent(callbackUrl)}`;
+  
+  setSession(tokens: AuthTokensPayload): void {
+    this.#accessToken.set(tokens.tokenValue);
+    this.#accessTokenExpiresAt.set(tokens.expirationTime);
+    this.storage.setItem(ACCESS_EXPIRES_STORAGE_KEY, tokens.expirationTime);
+    this.storage.setItem(ACCESS_TOKEN_STORAGE_KEY, tokens.tokenValue);
   }
+
+  private syncSession() {
+    this.#accessToken.set(
+      this.storage.getItem<string>(ACCESS_TOKEN_STORAGE_KEY)
+    );
+    this.#accessTokenExpiresAt.set(
+      this.storage.getItem<string>(ACCESS_EXPIRES_STORAGE_KEY)
+    );
+  }
+
+  logout(): void {
+    this.#accessToken.set(null);
+    this.#accessTokenExpiresAt.set(null);
+    this.storage.removeItem(ACCESS_TOKEN_STORAGE_KEY);
+    this.storage.removeItem(ACCESS_EXPIRES_STORAGE_KEY);
+  }
+  
+  googleSignIn(): Observable<{ firstSignIn: boolean }> {
+    
+    this.#oauthChannel?.close();
+
+    const left = Math.round(
+      window.screenX + (window.outerWidth - GOOGLE_POPUP_WIDTH) / 2
+    );
+
+    const top = Math.round(
+      window.screenY + (window.outerHeight - GOOGLE_POPUP_HEIGHT) / 2
+    );
+
+    const accountSelector = window.open(
+      `${environment.apiUrl}/auth/login/google`, 
+      'wn-google-oauth', 
+      ` width=${GOOGLE_POPUP_WIDTH},height=${GOOGLE_POPUP_HEIGHT},top=${top},left=${left}`
+    );
+
+    return new Observable<{ firstSignIn: boolean}>((observer) => {
+      if (!accountSelector) {
+        observer.error('popup-blocked')
+        return;
+      }
+
+      const channel = new BroadcastChannel(
+        environment.oauthBroadcastChannel
+      );
+
+      this.#oauthChannel = channel;
+
+      channel.onmessage = (event: MessageEvent<GoogleOAuthBroadcastMessage>) => {
+        const data = event.data;
+
+        if ('error' in data) {
+          observer.error(data.error);
+          return;
+        }
+
+        if (!data.token || !data.tokenExpiration) {
+          observer.error('login-failed');
+          return;
+        }
+
+        this.setSession({
+          tokenValue: data.token,
+          expirationTime: data.tokenExpiration
+        });
+
+        observer.next({ firstSignIn: data.firstSignIn });
+        observer.complete();
+      };
+
+      return () => {
+        channel.close();
+        if (this.#oauthChannel === channel) {
+          this.#oauthChannel = null;
+        }
+      }
+  
+    });
+  }
+
+
 
   completeRegistration(payload: AccountCompletionRequest): Observable<LoginResponse> {
     return this.http
@@ -155,19 +258,6 @@ export class AuthService {
   }
 
 
-  setSession(tokens: AuthTokensPayload): void {
-    this.#accessToken.set(tokens.tokenValue);
-    this.#accessTokenExpiresAt.set(tokens.expirationTime);
-    this.storage.setItem(ACCESS_TOKEN_STORAGE_KEY, tokens.tokenValue);
-    this.storage.setItem(ACCESS_EXPIRES_STORAGE_KEY, tokens.expirationTime);
-  }
-
-  logout(): void {
-    this.#accessToken.set(null);
-    this.#accessTokenExpiresAt.set(null);
-    this.storage.removeItem(ACCESS_TOKEN_STORAGE_KEY);
-    this.storage.removeItem(ACCESS_EXPIRES_STORAGE_KEY);
-  }
 }
 
 function decodeJwtPayload(token: string): JwtPayloadClaims | null {

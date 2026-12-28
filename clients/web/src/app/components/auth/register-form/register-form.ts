@@ -166,8 +166,30 @@ export class RegisterForm {
     this.errorMessage.set(err.message);
   }
 
-  protected googleSignIn(): void {
-    //przekierowanie na this.authService.getGoogleLoginUrl(...)
+    protected googleSignIn() {
+    this.authService.googleSignIn().subscribe({
+      next: ({ firstSignIn }) => {
+        if (firstSignIn) {
+          this.modalService.switchMode('account-completion');
+          return;
+        }
+
+        const targetUrl = this.modalService.consumeReturnUrl();
+
+        if (targetUrl) {
+          void this.router.navigateByUrl(targetUrl);
+        }
+
+        toast.success(
+          `Pomyślnie ${firstSignIn ? 'zarejestrowano ' : 'zalogowano '} przez Google`
+        );
+      },
+      error: (errStatus: unknown) => {
+        const code = typeof errStatus === 'string' ? errStatus : 'login-failed';
+        if (errStatus === 'cancelled') return;
+        this.modalService.openOAuthError(code);
+      }
+    });
   }
 
   protected forgotPassword(): void {
