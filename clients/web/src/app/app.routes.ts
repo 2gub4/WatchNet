@@ -98,7 +98,7 @@ export const routes: Routes = [
     path: 'user/:username',
     title: userTitleResolver,
     loadComponent: () =>
-      import('./components/account/profile/profile').then((c) => c.UserProfile),
+      import('./components/user-profile/user-profile').then((c) => c.UserProfile),
   },
   {
     path: 'settings',

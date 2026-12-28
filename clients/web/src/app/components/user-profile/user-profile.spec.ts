@@ -1,5 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { UserProfile } from './profile';
+import { UserProfile } from './user-profile';
 
 describe('UserProfile', () => {
   let component: UserProfile;
@@ -7,11 +7,11 @@ describe('UserProfile', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [UserProfile],
-    }).compileComponents();
+      imports: [UserProfile]
+    })
+      .compileComponents();
 
     fixture = TestBed.createComponent(UserProfile);
-    fixture.componentRef.setInput('username', 'developer');
     component = fixture.componentInstance;
     await fixture.whenStable();
   });
