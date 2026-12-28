@@ -1,5 +1,5 @@
 import { NgOptimizedImage } from '@angular/common';
-import { Component, ElementRef, computed, inject, signal } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { AuthModalService } from '@core/auth/auth-modal.service';
 import { AuthService } from '@core/auth/auth.service';
@@ -8,20 +8,19 @@ import { CurrentUserService } from '@shared/current-user.service';
 import { NavigationContextService } from '@shared/navigation-context.service';
 import { toast } from 'ngx-sonner';
 import { FeedToolbar } from '../feed-toolbar/feed-toolbar';
+import { NavUserMenu } from './nav-user-menu/nav-user-menu';
 
 @Component({
-  imports: [RouterLink, FeedToolbar, NgOptimizedImage],
+  imports: [RouterLink, FeedToolbar, NgOptimizedImage, NavUserMenu],
   selector: 'wn-nav-bar',
-  styleUrl: './nav-bar.css',
+  styleUrls: ['./nav-slider.shared.css', './nav-bar.css'],
   templateUrl: './nav-bar.html',
   host: {
     '(window:scroll)': 'onWindowScroll()',
     '(document:keydown.escape)': 'closeAllMenus()',
-    '(document:click)': 'onDocumentClick($event)',
   },
 })
 export class NavBar {
-  private readonly elementRef = inject(ElementRef<HTMLElement>);
   private readonly router = inject(Router);
   private readonly authService = inject(AuthService);
   private readonly userService = inject(CurrentUserService);
@@ -38,11 +37,6 @@ export class NavBar {
 
   readonly isAuthenticated = this.userService.isAuthenticated;
   readonly username = this.userService.username;
-  readonly email = this.userService.email;
-  readonly avatarUrl = this.userService.avatarUrl;
-  readonly initials = this.userService.initials;
-  readonly emailConfirmed = this.userService.emailConfirmed;
-  readonly hasUserLoaded = this.userService.hasUser;
 
   protected readonly isScrolled = this.navContext.isScrolled;
   protected readonly isFeedPage = this.navContext.isFeedPage;
@@ -100,33 +94,13 @@ export class NavBar {
     this.lastScrollY = currentY;
   }
 
-  protected onDocumentClick(event: MouseEvent): void {
-    if (!this.isUserMenuOpen()) return;
-    const target = event.target;
-    if (!(target instanceof Node)) return;
-
-    const menuWrap = this.elementRef.nativeElement.querySelector('.nav-user-menu-wrap');
-    if (!menuWrap?.contains(target)) {
-      this.closeUserMenu();
-    }
-  }
-
   protected toggleMobileMenu(): void {
-    this.closeUserMenu();
+    this.isUserMenuOpen.set(false);
     this.isMobileMenuOpen.update((open) => !open);
   }
 
   protected closeMobileMenu(): void {
     this.isMobileMenuOpen.set(false);
-  }
-
-  protected toggleUserMenu(): void {
-    this.closeMobileMenu();
-    this.isUserMenuOpen.update((open) => !open);
-  }
-
-  protected closeUserMenu(): void {
-    this.isUserMenuOpen.set(false);
   }
 
   protected closeAllMenus(): void {
