@@ -57,7 +57,9 @@ describe('TvSeasonProfile', () => {
   let fixture: ComponentFixture<TvSeasonProfile>;
   let httpTesting: HttpTestingController;
   const mockUserType = signal<UserType>('visitor');
+  const mockUserId = signal<string | null>(null);
   const mockCurrentUser = {
+    userId: mockUserId,
     userType: mockUserType,
     isVisitor: computed(() => mockUserType() === 'visitor'),
     isLimited: computed(() => mockUserType() === 'limited'),
@@ -66,6 +68,7 @@ describe('TvSeasonProfile', () => {
 
   beforeEach(async () => {
     mockUserType.set('visitor');
+    mockUserId.set(null);
 
     await TestBed.configureTestingModule({
       imports: [TvSeasonProfile],

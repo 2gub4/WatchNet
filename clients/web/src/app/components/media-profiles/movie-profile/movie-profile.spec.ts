@@ -15,7 +15,9 @@ describe('MovieProfile', () => {
   let fixture: ComponentFixture<MovieProfile>;
   let httpTesting: HttpTestingController;
   const mockUserType = signal<UserType>('confirmed');
+  const mockUserId = signal<string | null>('user-1');
   const mockCurrentUser = {
+    userId: mockUserId,
     userType: mockUserType,
     isVisitor: computed(() => mockUserType() === 'visitor'),
     isLimited: computed(() => mockUserType() === 'limited'),
@@ -25,6 +27,7 @@ describe('MovieProfile', () => {
 
   beforeEach(async () => {
     mockUserType.set('confirmed');
+    mockUserId.set('user-1');
 
     await TestBed.configureTestingModule({
       imports: [MovieProfile],
@@ -156,5 +159,16 @@ describe('MovieProfile', () => {
     await fixture.whenStable();
 
     expect(el.querySelectorAll('wn-cast-member-tile').length).toBe(14);
+  });
+
+  it('should refetch profileData when currentUser.userId changes', async () => {
+    mockUserId.set('user-2');
+    TestBed.tick();
+
+    const refetchReq = httpTesting.expectOne(`${environment.apiUrl}/movie/11`);
+    refetchReq.flush(MOCK_MOVIE_PROFILE_RESPONSE);
+    await fixture.whenStable();
+
+    expect(component.profileData.hasValue()).toBe(true);
   });
 });

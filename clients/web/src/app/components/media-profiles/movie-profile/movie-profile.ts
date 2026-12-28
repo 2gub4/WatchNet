@@ -85,8 +85,11 @@ export class MovieProfile {
   protected readonly castInitialLimit = DEFAULT_CAST_PREVIEW_LIMIT;
 
   readonly profileData = httpResource<MovieProfileDto>(() => {
+    this.currentUser.userId();
     const movieId = this.id();
-    return movieId > 0 ? `${environment.apiUrl}/movie/${movieId}` : undefined;
+    return movieId > 0 ? 
+      { url: `${environment.apiUrl}/movie/${movieId}` } : 
+      undefined;
   });
 
   readonly details = computed<TmdbMovieDto | null>(

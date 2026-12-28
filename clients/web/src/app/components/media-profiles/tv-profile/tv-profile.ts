@@ -92,8 +92,12 @@ export class TvProfile {
   protected readonly missingRatingTooltip = MISSING_RATING_TOOLTIP;
 
   readonly profileData = httpResource<TvSeriesProfileDto>(() => {
+    this.currentUser.userId();
     const seriesId = this.id();
-    return seriesId > 0 ? `${environment.apiUrl}/tv-series/${seriesId}` : undefined;
+    return seriesId > 0 ? 
+      {
+        url: `${environment.apiUrl}/tv-series/${seriesId}` 
+      } : undefined;
   });
 
   readonly details = computed<TmdbTvSeriesDto | null>(

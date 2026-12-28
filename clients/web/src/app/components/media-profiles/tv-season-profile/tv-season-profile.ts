@@ -59,6 +59,7 @@ export class TvSeasonProfile {
   private readonly tmdbImage = inject(TmdbImageService);
   private readonly currentUser = inject(CurrentUserService);
 
+
   private readonly navState = this.readNavigationState();
 
   readonly id = input<number, unknown>(0, { transform: numberAttribute });
@@ -72,11 +73,13 @@ export class TvSeasonProfile {
   readonly isConfirmed = this.currentUser.isConfirmed;
 
   readonly seasonData = httpResource<TvSeasonProfileDto>(() => {
+    this.currentUser.userId();
     const seriesId = this.id();
     const seasonNum = this.seasonNumber();
-    return seriesId > 0 && seasonNum >= 0
-      ? `${environment.apiUrl}/tv-series/${seriesId}/seasons/${seasonNum}`
-      : undefined;
+    return seriesId > 0 && seasonNum >= 0 ? 
+      { 
+        url: `${environment.apiUrl}/tv-series/${seriesId}/seasons/${seasonNum}` 
+      } : undefined;
   });
 
   readonly details = computed<TmdbTvSeasonDto | null>(

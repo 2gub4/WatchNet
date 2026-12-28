@@ -105,7 +105,9 @@ describe('TvProfile', () => {
   let fixture: ComponentFixture<TvProfile>;
   let httpTesting: HttpTestingController;
   const mockUserType = signal<UserType>('confirmed');
+  const mockUserId = signal<string | null>('user-1');
   const mockCurrentUser = {
+    userId: mockUserId,
     userType: mockUserType,
     isVisitor: computed(() => mockUserType() === 'visitor'),
     isLimited: computed(() => mockUserType() === 'limited'),
@@ -115,6 +117,7 @@ describe('TvProfile', () => {
 
   beforeEach(async () => {
     mockUserType.set('confirmed');
+    mockUserId.set('user-1');
 
     await TestBed.configureTestingModule({
       imports: [TvProfile],

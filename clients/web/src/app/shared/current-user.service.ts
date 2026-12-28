@@ -17,6 +17,7 @@ export class CurrentUserService {
   );
 
   readonly isAuthenticated = this.authService.isAuthenticated;
+  readonly userId = this.authService.userId;
 
   readonly user = computed<CurrentUserData | null>(() =>
     this.authService.isAuthenticated() && this.#userRes.hasValue()

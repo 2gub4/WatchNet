@@ -119,8 +119,11 @@ export class PersonProfile {
   readonly creditsSort = signal<PersonCreditsSortMode>('newest');
 
   readonly profileData = httpResource<PersonProfileDto>(() => {
+    this.currentUser.userId();
     const personId = this.id();
-    return personId > 0 ? `${environment.apiUrl}/person/${personId}` : undefined;
+    return personId > 0 ?  {
+      url: `${environment.apiUrl}/person/${personId}` 
+    } : undefined;
   });
 
   readonly details = computed<TmdbPersonDto | null>(
