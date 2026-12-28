@@ -107,4 +107,15 @@ describe('AuthModal', () => {
     expect(modalService.mode()).toBe('forgot-password');
     expect(modalService.prefilledEmail()).toBe('jakub@example.com');
   });
+
+  it('should render AccountActionResult for oauth-failed mode', async () => {
+    modalService.openOAuthError('provider-error');
+    await fixture.whenStable();
+
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('wn-account-action-result')).toBeTruthy();
+    expect(el.querySelector('.auth-title')?.textContent?.trim()).toBe(
+      'Nie udało się zalogować przez Google',
+    );
+  });
 });
