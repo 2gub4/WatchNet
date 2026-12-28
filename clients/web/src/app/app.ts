@@ -1,6 +1,6 @@
-import { Component, inject } from '@angular/core';
+import { Component, effect, inject, untracked } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterOutlet, UrlTree } from '@angular/router';
 import { AuthModal } from '@components/auth/auth-modal/auth-modal';
 import { Footer } from '@components/layout/footer/footer';
 import { NavBar } from '@components/layout/nav-bar/nav-bar';
@@ -10,6 +10,7 @@ import {
   PasswordResetRedirectStatus,
 } from '@core/auth/auth-modal.service';
 import { AuthService } from '@core/auth/auth.service';
+import { MediaType, getMediaBrowseRoute } from '@models';
 import { CurrentUserService } from '@shared/current-user.service';
 import { NgxSonnerToaster } from 'ngx-sonner';
 import { filter } from 'rxjs';
@@ -30,11 +31,61 @@ function isPasswordResetStatus(value: unknown): value is PasswordResetRedirectSt
 })
 export class App {
   private readonly router = inject(Router);
-  private readonly authModal = inject(AuthModalService);
+  protected readonly authModal = inject(AuthModalService);
   private readonly authService = inject(AuthService);
   private readonly currentUser = inject(CurrentUserService);
 
+  #wasAuthenticated = this.authService.isAuthenticated();
+  #lastPrivateProfilePath: string | null = null;
+
   constructor() {
+    effect(() => {
+      const isAuth = this.authService.isAuthenticated();
+      const userInfo = this.currentUser.user()?.userInfo;
+      const wasAuth = this.#wasAuthenticated;
+
+      if (isAuth) {
+        this.#wasAuthenticated = true;
+        if (userInfo) {
+          this.#lastPrivateProfilePath =
+            userInfo.isProfilePublic === false
+              ? `/user/${encodeURIComponent(userInfo.userName).toLowerCase()}`
+              : null;
+        }
+
+        if (!wasAuth) {
+          const activeMode = untracked(() => this.authModal.mode());
+          if (activeMode === 'login' || activeMode === 'register') {
+            const targetUrl = this.authModal.consumeReturnUrl();
+            if (targetUrl && targetUrl.startsWith('/') && !targetUrl.startsWith('//')) {
+              void this.router.navigateByUrl(targetUrl);
+            }
+          }
+        }
+        return;
+      }
+
+      if (!this.#wasAuthenticated) return;
+
+      this.#wasAuthenticated = false;
+      const privateProfilePath = this.#lastPrivateProfilePath;
+      this.#lastPrivateProfilePath = null;
+
+      if (this.authModal.mode() === 'account-completion') {
+        this.authModal.close();
+      }
+
+      const cleanPath = this.router.url.split('?')[0].split('#')[0];
+      const shouldRedirectHome =
+        cleanPath.startsWith('/lists') ||
+        cleanPath.startsWith('/settings') ||
+        (privateProfilePath !== null && cleanPath.toLowerCase() === privateProfilePath);
+
+      if (shouldRedirectHome) {
+        void this.router.navigate(getMediaBrowseRoute(MediaType.Movie));
+      }
+    });
+
     this.router.events
       .pipe(
         filter((event): event is NavigationEnd => event instanceof NavigationEnd),
@@ -44,17 +95,23 @@ export class App {
         const tree = this.router.parseUrl(this.router.url);
         const rawActivationStatus = tree.queryParams['emailActivation'];
         if (isEmailActivationStatus(rawActivationStatus)) {
-          const isAuthenticated = this.authService.isAuthenticated();
-          if (isAuthenticated && rawActivationStatus !== 'failed') {
+          const fragmentParams = new URLSearchParams(tree.fragment ?? '');
+          const uid = this.extractRedirectParam(tree, fragmentParams, 'uid');
+          const { isSameAuthenticatedUser, requesterEmail } =
+            this.resolveExternalLinkUserContext(uid);
+
+          if (isSameAuthenticatedUser && rawActivationStatus !== 'failed') {
             this.currentUser.reload();
           }
 
           this.authModal.openEmailActivationResult(rawActivationStatus, {
-            isAuthenticated,
-            email: this.currentUser.email(),
+            isAuthenticated: isSameAuthenticatedUser,
+            email: requesterEmail,
           });
 
           delete tree.queryParams['emailActivation'];
+          delete tree.queryParams['uid'];
+          tree.fragment = null;
           void this.router.navigateByUrl(tree, { replaceUrl: true });
           return;
         }
@@ -63,13 +120,15 @@ export class App {
         if (!isPasswordResetStatus(rawResetStatus)) return;
 
         const fragmentParams = new URLSearchParams(tree.fragment ?? '');
-        const uid = fragmentParams.get('uid') ?? (typeof tree.queryParams['uid'] === 'string' ? tree.queryParams['uid'] : null);
-        const token = fragmentParams.get('token') ?? (typeof tree.queryParams['token'] === 'string' ? tree.queryParams['token'] : null);
+        const uid = this.extractRedirectParam(tree, fragmentParams, 'uid');
+        const token = this.extractRedirectParam(tree, fragmentParams, 'token');
+        const { isSameAuthenticatedUser, requesterEmail } =
+          this.resolveExternalLinkUserContext(uid);
 
         this.authModal.openPasswordResetResult(rawResetStatus, {
           context: uid && token ? { userId: uid, token } : null,
-          isAuthenticated: this.authService.isAuthenticated(),
-          email: this.currentUser.email(),
+          isAuthenticated: isSameAuthenticatedUser,
+          email: requesterEmail,
         });
 
         delete tree.queryParams['passwordReset'];
@@ -78,5 +137,42 @@ export class App {
         tree.fragment = null;
         void this.router.navigateByUrl(tree, { replaceUrl: true });
       });
+  }
+
+  private extractRedirectParam(
+    tree: UrlTree,
+    fragmentParams: URLSearchParams,
+    key: string,
+  ): string | null {
+    const raw =
+      fragmentParams.get(key) ??
+      (typeof tree.queryParams[key] === 'string' ? tree.queryParams[key] : null);
+    const trimmed = raw?.trim();
+    return trimmed ? trimmed : null;
+  }
+
+  private getJwtEmail(): string | null {
+    const email = this.authService.tokenClaims()?.['email'];
+    return typeof email === 'string' && email.trim().length > 0 ? email.trim() : null;
+  }
+
+  private resolveExternalLinkUserContext(uid: string | null): {
+    readonly isSameAuthenticatedUser: boolean;
+    readonly requesterEmail: string | null;
+  } {
+    const currentUserId = this.authService.userId();
+
+    if (uid && currentUserId && uid !== currentUserId) {
+      this.authService.logout();
+    }
+
+    const isSameAuthenticatedUser = Boolean(
+      this.authService.isAuthenticated() && uid && uid === this.authService.userId(),
+    );
+    const requesterEmail = isSameAuthenticatedUser
+      ? (this.currentUser.email() ?? this.getJwtEmail())
+      : null;
+
+    return { isSameAuthenticatedUser, requesterEmail };
   }
 }
