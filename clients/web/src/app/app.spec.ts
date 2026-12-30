@@ -69,7 +69,10 @@ describe('App external auth link handling', () => {
   });
 
   afterEach(() => {
-    httpTesting.match(() => true).forEach((req) => req.flush(null));
+    httpTesting
+      .match(() => true)
+      .filter((req) => !req.cancelled)
+      .forEach((req) => req.flush(null));
     authService.logout();
     authModal.close();
   });
@@ -123,4 +126,31 @@ describe('App external auth link handling', () => {
     expect(authModal.isUserAuthenticated()).toBe(false);
     expect(authModal.prefilledEmail()).toBe('');
   });
+
+  it('redirects to /movies on logout from /settings and /user/* routes', async () => {
+    for (const protectedPath of ['/settings', '/user/jakub_dev', '/user/jakub_dev/lists']) {
+      setSessionForUser('user-1', 'jakub@example.com');
+      fixture.detectChanges();
+
+      await router.navigateByUrl(protectedPath);
+      authService.logout();
+      fixture.detectChanges();
+      await fixture.whenStable();
+
+      expect(router.url).toBe('/movies');
+    }
+  });
+
+  it('stays on public route on logout', async () => {
+    setSessionForUser('user-1', 'jakub@example.com');
+    fixture.detectChanges();
+
+    await router.navigateByUrl('/movie/11');
+    authService.logout();
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(router.url).toBe('/movie/11');
+  });
+
 });

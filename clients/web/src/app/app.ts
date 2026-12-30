@@ -36,22 +36,22 @@ export class App {
   private readonly currentUser = inject(CurrentUserService);
 
   #wasAuthenticated = this.authService.isAuthenticated();
-  #lastPrivateProfilePath: string | null = null;
+  //#lastPrivateProfilePath: string | null = null;
 
   constructor() {
     effect(() => {
       const isAuth = this.authService.isAuthenticated();
-      const userInfo = this.currentUser.user()?.userInfo;
+      //const userInfo = this.currentUser.user()?.userInfo;
       const wasAuth = this.#wasAuthenticated;
 
       if (isAuth) {
         this.#wasAuthenticated = true;
-        if (userInfo) {
-          this.#lastPrivateProfilePath =
-            userInfo.isProfilePublic === false
-              ? `/user/${encodeURIComponent(userInfo.userName).toLowerCase()}`
-              : null;
-        }
+        // if (userInfo) {
+        //   this.#lastPrivateProfilePath =
+        //     userInfo.isProfilePublic === false
+        //       ? `/user/${encodeURIComponent(userInfo.userName).toLowerCase()}`
+        //       : null;
+        // }
 
         if (!wasAuth) {
           const activeMode = untracked(() => this.authModal.mode());
@@ -68,8 +68,8 @@ export class App {
       if (!this.#wasAuthenticated) return;
 
       this.#wasAuthenticated = false;
-      const privateProfilePath = this.#lastPrivateProfilePath;
-      this.#lastPrivateProfilePath = null;
+      // const privateProfilePath = this.#lastPrivateProfilePath;
+      // this.#lastPrivateProfilePath = null;
 
       if (this.authModal.mode() === 'account-completion') {
         this.authModal.close();
@@ -77,9 +77,10 @@ export class App {
 
       const cleanPath = this.router.url.split('?')[0].split('#')[0];
       const shouldRedirectHome =
-        cleanPath.startsWith('/lists') ||
-        cleanPath.startsWith('/settings') ||
-        (privateProfilePath !== null && cleanPath.toLowerCase() === privateProfilePath);
+        cleanPath === '/settings' ||
+        cleanPath.startsWith('/settings/') ||
+        cleanPath === '/user' ||
+        cleanPath.startsWith('/user/');
 
       if (shouldRedirectHome) {
         void this.router.navigate(getMediaBrowseRoute(MediaType.Movie));

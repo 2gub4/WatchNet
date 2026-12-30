@@ -114,27 +114,10 @@ export class NavBar {
   }
 
   logout(): void {
-    const cleanPath = this.router.url.split('?')[0].split('#')[0];
-    const userInfo = this.userService.user()?.userInfo;
-    const ownUsername = userInfo?.userName ?? this.username();
-    const isOwnPrivateProfile = Boolean(
-      ownUsername &&
-        userInfo?.isProfilePublic === false &&
-        cleanPath.toLowerCase() === `/user/${encodeURIComponent(ownUsername).toLowerCase()}`,
-    );
-    const shouldRedirectHome =
-      cleanPath.startsWith('/lists') ||
-      cleanPath.startsWith('/settings') ||
-      isOwnPrivateProfile;
-
     setTimeout(() => {
       this.closeAllMenus();
       this.authService.logout();
       toast.success('Wylogowano');
-
-      if (shouldRedirectHome) {
-        void this.router.navigate(this.moviesRoute);
-      }
     }, 300);
   }
 }
