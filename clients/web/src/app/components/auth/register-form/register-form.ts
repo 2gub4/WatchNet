@@ -14,6 +14,7 @@ import { finalize } from 'rxjs';
 import {
   noWhitespaceValidator,
   passwordsMatchValidator,
+  reservedUsernameValidator,
   strictEmailValidator,
   strongPasswordValidator,
   usernameCharactersValidator,
@@ -57,6 +58,7 @@ export class RegisterForm {
           Validators.minLength(USER_CONSTRAINTS.userNameMinLength),
           Validators.maxLength(USER_CONSTRAINTS.userNameMaxLength),
           usernameCharactersValidator(),
+          reservedUsernameValidator(),
         ],
       }),
       password: new FormControl('', {
@@ -137,6 +139,16 @@ export class RegisterForm {
 
   private handleRegistrationError(err: ApiError): void {
     const normalizedMsg = err.message.toLowerCase();
+
+    if (
+      err.identityCodes.includes('ReservedUserName') ||
+      normalizedMsg.includes('reserved')
+    ) {
+      this.registerForm.controls.username.setErrors({ reservedUsername: true });
+      this.registerForm.controls.username.markAsTouched();
+      this.errorMessage.set('Ta nazwa użytkownika jest zarezerwowana.');
+      return;
+    }
 
     if (
       err.identityCodes.includes('DuplicateUserName') ||

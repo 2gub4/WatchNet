@@ -1,4 +1,5 @@
 import { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { USER_CONSTRAINTS } from '@models';
 
 export function noWhitespaceValidator(): ValidatorFn {
   return (control: AbstractControl<string>): ValidationErrors | null => {
@@ -23,6 +24,17 @@ export function usernameCharactersValidator(): ValidatorFn {
     const value = control.value?.trim();
     if (!value) return null;
     return allowedPattern.test(value) ? null : { invalidUsernameChars: true };
+  };
+}
+
+export function reservedUsernameValidator(
+  reservedNames: readonly string[] = USER_CONSTRAINTS.reservedUserNames,
+): ValidatorFn {
+  const reserved = new Set(reservedNames.map((name) => name.toLowerCase()));
+  return (control: AbstractControl<string>): ValidationErrors | null => {
+    const value = control.value?.trim().toLowerCase();
+    if (!value) return null;
+    return reserved.has(value) ? { reservedUsername: true } : null;
   };
 }
 

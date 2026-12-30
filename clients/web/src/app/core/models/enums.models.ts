@@ -99,6 +99,7 @@ export const USER_CONSTRAINTS = {
   passwordMinLength: 8,
   passwordMaxLength: 128,
   minBirthYear: 1900,
+  reservedUserNames: ['me', 'lists', 'list', 'rating', 'ratings', 'profile', 'settings'] as const,
 } as const;
 
 export const USER_LIST_CONSTRAINTS = {

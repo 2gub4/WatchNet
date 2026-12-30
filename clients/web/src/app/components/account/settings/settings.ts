@@ -23,6 +23,7 @@ import {
   fullNameValidator,
   noWhitespaceValidator,
   passwordsMatchValidator,
+  reservedUsernameValidator,
   strongPasswordValidator,
   usernameCharactersValidator,
 } from '../../auth/auth.validators';
@@ -73,6 +74,7 @@ export class Settings {
         Validators.minLength(USER_CONSTRAINTS.userNameMinLength),
         Validators.maxLength(USER_CONSTRAINTS.userNameMaxLength),
         usernameCharactersValidator(),
+        reservedUsernameValidator(),
       ],
     }),
     fullName: new FormControl('', {
@@ -203,6 +205,15 @@ export class Settings {
           toast.success('Zapisano ustawienia profilu.');
         },
         error: (err: ApiError) => {
+          if (
+            err.identityCodes.includes('ReservedUserName') ||
+            err.message.toLowerCase().includes('reserved')
+          ) {
+            this.profileForm.controls.username.setErrors({ reservedUsername: true });
+            this.profileForm.controls.username.markAsTouched();
+            toast.error('Ta nazwa użytkownika jest zastrzeżona.');
+            return;
+          }
           if (
             err.status === 409 ||
             err.kind === 'conflict' ||

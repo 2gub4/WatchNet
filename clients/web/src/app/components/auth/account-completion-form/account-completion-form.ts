@@ -19,6 +19,7 @@ import {
   birthYearValidator,
   fullNameValidator,
   noWhitespaceValidator,
+  reservedUsernameValidator,
   usernameCharactersValidator,
 } from '../auth.validators';
 import { finalize } from 'rxjs';
@@ -64,6 +65,7 @@ export class AccountCompletionForm {
         Validators.minLength(USER_CONSTRAINTS.userNameMinLength),
         Validators.maxLength(USER_CONSTRAINTS.userNameMaxLength),
         usernameCharactersValidator(),
+        reservedUsernameValidator(),
       ],
     }),
     fullName: new FormControl('', {
@@ -160,6 +162,16 @@ export class AccountCompletionForm {
 
   private handleCompletionError(err: ApiError): void {
     const normalizedMsg = err.message.toLowerCase();
+
+    if (
+      err.identityCodes.includes('ReservedUserName') ||
+      normalizedMsg.includes('reserved')
+    ) {
+      this.completionForm.controls.username.setErrors({ reservedUsername: true });
+      this.completionForm.controls.username.markAsTouched();
+      this.errorMessage.set('Ta nazwa użytkownika jest zarezerwowana.');
+      return;
+    }
 
     if (
       err.status === 409 ||

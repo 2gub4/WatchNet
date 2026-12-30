@@ -57,6 +57,8 @@
           <p class="field-error">Nazwa użytkownika jest wymagana.</p>
         } @else if (usernameCtrl.hasError('usernameTaken')) {
           <p class="field-error">Ta nazwa użytkownika jest już zajęta.</p>
+        } @else if (usernameCtrl.hasError('reservedUsername')) {
+          <p class="field-error">Ta nazwa użytkownika jest zarezerwowana.</p>
         } @else {
           @if (usernameCtrl.hasError('minlength')) {
             <p class="field-error">
