@@ -36,7 +36,7 @@ export class WatchlistService {
   constructor() {
     effect(() => {
       const allowed = this.canUseWatchlist();
-      const userId = this.currentUser.user()?.userInfo.id ?? null;
+      const userId = this.currentUser.user()?.id ?? null;
 
       untracked(() => {
         if (!allowed || !userId) {
@@ -66,7 +66,7 @@ export class WatchlistService {
     const key = this.buildKey(mediaType, media.id);
     if (this.#pendingKeys().has(key)) return;
 
-    const userId = this.currentUser.user()?.userInfo.id ?? null;
+    const userId = this.currentUser.user()?.id ?? null;
     if (!userId) return;
 
     this.setPending(key, true);
@@ -141,7 +141,7 @@ export class WatchlistService {
         }),
       );
 
-      if (this.currentUser.user()?.userInfo.id !== userId) {
+      if (this.currentUser.user()?.id !== userId) {
         return null;
       }
 
@@ -159,7 +159,7 @@ export class WatchlistService {
         }),
       );
 
-      if (this.currentUser.user()?.userInfo.id !== userId) {
+      if (this.currentUser.user()?.id !== userId) {
         return null;
       }
 

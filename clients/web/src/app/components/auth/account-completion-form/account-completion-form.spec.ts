@@ -101,7 +101,7 @@ describe('AccountCompletionForm', () => {
     await new Promise((resolve) => setTimeout(resolve, 350));
     fixture.detectChanges();
 
-    const meReq = httpTesting.match(`${environment.apiUrl}/me`);
+    const meReq = httpTesting.match(`${environment.apiUrl}/user/me`);
     meReq.forEach((req) => req.flush(null));
     await fixture.whenStable();
 

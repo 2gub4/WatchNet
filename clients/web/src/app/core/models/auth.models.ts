@@ -75,21 +75,6 @@ export interface CurrentUserInfo {
   readonly subscribesNewsletter: boolean;
 }
 
-export interface CurrentUserStats {
-  readonly registrationDate: string;
-  readonly totalSignIns: number;
-  readonly sharedRatings: number;
-  readonly listsCount: number;
-  readonly totalFavourites: number;
-  readonly moviesWatched: number;
-  readonly tvSeriesWatched: number;
-}
-
-export interface CurrentUserData {
-  readonly userInfo: CurrentUserInfo;
-  readonly stats: CurrentUserStats;
-}
-
 export type GoogleOAuthError =
   | 'cancelled'
   | 'account-locked'

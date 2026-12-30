@@ -1,4 +1,5 @@
 import { RatingCriterion } from './enums.models';
+import { MediaItemDto } from './media.models';
 
 export const ALL_RATING_CRITERIA: readonly RatingCriterion[] = [
   RatingCriterion.Plot,
@@ -33,6 +34,7 @@ export interface RatingDto {
   readonly createdAt: string;
   readonly updatedAt: string | null;
   readonly subscores: readonly RatingSubscoreDto[];
+  readonly media?: MediaItemDto | null;
 }
 
 export interface CreateRatingDto {

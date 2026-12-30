@@ -32,29 +32,18 @@ function createTestJwt(payload: Record<string, unknown>): string {
 
 function createCurrentUserResponse() {
   return {
-    userInfo: {
-      id: 'user-1',
-      userName: 'jakub_dev',
-      email: 'jakub@example.com',
-      emailConfirmed: true,
-      hasPassword: true,
-      fullName: 'Jakub Dev',
-      birthYear: 2002,
-      profilePicturePath: null,
-      gender: 0,
-      preferredLanguage: 0,
-      isProfilePublic: false,
-      subscribesNewsletter: false,
-    },
-    stats: {
-      registrationDate: '2026-01-01T00:00:00Z',
-      totalSignIns: 1,
-      sharedRatings: 0,
-      listsCount: 3,
-      totalFavourites: 0,
-      moviesWatched: 0,
-      tvSeriesWatched: 0,
-    },
+    id: 'user-1',
+    userName: 'jakub_dev',
+    email: 'jakub@example.com',
+    emailConfirmed: true,
+    hasPassword: true,
+    fullName: 'Jakub Dev',
+    birthYear: 2002,
+    profilePicturePath: null,
+    gender: 0,
+    preferredLanguage: 0,
+    isProfilePublic: false,
+    subscribesNewsletter: false,
   };
 }
 
@@ -99,7 +88,7 @@ describe('Settings', () => {
     });
     fixture.detectChanges();
 
-    const meReq = httpTesting.expectOne(`${environment.apiUrl}/me`);
+    const meReq = httpTesting.expectOne(`${environment.apiUrl}/user/me`);
     meReq.flush(createCurrentUserResponse());
     await fixture.whenStable();
 
@@ -135,10 +124,10 @@ describe('Settings', () => {
     await new Promise((resolve) => setTimeout(resolve, 350));
     fixture.detectChanges();
 
-    const meReloadReq = httpTesting.expectOne(`${environment.apiUrl}/me`);
+    const meReloadReq = httpTesting.expectOne(`${environment.apiUrl}/user/me`);
     meReloadReq.flush({
       ...createCurrentUserResponse(),
-      userInfo: { ...createCurrentUserResponse().userInfo, userName: 'jakub_new' },
+      userName: 'jakub_new',
     });
     await fixture.whenStable();
 
@@ -152,7 +141,7 @@ describe('Settings', () => {
     });
     fixture.detectChanges();
 
-    const meReq = httpTesting.expectOne(`${environment.apiUrl}/me`);
+    const meReq = httpTesting.expectOne(`${environment.apiUrl}/user/me`);
     meReq.flush(createCurrentUserResponse());
     await fixture.whenStable();
 

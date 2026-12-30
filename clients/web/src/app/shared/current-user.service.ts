@@ -1,17 +1,17 @@
 import { Service, inject, computed } from '@angular/core';
 import { httpResource } from '@angular/common/http';
 import { AuthService } from '@core/auth/auth.service';
-import { CurrentUserData, UserType } from '@core/models';
+import { CurrentUserInfo, UserType } from '@core/models';
 import { environment } from '@env/environment';
 
 @Service()
 export class CurrentUserService {
   private readonly authService = inject(AuthService);
 
-  readonly #userRes = httpResource<CurrentUserData | null>(
+  readonly #userRes = httpResource<CurrentUserInfo | null>(
     () => {
       const uid = this.authService.userId();
-      return uid ? `${environment.apiUrl}/me` : undefined;
+      return uid ? `${environment.apiUrl}/user/me` : undefined;
     },
     { defaultValue: null },
   );
@@ -19,28 +19,28 @@ export class CurrentUserService {
   readonly isAuthenticated = this.authService.isAuthenticated;
   readonly userId = this.authService.userId;
 
-  readonly user = computed<CurrentUserData | null>(() =>
+  readonly user = computed<CurrentUserInfo | null>(() =>
     this.authService.isAuthenticated() && this.#userRes.hasValue()
       ? this.#userRes.value()
       : null,
   );
 
   readonly username = computed<string | null>(
-    () => this.user()?.userInfo.userName ?? this.authService.username(),
+    () => this.user()?.userName ?? this.authService.username(),
   );
 
-  readonly email = computed<string | null>(() => this.user()?.userInfo.email ?? null);
+  readonly email = computed<string | null>(() => this.user()?.email ?? null);
 
   readonly emailConfirmed = computed<boolean>(
-    () => this.user()?.userInfo.emailConfirmed ?? false,
+    () => this.user()?.emailConfirmed ?? false,
   );
 
   readonly hasPassword = computed<boolean>(
-    () => this.user()?.userInfo.hasPassword ?? false,
+    () => this.user()?.hasPassword ?? false,
   );
 
   readonly avatarUrl = computed<string | null>(
-    () => this.user()?.userInfo.profilePicturePath ?? null,
+    () => this.user()?.profilePicturePath ?? null,
   );
 
   readonly initials = computed<string>(() => {
@@ -50,7 +50,7 @@ export class CurrentUserService {
 
   readonly userType = computed<UserType>(() => {
     if (!this.authService.isAuthenticated()) return 'visitor';
-    const info = this.user()?.userInfo;
+    const info = this.user();
     if (!info) return 'limited';
     return info.emailConfirmed ? 'confirmed' : 'limited';
   });
@@ -67,11 +67,11 @@ export class CurrentUserService {
     this.#userRes.reload();
   }
 
-  setUser(user: CurrentUserData): void {
+  setUser(user: CurrentUserInfo): void {
     this.#userRes.set(user);
   }
 
-  patchUser(userPartial: Partial<CurrentUserData>): void {
+  patchUser(userPartial: Partial<CurrentUserInfo>): void {
     if (!this.#userRes.hasValue()) return;
     this.#userRes.update((curr) => (curr ? { ...curr, ...userPartial } : curr));
   }

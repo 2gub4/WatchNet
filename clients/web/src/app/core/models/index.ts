@@ -7,4 +7,5 @@ export * from './tmdb.models';
 export * from './media.models';
 export * from './lists.models';
 export * from './ratings.models';
+export * from './users.models';
 export * from './problem-details.models';

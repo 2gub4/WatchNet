@@ -125,10 +125,9 @@ export class Settings {
 
   constructor() {
     effect(() => {
-      const data = this.currentUser.user();
-      if (!data || this.profileForm.dirty) return;
+      const info = this.currentUser.user();
+      if (!info || this.profileForm.dirty) return;
 
-      const info = data.userInfo;
       this.profileForm.patchValue({
         username: info.userName,
         fullName: info.fullName ?? '',
