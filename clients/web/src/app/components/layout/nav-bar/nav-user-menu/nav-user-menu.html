@@ -114,24 +114,25 @@
           </svg>
           <span>Mój profil</span>
         </a>
+        
+        <a
+          [routerLink]="['/user', name, 'lists']"
+          class="user-dropdown__item user-dropdown__item--account"
+          role="menuitem"
+          (click)="closeMenu()"
+        >
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <line x1="8" y1="6" x2="21" y2="6" />
+            <line x1="8" y1="12" x2="21" y2="12" />
+            <line x1="8" y1="18" x2="21" y2="18" />
+            <circle cx="4" cy="6" r="1" />
+            <circle cx="4" cy="12" r="1" />
+            <circle cx="4" cy="18" r="1" />
+          </svg>
+          <span>Moje listy</span>
+        </a>
       }
 
-      <a
-        routerLink="/lists"
-        class="user-dropdown__item user-dropdown__item--account"
-        role="menuitem"
-        (click)="closeMenu()"
-      >
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-          <line x1="8" y1="6" x2="21" y2="6" />
-          <line x1="8" y1="12" x2="21" y2="12" />
-          <line x1="8" y1="18" x2="21" y2="18" />
-          <circle cx="4" cy="6" r="1" />
-          <circle cx="4" cy="12" r="1" />
-          <circle cx="4" cy="18" r="1" />
-        </svg>
-        <span>Moje listy</span>
-      </a>
 
       <a
         routerLink="/settings"

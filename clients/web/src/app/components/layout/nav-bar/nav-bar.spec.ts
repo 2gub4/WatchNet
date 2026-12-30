@@ -49,7 +49,7 @@ describe('NavBar', () => {
           { path: 'tv', component: NavBar, data: { mediaType: MediaType.TvSeries, isFeedPage: true } },
           { path: 'movie/:id', component: NavBar, data: { mediaType: MediaType.Movie, isProfilePage: true } },
           { path: 'user/:username', component: NavBar },
-          { path: 'lists', component: NavBar },
+          { path: 'user/:username/lists', component: NavBar },
           { path: 'settings', component: NavBar },
         ]),
         { provide: LocalStorageService, useValue: createLocalStorageMock() },
@@ -164,7 +164,7 @@ describe('NavBar', () => {
     const hrefs = Array.from(dropdown.querySelectorAll('a.user-dropdown__item--account')).map((a) =>
       a.getAttribute('href'),
     );
-    expect(hrefs).toEqual(['/user/jakub_dev', '/lists', '/settings']);
+    expect(hrefs).toEqual(['/user/jakub_dev', '/user/jakub_dev/lists', '/settings']);
 
     const logoutBtn: HTMLButtonElement = dropdown.querySelector('.user-dropdown__item--danger')!;
     logoutBtn.click();
