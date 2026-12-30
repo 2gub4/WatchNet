@@ -7,7 +7,9 @@
       "@models": ["./src/app/core/models/index.ts"],
       "@models/*": ["./src/app/core/models/*"],
       "@shared/*": ["./src/app/shared/*"],
-      "@components/*": ["./src/app/components/*"]
+      "@components/*": ["./src/app/components/*"],
+      "@resolvers": ["./src/app/shared/resolvers/index.ts"],
+      "@resolvers/*": ["./src/app/shared/resolvers/*"],
     },
     "strict": true,
     "noImplicitOverride": true,
