@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using System.Security.Cryptography;
 using Hangfire;
 using Microsoft.AspNetCore.Identity;
@@ -61,7 +61,10 @@ public sealed class AuthService(
         if (baseUsername.Length > maxBaseLength)
             baseUsername = baseUsername[..maxBaseLength].TrimEnd('_', '-');
 
-        if (baseUsername.Length < UserConstraints.UserNameMinLength)
+        if (
+            baseUsername.Length < UserConstraints.UserNameMinLength
+            || ReservedUserNames.IsReserved(baseUsername)
+        )
             baseUsername = "watchnet_user";
 
         if (await userManager.FindByNameAsync(baseUsername) is null)

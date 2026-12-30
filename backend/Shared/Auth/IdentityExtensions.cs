@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using WatchNet.Data;
 using WatchNet.Data.Entities;
 using WatchNet.Shared.Validation;
@@ -32,6 +32,7 @@ namespace WatchNet.Shared.Auth
                 .AddRoles<IdentityRole>()
                 .AddEntityFrameworkStores<WatchNetDbContext>()
                 .AddSignInManager()
+                .AddUserValidator<ReservedUserNameValidator>()
                 .AddDefaultTokenProviders();
         }
     }

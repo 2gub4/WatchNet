@@ -42,6 +42,24 @@ public static class RegisterUser
             var currentYear = DateTime.UtcNow.Year;
 
             if (
+                string.IsNullOrWhiteSpace(Username)
+                || Username.Trim().Length < UserConstraints.UserNameMinLength
+            )
+            {
+                yield return new ValidationResult(
+                    $"Username must be at least {UserConstraints.UserNameMinLength} non-whitespace characters.",
+                    [nameof(Username)]
+                );
+            }
+            else if (ReservedUserNames.IsReserved(Username))
+            {
+                yield return new ValidationResult(
+                    "This username is reserved and cannot be used.",
+                    [nameof(Username)]
+                );
+            }
+
+            if (
                 BirthYear is int year
                 && (year < UserConstraints.MinBirthYear || year > currentYear)
             )
@@ -81,6 +99,13 @@ public static class RegisterUser
             {
                 yield return new ValidationResult(
                     $"Username must be at least {UserConstraints.UserNameMinLength} non-whitespace characters.",
+                    [nameof(Username)]
+                );
+            }
+            else if (Username is not null && ReservedUserNames.IsReserved(Username))
+            {
+                yield return new ValidationResult(
+                    "This username is reserved and cannot be used.",
                     [nameof(Username)]
                 );
             }
