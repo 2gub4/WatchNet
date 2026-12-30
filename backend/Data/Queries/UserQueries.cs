@@ -5,7 +5,7 @@ namespace WatchNet.Data.Queries;
 
 public static class UserQueries
 {
-    public static async Task<CurrentUserDto?> GetCurrentUserAsync(
+    public static async Task<CurrentUserInfoDto?> GetCurrentUserAsync(
         this IWatchNetDbContext dbContext,
         string? userId,
         CancellationToken ct = default
@@ -17,13 +17,14 @@ public static class UserQueries
         return await dbContext
             .Users.AsNoTracking()
             .Where(u => u.Id == userId)
-            .Select(CurrentUserDto.Projection)
+            .Select(CurrentUserInfoDto.Projection)
             .FirstOrDefaultAsync(ct);
     }
 
     public static async Task<UserStatsDto?> GetUserStatsAsync(
         this IWatchNetDbContext dbContext,
         string? userId,
+        bool onlyPublicLists = false,
         CancellationToken ct = default
     )
     {
@@ -33,7 +34,7 @@ public static class UserQueries
         return await dbContext
             .Users.AsNoTracking()
             .Where(u => u.Id == userId)
-            .Select(UserStatsDto.Projection)
+            .Select(onlyPublicLists ? UserStatsDto.PublicProjection : UserStatsDto.Projection)
             .FirstOrDefaultAsync(ct);
     }
 }

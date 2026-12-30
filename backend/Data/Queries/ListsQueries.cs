@@ -1,4 +1,3 @@
-using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using WatchNet.Data.Entities;
 using WatchNet.Data.Enums;
@@ -22,26 +21,27 @@ public static class ListsQueries
     public static Task<List<UserListSummaryDto>> GetUserListsAsync(
         this IWatchNetDbContext dbContext,
         string userId,
-        CancellationToken ct,
-        bool onlyPublic = false
-    ) => dbContext.GetUserListsAsync(l => l.UserId == userId, ct, onlyPublic);
-
-    public static Task<List<UserListSummaryDto>> GetUserListsAsync(
-        this IWatchNetDbContext dbContext,
-        Expression<Func<UserList, bool>> filter,
-        CancellationToken ct,
-        bool onlyPublic = false
+        bool onlyPublic = false,
+        int? take = null,
+        CancellationToken ct = default
     )
     {
-        var query = dbContext.UserLists.AsNoTracking().Where(filter);
+        IQueryable<UserList> query = dbContext
+            .UserLists.AsNoTracking()
+            .Where(l => l.UserId == userId);
 
         if (onlyPublic)
             query = query.Where(l => l.IsPublic);
 
-        return query
+        IQueryable<UserList> orderedQuery = query
             .OrderBy(l => l.Type == ListType.Custom ? 1 : 0)
             .ThenBy(l => l.Type)
-            .ThenByDescending(l => l.CreationTime)
+            .ThenByDescending(l => l.CreationTime);
+
+        if (take.HasValue)
+            orderedQuery = orderedQuery.Take(take.Value);
+
+        return orderedQuery
             .Select(UserListSummaryDto.Projection)
             .ToListAsync(ct);
     }
@@ -50,13 +50,21 @@ public static class ListsQueries
         this IWatchNetDbContext dbContext,
         string userId,
         int listId,
-        CancellationToken ct
-    ) =>
-        dbContext
+        bool onlyPublic = false,
+        CancellationToken ct = default
+    )
+    {
+        IQueryable<UserList> query = dbContext
             .UserLists.AsNoTracking()
-            .Where(l => l.Id == listId && l.UserId == userId)
+            .Where(l => l.Id == listId && l.UserId == userId);
+
+        if (onlyPublic)
+            query = query.Where(l => l.IsPublic);
+
+        return query
             .Select(UserListDetailsDto.Projection)
             .FirstOrDefaultAsync(ct);
+    }
 
     public static async Task<(UserListStatus Status, UserListSummaryDto? List)> CreateUserListAsync(
         this IWatchNetDbContext dbContext,

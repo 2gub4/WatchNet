@@ -17,6 +17,26 @@ public enum RatingStatus
 
 public static class RatingsQueries
 {
+    public static Task<List<RatingDto>> GetUserRatingsAsync(
+        this IWatchNetDbContext dbContext,
+        string userId,
+        int? take = null,
+        CancellationToken ct = default
+    )
+    {
+        IQueryable<Rating> query = dbContext
+            .Ratings.AsNoTracking()
+            .Where(r => r.UserId == userId)
+            .OrderByDescending(r => r.UpdatedAt ?? r.CreatedAt);
+
+        if (take.HasValue)
+            query = query.Take(take.Value);
+
+        return query
+            .Select(RatingDto.WithMediaProjection)
+            .ToListAsync(ct);
+    }
+
     public static async Task<(RatingStatus Status, RatingDto? Rating)> CreateRatingAsync(
         this IWatchNetDbContext dbContext,
         string userId,

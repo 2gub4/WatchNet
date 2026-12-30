@@ -1,45 +1,69 @@
 using Microsoft.EntityFrameworkCore;
-using WatchNet.Models.Lists;
-using WatchNet.Models.Ratings;
+using WatchNet.Models.Users;
 
 namespace WatchNet.Data.Queries;
 
 public static class UserProfileQueries
 {
-    public static async Task<List<UserListSummaryDto>?> GetUserPublicListsAsync(
+    public const int ShowcasePreviewLimit = 5;
+
+    public static async Task<UserProfileTarget?> GetUserProfileTargetAsync(
         this IWatchNetDbContext dbContext,
         string? username,
-        CancellationToken ct
+        CancellationToken ct = default
     )
     {
         if (string.IsNullOrWhiteSpace(username))
             return null;
 
-        var lists = await dbContext.GetUserListsAsync(
-            l => l.User.UserName == username,
-            ct,
-            onlyPublic: true
-        );
+        var normalizedUsername = username.Trim().ToUpperInvariant();
 
-        return lists.Count == 0 ? null : lists;
+        return await dbContext
+            .Users.AsNoTracking()
+            .Where(u => u.NormalizedUserName == normalizedUsername)
+            .Select(UserProfileTarget.Projection)
+            .FirstOrDefaultAsync(ct);
     }
 
-    public static async Task<List<RatingDto>?> GetUserProfileRatingsAsync(
+    public static async Task<UserProfileDto?> GetUserProfileAsync(
         this IWatchNetDbContext dbContext,
-        string? username,
-        CancellationToken ct
+        UserProfileTarget target,
+        bool isOwner,
+        CancellationToken ct = default
     )
     {
-        if (string.IsNullOrWhiteSpace(username))
+        if (!isOwner && !target.IsProfilePublic)
+            return UserProfileDto.CreatePrivateView(target.UserName, target.ProfilePicturePath);
+
+        var onlyPublic = !isOwner;
+
+        var stats = await dbContext.GetUserStatsAsync(target.Id, onlyPublic, ct);
+        if (stats is null)
             return null;
 
-        var ratings = await dbContext
-            .Ratings.AsNoTracking()
-            .Where(r => r.User.UserName == username && r.User.IsProfilePublic)
-            .OrderByDescending(r => r.CreatedAt)
-            .Select(RatingDto.Projection)
-            .ToListAsync(ct);
+        var latestRatings = await dbContext.GetUserRatingsAsync(
+            target.Id,
+            take: ShowcasePreviewLimit,
+            ct: ct
+        );
 
-        return ratings.Count == 0 ? null : ratings;
+        var lists = await dbContext.GetUserListsAsync(
+            target.Id,
+            onlyPublic: onlyPublic,
+            take: ShowcasePreviewLimit,
+            ct: ct
+        );
+
+        return new UserProfileDto(
+            UserName: target.UserName,
+            FullName: target.FullName,
+            ProfilePicturePath: target.ProfilePicturePath,
+            IsOwner: isOwner,
+            IsProfilePublic: target.IsProfilePublic,
+            IsPrivateView: false,
+            Stats: stats,
+            LatestRatings: latestRatings,
+            Lists: lists
+        );
     }
 }
