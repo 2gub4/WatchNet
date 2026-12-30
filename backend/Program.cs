@@ -41,9 +41,12 @@ builder.Services.AddValidation();
 
 builder.Services.AddRateLimitting();
 
+
 builder.Services.AddAuth(builder.Configuration);
 
 builder.Services.AddEmailServices(builder.Configuration);
+
+builder.Services.AddScoped<ProfileAccessService>();
 
 builder.AddHangfire();
 
