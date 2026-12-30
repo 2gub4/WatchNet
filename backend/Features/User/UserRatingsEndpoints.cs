@@ -37,22 +37,48 @@ public static class UserRatingsEndpoints
                 }
             )
             .AllowAnonymous()
-            .WithName("GetMediaRatings");
+            .WithName("GetRatingsForMedia");
 
-        //możliwe że ten endpoint trzeba będzie przenieśc do Features/User/Profile, póki co zostaje
+        //dodać paging jak zajdzie potrzeba
         app.MapGet(
-                "user/{username}/profile/ratings",
-                async (string username, IWatchNetDbContext dbContext, CancellationToken ct) =>
-                {
-                    var ratings = await dbContext.GetUserProfileRatingsAsync(username, ct);
+            "user/{username}/ratings",
+            async (
+                string username,
+                ClaimsPrincipal principal,
+                HttpContext context,
+                ProfileAccessService accessService,
+                IWatchNetDbContext dbContext, 
+                CancellationToken ct
+            ) =>
+            {
+                var accessResult = await accessService.ResolveAccessAsync(
+                    principal,
+                    context,
+                    username,
+                    requirePublicProfile: true,
+                    ct
+                );
 
-                    return ratings is null
-                        ? Results.NotFound("No ratings posted by user.")
-                        : Results.Ok(ratings);
+                if (accessResult.Status != ProfileAccessStatus.Allowed)
+                {
+                    return accessResult.Status switch {
+                        ProfileAccessStatus.Unauthorized => Results.Unauthorized(),
+                        ProfileAccessStatus.NotFound => Results.NotFound(),
+                        ProfileAccessStatus.Forbidden => Results.Forbid(),
+                        _ => Results.Forbid(),
+                    };
                 }
-            )
-            .AllowAnonymous()
-            .WithName("GetUserProfileRatings");
+
+                var ratings = await dbContext.GetUserRatingsAsync(
+                    accessResult.Target!.Id,
+                    ct: ct
+                );
+
+                return Results.Ok(ratings);
+            }
+        )
+        .RequireAuthorization()
+        .WithName("GetUserProfileRatings");
 
         var rating = app.MapGroup("user/rating").RequireAuthorization(AuthPolicies.ConfirmedEmail);
 

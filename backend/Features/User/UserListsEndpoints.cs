@@ -13,12 +13,97 @@ public static class UserListsEndpoints
     private const string UnsupportedMediaTypeMessage =
         "Lists are only supported for movies and TV series.";
 
-    //możliwe że będzie konieczna zmiana na list view/profile z wszystkimi overview do produkcji, jako gotowe do wyświetlenia
     public static void MapUserListsEndpoints(this IEndpointRouteBuilder app)
     {
-        var lists = app.MapGroup("/user/lists").RequireAuthorization(AuthPolicies.ConfirmedEmail);
+        var profileLists = app.MapGroup("/user/{username}/lists").RequireAuthorization();
 
-        lists.MapGet(
+        profileLists.MapGet(
+            "",
+            async (
+                string username,
+                ClaimsPrincipal principal,
+                HttpContext httpContext,
+                ProfileAccessService accessService,
+                IWatchNetDbContext dbContext,
+                CancellationToken ct
+            ) =>
+            {
+                var accessResult = await accessService.ResolveAccessAsync(
+                    principal,
+                    httpContext,
+                    username,
+                    requirePublicProfile: true,
+                    ct
+                );
+
+                if (accessResult.Status != ProfileAccessStatus.Allowed)
+                {
+                    return accessResult.Status switch
+                    {
+                        ProfileAccessStatus.Unauthorized => Results.Unauthorized(),
+                        ProfileAccessStatus.NotFound => Results.NotFound(),
+                        ProfileAccessStatus.Forbidden => Results.Forbid(),
+                        _ => Results.Forbid(),
+                    };
+                }
+
+                var result = await dbContext.GetUserListsAsync(
+                    accessResult.Target!.Id,
+                    onlyPublic: !accessResult.IsOwner,
+                    ct: ct
+                );
+
+                return Results.Ok(result);
+            }
+        );
+
+        profileLists.MapGet(
+            "/{id:int}",
+            async (
+                string username,
+                int id,
+                ClaimsPrincipal principal,
+                HttpContext httpContext,
+                ProfileAccessService accessService,
+                IWatchNetDbContext dbContext,
+                CancellationToken ct
+            ) =>
+            {
+                var accessResult = await accessService.ResolveAccessAsync(
+                    principal,
+                    httpContext,
+                    username,
+                    requirePublicProfile: true,
+                    ct
+                );
+
+                if (accessResult.Status != ProfileAccessStatus.Allowed)
+                {
+                    return accessResult.Status switch
+                    {
+                        ProfileAccessStatus.Unauthorized => Results.Unauthorized(),
+                        ProfileAccessStatus.NotFound => Results.NotFound(),
+                        ProfileAccessStatus.Forbidden => Results.Forbid(),
+                        _ => Results.Forbid(),
+                    };
+                }
+
+                var list = await dbContext.GetUserListDetailsAsync(
+                    accessResult.Target!.Id,
+                    id,
+                    onlyPublic: !accessResult.IsOwner,
+                    ct: ct
+                );
+
+                return list is null
+                    ? Results.NotFound("List not found or does not belong to the user.")
+                    : Results.Ok(list);
+            }
+        );
+
+        var ownLists = app.MapGroup("/user/lists").RequireAuthorization(AuthPolicies.ConfirmedEmail);
+
+        ownLists.MapGet(
             "",
             async (ClaimsPrincipal principal, IWatchNetDbContext dbContext, CancellationToken ct) =>
             {
@@ -26,13 +111,13 @@ public static class UserListsEndpoints
                 if (userId is null)
                     return Results.Unauthorized();
 
-                var result = await dbContext.GetUserListsAsync(userId, ct);
+                var result = await dbContext.GetUserListsAsync(userId, ct: ct);
 
                 return Results.Ok(result);
             }
         );
 
-        lists.MapGet(
+        ownLists.MapGet(
             "/{id:int}",
             async (
                 int id,
@@ -45,7 +130,7 @@ public static class UserListsEndpoints
                 if (userId is null)
                     return Results.Unauthorized();
 
-                var list = await dbContext.GetUserListDetailsAsync(userId, id, ct);
+                var list = await dbContext.GetUserListDetailsAsync(userId, id, ct: ct);
 
                 return list is null
                     ? Results.NotFound("List not found or does not belong to the user.")
@@ -53,7 +138,7 @@ public static class UserListsEndpoints
             }
         );
 
-        lists.MapPost(
+        ownLists.MapPost(
             "",
             async (
                 CreateUserListDto listDto,
@@ -82,7 +167,7 @@ public static class UserListsEndpoints
             }
         );
 
-        lists.MapPut(
+        ownLists.MapPut(
             "/{id:int}",
             async (
                 int id,
@@ -120,7 +205,7 @@ public static class UserListsEndpoints
             }
         );
 
-        lists.MapDelete(
+        ownLists.MapDelete(
             "/{id:int}",
             async (
                 int id,
@@ -149,7 +234,7 @@ public static class UserListsEndpoints
             }
         );
 
-        lists.MapPost(
+        ownLists.MapPost(
             "/{id:int}/items/{mediaType}/{tmdbId:int}",
             async (
                 int id,
@@ -206,7 +291,7 @@ public static class UserListsEndpoints
             }
         );
 
-        lists.MapDelete(
+        ownLists.MapDelete(
             "/{id:int}/items/{mediaType}/{tmdbId:int}",
             async (
                 int id,
