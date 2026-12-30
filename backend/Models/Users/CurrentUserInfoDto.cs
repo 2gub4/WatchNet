@@ -35,4 +35,3 @@ public record CurrentUserInfoDto(
             u.SubscribesNewsletter
         );
 }
-
